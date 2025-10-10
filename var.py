@@ -10,7 +10,7 @@ print(df)
 print(df.columns)
 
 
-original_stream = df.iloc[:, :2].values.tolist()
+original_stream = df.iloc[:, :].values.tolist()
 # original_stream = df.values.tolist()
 
 
@@ -53,6 +53,9 @@ print("\nRMSE per variable:\n", rmse)
 #                        keys=["True", "Predicted"])
 # print("\nComparison (first few rows):\n", comparison)
 
-print(true_df.head())
-print(forecast_df.head())
+# print(true_df.head())
+print(true_df[:10])
+print(len(true_df))
+# print(forecast_df.head())
+print(forecast_df[:10])
 
