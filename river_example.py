@@ -1,59 +1,84 @@
-# pip install river==0.19.0 numpy
-
 import numpy as np
-from river import linear_model, preprocessing
+import pandas as pd
+from river import linear_model, preprocessing, metrics
+from river import optim
 
-# --- Simulated 2D time series ---
-np.random.seed(42)
-T = 100
-y1 = np.cumsum(np.random.randn(T))
-y2 = 0.5 * y1 + 0.3 * np.roll(y1, 1) + np.random.randn(T) * 0.5
+# --- Load dataset ---
+# df = pd.read_csv("DATASET_CMA_CGM_NERVAL_5min.csv", index_col=-1)
+df = pd.read_csv("DATASET_CMA_CGM_NERVAL_5min_cropped.csv", index_col=-1)
+Y = df.to_numpy()
+T, n_vars = Y.shape
+p = 3  # number of lags
 
-# Combine into stream of dicts
-series = [{'y1': a, 'y2': b} for a, b in zip(y1, y2)]
+print(f"Loaded dataset with {T} time steps and {n_vars} variables (p={p}).")
 
-# --- Parameters ---
-lags = 3  # number of lag steps to use
+# --- Initialize models and RMSE metric ---
+# forget_factor = 0.995  # used only in scaler now
+# models = {
+    # f"y{i}": preprocessing.StandardScaler()#forget_factor=forget_factor)
+            #  | linear_model.LinearRegression()
+    # for i in range(n_vars)
+# }
+optimizer = optim.SGD(0.00001)  # much smaller than default 0.01
+models = {f"y{i}": linear_model.LinearRegression(optimizer=optimizer) for i in range(n_vars)}
 
-# --- Manual lag buffer ---
-history = []  # will store previous observations
+metric = metrics.RMSE()
 
-# Two online models (one per output variable)
-model_y1 = preprocessing.StandardScaler() | linear_model.LinearRegression()
-model_y2 = preprocessing.StandardScaler() | linear_model.LinearRegression()
+history = []
 
-# --- Streaming loop ---
-for t, obs in enumerate(series):
-    # Build lag features manually
-    if len(history) >= lags:
-        features = {}
-        for i in range(1, lags + 1):
-            features[f'y1_lag{i}'] = history[-i]['y1']
-            features[f'y2_lag{i}'] = history[-i]['y2']
+# --- Online training + live monitoring ---
+for t in range(T):
+    history.append(Y[t])
 
-        # Predict current step
-        y1_pred = model_y1.predict_one(features)
-        y2_pred = model_y2.predict_one(features)
+    if len(history) <= p:
+        continue
 
-        print(f"t={t:3d} | true y1={obs['y1']:.3f}, pred y1={y1_pred:.3f} | "
-              f"true y2={obs['y2']:.3f}, pred y2={y2_pred:.3f}")
+    # --- Build lag features ---
+    features = {}
+    for var in range(n_vars):
+        for lag in range(1, p + 1):
+            features[f"y{var}_lag{lag}"] = history[-lag-1][var]
 
-        # Update models with true target values
-        model_y1.learn_one(features, obs['y1'])
-        model_y2.learn_one(features, obs['y2'])
+    print(features)
+    exit()
 
-    # Add current obs to history
-    history.append(obs)
+    target = history[-1]
 
-# --- Predict next step ---
-features = {}
-for i in range(1, lags + 1):
-    features[f'y1_lag{i}'] = history[-i]['y1']
-    features[f'y2_lag{i}'] = history[-i]['y2']
+    # --- Predict before learning ---
+    preds = np.array([models[f"y{i}"].predict_one(features) or 0.0 for i in range(n_vars)])
 
-next_pred_y1 = model_y1.predict_one(features)
-next_pred_y2 = model_y2.predict_one(features)
+    # --- Update RMSE ---
+    for i in range(n_vars):
+        metric.update(target[i], preds[i])
 
-print("\nNext-step predictions:")
-print("y1_next =", next_pred_y1)
-print("y2_next =", next_pred_y2)
+    num_of_vars = 5
+    # --- Print sample outputs ---
+    if t % 100 == 0 or t < 20:
+        diffs = target[:num_of_vars] - preds[:num_of_vars]
+        print(f"t={t:5d} | "
+              f"pred={np.round(preds[:num_of_vars], 3)} | "
+              f"true={np.round(target[:num_of_vars], 3)} | "
+              f"diff={np.round(diffs, 3)} | "
+              f"RMSE={metric.get():.5f}")
+
+    # --- Online update (no forgetting mechanism now) ---
+    for i in range(n_vars):
+        models[f"y{i}"].learn_one(features, target[i])
+
+        # # Optional forgetting (disabled)
+        # models[f"y{i}"].weights = {
+        #     k: v * forget_factor for k, v in models[f"y{i}"].weights.items()
+        # }
+
+# --- Final RMSE ---
+print(f"\n✅ Final RMSE across all variables: {metric.get():.6f}")
+
+# --- Forecast next unseen vector ---
+last_features = {}
+for var in range(n_vars):
+    for lag in range(1, p + 1):
+        last_features[f"y{var}_lag{lag}"] = history[-lag][var]
+
+next_pred = np.array([models[f"y{i}"].predict_one(last_features) for i in range(n_vars)])
+print("\nPredicted next vector (first 10 vars):")
+print(np.round(next_pred[:10], 4))
