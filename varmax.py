@@ -3,8 +3,8 @@ import pandas as pd
 from statsmodels.tsa.statespace.varmax import VARMAX
 
 # ---- Load your dataset ----
-# df = pd.read_csv('DATASET_CMA_CGM_NERVAL_5min_cropped.csv', index_col=-1)
-df = pd.read_csv('DATASET_CMA_CGM_NERVAL_5min.csv', index_col=-1)
+df = pd.read_csv('DATASET_CMA_CGM_NERVAL_5min_cropped.csv', index_col=-1)
+# df = pd.read_csv('DATASET_CMA_CGM_NERVAL_5min.csv', index_col=-1)
 print(df.head())
 print(df.columns)
 
