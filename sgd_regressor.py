@@ -33,6 +33,12 @@ model = MultiOutputRegressor(base_model)
 
 X_init, Y_init = get_initial_data(original_stream, p, buffer_size_K)
 
+print(X_init)
+print(Y_init)
+print(len(X_init))
+print(len(Y_init))
+exit()
+
 model.partial_fit(X_init, Y_init)
 
 # original_stream = X0, X1, X2, ..., Xn
