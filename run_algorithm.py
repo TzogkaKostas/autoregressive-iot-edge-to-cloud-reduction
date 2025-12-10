@@ -146,24 +146,23 @@ def run_simulation(
 		lags = original_stream[t - p : t].flatten().reshape(1, -1)
 		item = original_stream[t].reshape(1, -1)
 
-		if not random_draw(t, buffer_size_k):
-			continue
+		if random_draw(t, buffer_size_k):
+			update_buffer(buffer, item, buffer_size_k)
 
-		update_buffer(buffer, item, buffer_size_k)
+		if len(buffer) >= p:
+			diverged, rmse_scalar, prediction = check_divergence(
+				model=model,
+				buffer=buffer,
+				p=p,
+				stream_lags=lags,
+				threshold=divergence_threshold,
+			)
 
-		diverged, rmse_scalar, prediction = check_divergence(
-			model=model,
-			buffer=buffer,
-			p=p,
-			stream_lags=lags,
-			threshold=divergence_threshold,
-		)
+			divergence_count += print_debug_info(t, prediction, item, diverged)
 
-		divergence_count += print_debug_info(t, prediction, item, diverged)
-
-		if diverged:
-			cloud.extend(buffer)
-			buffer = []
+			if diverged:
+				cloud.extend(buffer)
+				buffer = []
 
 		model.partial_fit(lags, item)
 
