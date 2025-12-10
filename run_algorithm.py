@@ -39,6 +39,12 @@ def parse_args():
 	return parser.parse_args()
 
 
+def load_dataset(path: str) -> np.ndarray:
+	"""Load dataset and return numpy array."""
+	df = pd.read_csv(path, index_col=-1)
+	return df.to_numpy(), df.shape
+
+
 def create_model() -> MultiOutputRegressor:
 	"""Create the multi-output SGD model."""
 	base_model = SGDRegressor(
@@ -62,35 +68,64 @@ def get_initial_data(original_stream: np.ndarray, p: int, k: int) -> Tuple[np.nd
 	return np.array(X_init), np.array(Y_init)
 
 
+def initilization(original_stream: np.ndarray, p: int, buffer_size_k: int) -> MultiOutputRegressor:
+	"""Create and prime the model with the initial windowed data."""
+	model = create_model()
+
+	initial_k = min(buffer_size_k, max(1, len(original_stream) - p))
+	X_init, Y_init = get_initial_data(original_stream, p, initial_k)
+	
+	model.partial_fit(X_init, Y_init)
+
+	return model
+
+
 def random_draw(i: int, k: int) -> bool:
 	"""Algorithm R draw to decide whether to update the buffer."""
 	j = random.randint(0, i)
 	return j <= k
 
 
-def compare_divergence_TEST(current_item: np.ndarray, predicted_item: np.ndarray, threshold: float) -> Tuple[bool, float]:
-	"""Testing-only divergence helper comparing x_t to predicted buffer-based value."""
-	rmse = float(np.sqrt(np.mean((current_item - predicted_item) ** 2)))
-	return rmse > threshold, rmse
+def update_buffer(buffer: list, item: np.ndarray, buffer_size_k: int) -> None:
+	"""Maintain fixed-size buffer for Algorithm R."""
+	if len(buffer) == buffer_size_k:
+		buffer.pop(0)
+	buffer.append(item)
 
 
-def compare_divergence(
+def print_debug_info(t: int, prediction: np.ndarray, item: np.ndarray, diverged: bool) -> int:
+	"""Debug printing for each step; returns updated divergence count increment."""
+	num_dims = 4
+	rmse_per_var = np.sqrt(np.mean((item - prediction) ** 2, axis=0))
+	print(f"t={t} -> pred: {prediction[0][:num_dims]}")
+	print(f"t={t} -> true: {item[0][:num_dims]}")
+	if diverged:
+		print(f"t={t} -> divergence detected")
+	print(f"t={t} -> RMSE: {np.round(rmse_per_var[:num_dims], 6)}\n")
+	return 1 if diverged else 0
+
+
+def compare_divergence_TEST_HOOK(current_item: np.ndarray) -> Tuple[bool, float, np.ndarray]:
+	"""Testing-only divergence helper; returns flag, rmse placeholder, and predicted placeholder."""
+	rand_in = random.random()
+	flag = True if rand_in > 0.95 else False
+	placeholder_pred = np.full_like(current_item, -1)
+	return flag, -1.0, placeholder_pred
+
+
+def check_divergence(
 	model: MultiOutputRegressor,
 	buffer: list,
 	p: int,
 	current_item: np.ndarray,
-	fallback_pred: np.ndarray,
 	threshold: float,
 ) -> Tuple[bool, float, np.ndarray]:
 	"""Check divergence using RMSE between current item and predicted item built from the buffer."""
 	# Testing hook; comment out the next line to use the real implementation below.
-	return (*compare_divergence_TEST(current_item, fallback_pred, threshold), fallback_pred)
+	return compare_divergence_TEST_HOOK(current_item)
 
-	if len(buffer) >= p:
-		buffer_window = np.array(buffer[-p:]).flatten().reshape(1, -1)
-		predicted_item = model.predict(buffer_window)
-	else:
-		predicted_item = fallback_pred
+	buffer_window = np.array(buffer[-p:]).flatten().reshape(1, -1)
+	predicted_item = model.predict(buffer_window)
 
 	rmse = float(np.sqrt(np.mean((current_item - predicted_item) ** 2)))
 	return rmse > threshold, rmse, predicted_item
@@ -103,48 +138,31 @@ def run_simulation(
 	divergence_threshold: float,
 	model: MultiOutputRegressor,
 ):
-	# Seed the model with the initial windowed data.
-	initial_k = min(buffer_size_k, max(1, len(original_stream) - p))
-	X_init, Y_init = get_initial_data(original_stream, p, initial_k)
-
-	model.partial_fit(X_init, Y_init)
-
+	NUM_DIMS = 4
 	buffer = list(original_stream[:buffer_size_k])
 	cloud = []
 	divergence_count = 0
 
 	for t in range(p + buffer_size_k, len(original_stream)):
-		window_t = original_stream[t - p : t].flatten().reshape(1, -1)
-		x_t = original_stream[t].reshape(1, -1)
+		lags = original_stream[t - p : t].flatten().reshape(1, -1)
+		item = original_stream[t].reshape(1, -1)
 
-		y_pred_stream = model.predict(window_t)
-		model.partial_fit(window_t, x_t)
+		model.partial_fit(lags, item)
 
-		i = t - (p + buffer_size_k)
-		if not random_draw(i, buffer_size_k):
+		if not random_draw(t, buffer_size_k):
 			continue
 
-		if len(buffer) == buffer_size_k:
-			buffer.pop(0)
-		buffer.append(original_stream[t])
+		update_buffer(buffer, item, buffer_size_k)
 
-		diverged, rmse_scalar, prediction = compare_divergence(
+		diverged, rmse_scalar, prediction = check_divergence(
 			model=model,
 			buffer=buffer,
 			p=p,
-			current_item=x_t,
-			fallback_pred=y_pred_stream,
+			current_item=item,
 			threshold=divergence_threshold,
 		)
 
-		rmse_per_var = np.sqrt(np.mean((x_t - prediction) ** 2, axis=0))
-
-		print(f"t={t} -> pred: {prediction[0][:4]}")
-		print(f"t={t} -> true: {x_t[0][:4]}")
-		if diverged:
-			divergence_count += 1
-			print(f"t={t} -> divergence detected; RMSE={rmse_scalar:.6f}")
-		print(f"t={t} -> RMSE: {np.round(rmse_per_var[:4], 6)}\n")
+		divergence_count += print_debug_info(t, prediction, item, diverged)
 
 		if diverged:
 			cloud.extend(buffer)
@@ -154,10 +172,10 @@ def run_simulation(
 	y_n = model.predict(x_n)
 
 	print(f"xn-p, ..., xn: {x_n}")
-	print(f"predicted xn+1: {y_n[0][:4]}")
+	print(f"predicted xn+1: {y_n[0][:NUM_DIMS]}")
 	print(f"Divergences detected: {divergence_count}")
 
-	return original_stream, cloud
+	return cloud
 
 
 def run_evalution(original_stream: np.ndarray, cloud) -> None:
@@ -179,14 +197,13 @@ def run_evalution(original_stream: np.ndarray, cloud) -> None:
 
 def main():
 	args = parse_args()
-	df = pd.read_csv(args.dataset, index_col=-1)
-	original_stream_np = df.to_numpy()
-	print(f"Loaded dataset {args.dataset} with shape {df.shape}")
+	original_stream, shape = load_dataset(args.dataset)
+	print(f"Loaded dataset {args.dataset} with shape {shape}")
 
-	model = create_model()
+	model = initilization(original_stream, args.p, args.sgd_buffer)
 
-	original_stream, cloud = run_simulation(
-		original_stream=original_stream_np,
+	cloud = run_simulation(
+		original_stream=original_stream,
 		p=args.p,
 		buffer_size_k=args.sgd_buffer,
 		divergence_threshold=args.div_threshold,
