@@ -105,7 +105,7 @@ def print_debug_info(t: int, prediction: np.ndarray, item: np.ndarray, diverged:
 	return 1 if diverged else 0
 
 
-def compare_divergence_TEST_HOOK(current_item: np.ndarray) -> Tuple[bool, float, np.ndarray]:
+def check_divergence_TEST_HOOK(current_item: np.ndarray) -> Tuple[bool, float, np.ndarray]:
 	"""Testing-only divergence helper; returns flag, rmse placeholder, and predicted placeholder."""
 	rand_in = random.random()
 	flag = True if rand_in > 0.95 else False
@@ -117,18 +117,17 @@ def check_divergence(
 	model: MultiOutputRegressor,
 	buffer: list,
 	p: int,
-	current_item: np.ndarray,
+	stream_lags: np.ndarray,
 	threshold: float,
 ) -> Tuple[bool, float, np.ndarray]:
-	"""Check divergence using RMSE between current item and predicted item built from the buffer."""
-	# Testing hook; comment out the next line to use the real implementation below.
-	return compare_divergence_TEST_HOOK(current_item)
+	"""Check divergence using distance between stream-based and buffer-based estimates."""
+	buffer_lags = np.array(buffer[-p:]).flatten().reshape(1, -1)
+	buffer_pred = model.predict(buffer_lags)
+	stream_pred = model.predict(stream_lags)
 
-	buffer_window = np.array(buffer[-p:]).flatten().reshape(1, -1)
-	predicted_item = model.predict(buffer_window)
-
-	rmse = float(np.sqrt(np.mean((current_item - predicted_item) ** 2)))
-	return rmse > threshold, rmse, predicted_item
+	# Distance between MAR-like estimates.
+	rmse = float(np.sqrt(np.mean((stream_pred - buffer_pred) ** 2)))
+	return rmse > threshold, rmse, buffer_pred
 
 
 def run_simulation(
@@ -147,8 +146,6 @@ def run_simulation(
 		lags = original_stream[t - p : t].flatten().reshape(1, -1)
 		item = original_stream[t].reshape(1, -1)
 
-		model.partial_fit(lags, item)
-
 		if not random_draw(t, buffer_size_k):
 			continue
 
@@ -158,7 +155,7 @@ def run_simulation(
 			model=model,
 			buffer=buffer,
 			p=p,
-			current_item=item,
+			stream_lags=lags,
 			threshold=divergence_threshold,
 		)
 
@@ -167,6 +164,8 @@ def run_simulation(
 		if diverged:
 			cloud.extend(buffer)
 			buffer = []
+
+		model.partial_fit(lags, item)
 
 	x_n = original_stream[-p:].flatten().reshape(1, -1)
 	y_n = model.predict(x_n)
@@ -210,7 +209,7 @@ def main():
 		model=model,
 	)
 
-	run_evalution(original_stream, cloud)
+	# run_evalution(original_stream, cloud)
 
 
 if __name__ == "__main__":
