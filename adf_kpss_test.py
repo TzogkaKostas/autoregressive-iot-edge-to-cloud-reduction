@@ -13,48 +13,42 @@ df = pd.read_csv(
     index_col=-1
 )
 
-# Ensure datetime index
 df.index = pd.to_datetime(df.index)
 
-print("Dataset shape:", df.shape)
-print("Columns:", df.columns.tolist())
-
 # ----------------------------------------------------
-# 2. Stationarity test functions
+# 2. Test functions
 # ----------------------------------------------------
-def adf_test(series, signif=0.05):
+def adf_test(series):
     series = series.dropna()
     if len(series) < 10:
         return np.nan, np.nan
+    stat, pval, _, _, _, _ = adfuller(series, autolag="AIC")
+    return stat, pval
 
-    result = adfuller(series, autolag='AIC')
-    return result[0], result[1]   # statistic, p-value
-
-
-def kpss_test(series, signif=0.05):
+def kpss_test(series):
     series = series.dropna()
     if len(series) < 10:
         return np.nan, np.nan
-
-    statistic, p_value, _, _ = kpss(series, regression='c', nlags='auto')
-    return statistic, p_value
-
+    stat, pval, _, _ = kpss(series, regression="c", nlags="auto")
+    return stat, pval
 
 # ----------------------------------------------------
-# 3. Run tests for ALL columns
+# 3. Run tests for all columns
 # ----------------------------------------------------
 results = []
 
 for col in df.columns:
-    series = df[col]
+    adf_stat, adf_p = adf_test(df[col])
+    kpss_stat, kpss_p = kpss_test(df[col])
 
-    adf_stat, adf_p = adf_test(series)
-    kpss_stat, kpss_p = kpss_test(series)
+    # Individual test decisions
+    adf_result = "Stationary" if adf_p <= 0.05 else "Non-stationary"
+    kpss_result = "Stationary" if kpss_p > 0.05 else "Non-stationary"
 
-    # Stationarity decision
-    if adf_p <= 0.05 and kpss_p > 0.05:
+    # Combined conclusion
+    if adf_result == "Stationary" and kpss_result == "Stationary":
         conclusion = "Stationary"
-    elif adf_p > 0.05 and kpss_p <= 0.05:
+    elif adf_result == "Non-stationary" and kpss_result == "Non-stationary":
         conclusion = "Non-stationary"
     else:
         conclusion = "Inconclusive"
@@ -63,23 +57,20 @@ for col in df.columns:
         "column": col,
         "ADF_stat": adf_stat,
         "ADF_pvalue": adf_p,
+        "ADF_result": adf_result,
         "KPSS_stat": kpss_stat,
         "KPSS_pvalue": kpss_p,
+        "KPSS_result": kpss_result,
         "Conclusion": conclusion
     })
 
 # ----------------------------------------------------
-# 4. Results table
+# 4. Final summary table
 # ----------------------------------------------------
 results_df = pd.DataFrame(results)
-
-# Sort for readability
 results_df = results_df.sort_values("ADF_pvalue")
 
-print("\n=== Stationarity Test Summary ===")
 print(results_df)
 
-# ----------------------------------------------------
-# 5. Save results (optional)
-# ----------------------------------------------------
-results_df.to_csv("stationarity_results_all_columns.csv", index=False)
+# Optional save
+results_df.to_csv("stationarity_results_detailed.csv", index=False)
