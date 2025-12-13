@@ -4,8 +4,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 
-TARGET_COLUMN = ["DISPANCESLR"] # plot variables
-# TARGET_COLUMN = None   # save all plots to files
+# TARGET_COLUMN = ["DISPANCESLR"] # plot variables
+TARGET_COLUMN = None   # save all plots to files
 data_path = "../input_data/DATASET_CMA_CGM_NERVAL_5min.csv"
 
 df = pd.read_csv(
@@ -20,7 +20,7 @@ df.columns = df.columns.str.strip()
 print("Dataset shape:", df.shape)
 print("Columns:", df.columns.tolist())
 
-rolling_window = 300 # ~1 day (5-min data)
+rolling_window = 288 # 1 day (5-min data)
 max_points = df.shape[0]
 output_dir = "plots_per_variable"
 

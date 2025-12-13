@@ -2,18 +2,12 @@ import os
 import pandas as pd
 from statsmodels.tsa.ar_model import AutoReg
 
-# ============================
-# CONFIG
-# ============================
 DATA_PATH = "../input_data/DATASET_CMA_CGM_NERVAL_5min.csv"
 OUTPUT_DIR = "stats_per_variable"
 
-ROLLING_WINDOW = 300     # 1 day (5 min data)
+ROLLING_WINDOW = 288     # 1 day (5 min data)
 AR_LAGS = 12             # 1 hour
 
-# ============================
-# LOAD DATA
-# ============================
 df = pd.read_csv(
     DATA_PATH,
     index_col=-1,

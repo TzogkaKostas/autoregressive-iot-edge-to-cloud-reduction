@@ -16,6 +16,7 @@ def parse_args():
 	parser.add_argument(
 		"--dataset",
 		default="DATASET_CMA_CGM_NERVAL_5min_cropped.csv",
+		# default="DATASET_CMA_CGM_NERVAL_5min.csv",
 		help="Path to the CSV dataset (default: DATASET_CMA_CGM_NERVAL_5min_cropped.csv)",
 	)
 	parser.add_argument(
@@ -208,7 +209,7 @@ def main():
 		model=model,
 	)
 
-	# run_evalution(original_stream, cloud)
+	run_evalution(original_stream, cloud)
 
 
 if __name__ == "__main__":
