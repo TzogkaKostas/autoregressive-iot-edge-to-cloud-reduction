@@ -15,8 +15,8 @@ def parse_args():
 	parser = argparse.ArgumentParser(description="Run online multi-output SGD regression simulation.")
 	parser.add_argument(
 		"--dataset",
-		default="DATASET_CMA_CGM_NERVAL_5min_cropped.csv",
-		# default="DATASET_CMA_CGM_NERVAL_5min.csv",
+		default="input_data/DATASET_CMA_CGM_NERVAL_5min_cropped.csv",
+		# default="input_data/DATASET_CMA_CGM_NERVAL_5min.csv",
 		help="Path to the CSV dataset (default: DATASET_CMA_CGM_NERVAL_5min_cropped.csv)",
 	)
 	parser.add_argument(
@@ -42,7 +42,14 @@ def parse_args():
 
 def load_dataset(path: str) -> np.ndarray:
 	"""Load dataset and return numpy array."""
-	df = pd.read_csv(path, index_col=-1)
+
+	df = pd.read_csv(
+		path,
+		index_col=-1,
+		parse_dates=[-1]
+	)
+
+	df.columns = df.columns.str.strip()
 	return df.to_numpy(), df.shape
 
 
