@@ -14,9 +14,14 @@ def get_initial_data(original_stream, p, k):
 
     return np.array(X_init), np.array(Y_init)
 
-
-# df = pd.read_csv("DATASET_CMA_CGM_NERVAL_5min.csv", index_col=-1)
-df = pd.read_csv('DATASET_CMA_CGM_NERVAL_5min_cropped.csv', index_col=-1)
+DATA_PATH = "../input_data/DATASET_CMA_CGM_NERVAL_5min.csv"
+DATA_PATH = "../input_data/DATASET_CMA_CGM_NERVAL_5min_cropped.csv"
+df = pd.read_csv(
+	DATA_PATH,
+	index_col=-1,
+	parse_dates=[-1]
+)
+df.columns = df.columns.str.strip()
 
 original_stream = df.to_numpy()
 p = 3
@@ -35,6 +40,8 @@ X_init, Y_init = get_initial_data(original_stream, p, buffer_size_K)
 
 print(X_init)
 print(Y_init)
+print(X_init.shape)
+print(Y_init.shape)
 print(len(X_init))
 print(len(Y_init))
 exit()
@@ -47,6 +54,14 @@ for t in range(p + buffer_size_K, len(original_stream)):
     x_t = original_stream[t-p:t].flatten().reshape(1, -1)
     # y_t -> Xt
     y_t = original_stream[t].reshape(1, -1)
+
+    # print("1")
+    # print(original_stream[t-p:t])
+    # print("2")
+    # print(original_stream[t-p:t].flatten())
+    # print("3")
+    # print(original_stream[t-p:t].flatten().reshape(1, -1))
+    # exit()
 
     y_pred = model.predict(x_t)
 

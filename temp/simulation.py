@@ -29,7 +29,14 @@ def print_items(cloud):
 	print(len(cloud))
 
 
-df = pd.read_csv('DATASET_CMA_CGM_NERVAL_5min_cropped.csv', index_col=-1)
+DATA_PATH = "../input_data/DATASET_CMA_CGM_NERVAL_5min.csv"
+DATA_PATH = "../input_data/DATASET_CMA_CGM_NERVAL_5min_cropped.csv"
+df = pd.read_csv(
+	DATA_PATH,
+	index_col=-1,
+	parse_dates=[-1]
+)
+df.columns = df.columns.str.strip()
 print(df) 
 print(df.columns)
 
@@ -53,7 +60,7 @@ forecast = results.forecast(X_train[-lag_order:], steps=10)
 print(lag_order)
 print(forecast)
 
-exit()
+# exit()
 
 # print_items(buffer)
 print(len(buffer))
