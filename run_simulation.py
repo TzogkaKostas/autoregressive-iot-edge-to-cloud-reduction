@@ -146,7 +146,7 @@ def run_simulation(
 	model: MultiOutputRegressor,
 ):
 	NUM_DIMS = 4
-	buffer = list(original_stream[:buffer_size_k])
+	buffer = original_stream[:buffer_size_k]
 	cloud = []
 	divergence_count = 0
 
