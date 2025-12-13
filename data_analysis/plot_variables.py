@@ -4,8 +4,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 
-# TARGET_COLUMN = [" WINDSPEED"] # plot variables
-TARGET_COLUMN = None   # save all plots to files
+TARGET_COLUMN = ["DISPANCESLR"] # plot variables
+# TARGET_COLUMN = None   # save all plots to files
 data_path = "../input_data/DATASET_CMA_CGM_NERVAL_5min.csv"
 
 df = pd.read_csv(
@@ -14,6 +14,8 @@ df = pd.read_csv(
     parse_dates=[-1],
     dayfirst=False
 )
+
+df.columns = df.columns.str.strip()
 
 print("Dataset shape:", df.shape)
 print("Columns:", df.columns.tolist())
@@ -45,7 +47,7 @@ else:
 # ======================================================
 plt.style.use("seaborn-v0_8")
 
-for col in columns_to_process:
+for idx, col in enumerate(columns_to_process):
 
     print("\n===================================")
     print(f"Processing variable: {col}")
@@ -103,14 +105,14 @@ for col in columns_to_process:
 
     ax2.set_xlabel("Time")
 
-    plt.suptitle(f"{col} — Signal and Rolling Variance", y=0.95)
+    plt.suptitle(f"{col} — Value and Rolling Mean", y=0.95)
     plt.tight_layout()
 
     # ==================================================
     # ---- SAVE or SHOW ----
     # ==================================================
     if TARGET_COLUMN is None:
-        filename = os.path.join(output_dir, f"{col}.png")
+        filename = os.path.join(output_dir, f"{idx}_{col}.png")
         plt.savefig(filename, dpi=150)
         plt.close(fig)
         print(f"Saved: {filename}")

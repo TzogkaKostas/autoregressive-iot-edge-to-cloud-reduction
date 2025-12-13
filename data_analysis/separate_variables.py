@@ -11,6 +11,8 @@ df = pd.read_csv(
     dayfirst=False
 )
 
+df.columns = df.columns.str.strip()
+
 print("Shape:", df.shape)
 print("Columns:", df.columns.tolist())
 
@@ -19,9 +21,8 @@ output_dir = "values_per_variable"
 os.makedirs(output_dir, exist_ok=True)
 print(f"Writing values of each variable to: {output_dir}")
 
-for col in df.columns:
-
-    file_path = os.path.join(output_dir, f"{col}.txt")
+for idx, col in enumerate(df.columns):
+    file_path = os.path.join(output_dir, f"{idx}_{col}.txt")
 
     with open(file_path, "w") as f:
         for value in df[col].values:
