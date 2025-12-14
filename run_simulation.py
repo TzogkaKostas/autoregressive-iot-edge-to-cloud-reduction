@@ -106,7 +106,7 @@ def print_debug_info(t: int, prediction: np.ndarray, item: np.ndarray, diverged:
 	num_dims = 4
 	rmse_per_var = np.sqrt(np.mean((item - prediction) ** 2, axis=0))
 	print(f"t={t} -> pred: {prediction[0][:num_dims]}")
-	print(f"t={t} -> true: {item[0][:num_dims]}")
+	print(f"t={t} -> true: {item[:num_dims]}")
 	if diverged:
 		print(f"t={t} -> divergence detected")
 	print(f"t={t} -> RMSE: {np.round(rmse_per_var[:num_dims], 6)}\n")
@@ -133,7 +133,6 @@ def check_divergence(
 	buffer_pred = model.predict(buffer_lags)
 	stream_pred = model.predict(stream_lags)
 
-	# Distance between MAR-like estimates.
 	rmse = float(np.sqrt(np.mean((stream_pred - buffer_pred) ** 2)))
 	return rmse > threshold, rmse, buffer_pred
 
@@ -146,13 +145,13 @@ def run_simulation(
 	model: MultiOutputRegressor,
 ):
 	NUM_DIMS = 4
-	buffer = original_stream[:buffer_size_k]
+	buffer = list(original_stream[:buffer_size_k])
 	cloud = []
 	divergence_count = 0
 
 	for t in range(p + buffer_size_k, len(original_stream)):
 		lags = original_stream[t - p : t].flatten().reshape(1, -1)
-		item = original_stream[t].reshape(1, -1)
+		item = original_stream[t]
 
 		if random_draw(t, buffer_size_k):
 			update_buffer(buffer, item, buffer_size_k)
@@ -169,10 +168,11 @@ def run_simulation(
 			divergence_count += print_debug_info(t, prediction, item, diverged)
 
 			if diverged:
-				cloud.extend(buffer)
-				buffer = []
+				for x in buffer:
+					cloud.append(x)
+				buffer.clear()
 
-		model.partial_fit(lags, item)
+		model.partial_fit(lags, item.reshape(1, -1))
 
 	x_n = original_stream[-p:].flatten().reshape(1, -1)
 	y_n = model.predict(x_n)
@@ -181,24 +181,20 @@ def run_simulation(
 	print(f"predicted xn+1: {y_n[0][:NUM_DIMS]}")
 	print(f"Divergences detected: {divergence_count}")
 
-	return cloud
+	print(cloud)
+	return np.array(cloud)
 
 
-def run_evalution(original_stream: np.ndarray, cloud) -> None:
-	"""Evaluation mirroring simulation.py."""
-	cloud_array = np.array(cloud) if cloud else np.empty((0, original_stream.shape[1]))
-	combined_vectors = np.vstack([original_stream, cloud_array]) if len(cloud_array) else original_stream
-	labels_true = [0] * len(original_stream) + [1] * len(cloud)
+def run_evalution(original_stream: np.ndarray, cloud: np.ndarray) -> None:
+	"""Evaluation of the data reduction"""
+	labels_true = [0]*len(original_stream) + [1]*len(cloud)
 
-	if len(combined_vectors) and len(labels_true) == len(combined_vectors):
-		features = combined_vectors[:, :-1]
-		kmeans = KMeans(n_clusters=2, n_init="auto", random_state=42)
-		labels_pred = kmeans.fit_predict(features)
-		ari = adjusted_rand_score(labels_true, labels_pred)
-		print(f"Cloud size: {len(cloud)}")
-		print(f"ARI: {ari}")
-	else:
-		print("Skipping evaluation: no cloud points collected.")
+	kmeans = KMeans(n_clusters=2, n_init="auto", random_state=42)
+	X = np.vstack([original_stream, cloud])
+	labels_pred = kmeans.fit_predict(X)
+
+	ari = adjusted_rand_score(labels_true, labels_pred)
+	print("ARI:", ari)
 
 
 def main():
