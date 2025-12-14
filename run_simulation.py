@@ -1,5 +1,6 @@
 import argparse
 import random
+import os
 from typing import Tuple, List
 
 import numpy as np
@@ -41,14 +42,17 @@ def parse_args() -> argparse.Namespace:
 	return parser.parse_args()
 
 
-def load_dataset(path: str) -> Tuple[np.ndarray, Tuple[int, int]]:
+def load_dataset(path: str) -> Tuple[np.ndarray, List[str], np.ndarray]:
 	df = pd.read_csv(
 		path,
 		index_col=-1,
 		parse_dates=[-1]
 	)
 	df.columns = df.columns.str.strip()
-	return df.to_numpy(), df.shape
+
+	columns = list(df.columns)
+	timestamps = df.iloc[:, -1].to_numpy()
+	return df.to_numpy(), columns, timestamps
 
 
 def create_model() -> MultiOutputRegressor:
@@ -133,48 +137,65 @@ def check_divergence(
 	return rmse > threshold, rmse, buffer_pred
 
 
+def flush_buffer_to_cloud(
+	buffer: List[np.ndarray],
+	start_index: int,
+	cloud: List[np.ndarray],
+	cloud_indices: List[int],
+) -> None:
+	for i, x in enumerate(buffer):
+		cloud.append(x)
+		cloud_indices.append(start_index + i)
+	buffer.clear()
+
+
 def run_simulation(
 	original_stream: np.ndarray,
 	p: int,
-	k: int,
-	threshold: float,
+	buffer_size_k: int,
+	divergence_threshold: float,
 	model: MultiOutputRegressor,
-) -> np.ndarray:
-	buffer = list(original_stream[:k])
+) -> Tuple[np.ndarray, List[int]]:
+	buffer = list(original_stream[:buffer_size_k])
 	cloud = []
-	divergence_count = 0
+	cloud_indices = []
 
-	for t in range(p + k, len(original_stream)):
+	for t in range(p + buffer_size_k, len(original_stream)):
 		lags = original_stream[t - p : t].flatten().reshape(1, -1)
 		item = original_stream[t]
 
-		if random_draw(t, k):
-			update_buffer(buffer, item, k)
-
-		if len(buffer) >= p:
+		if len(buffer) >= p and random_draw(t, buffer_size_k):
+			update_buffer(buffer, item, buffer_size_k)
+			
 			diverged, _, prediction = check_divergence(
 				model=model,
 				buffer=buffer,
 				p=p,
 				stream_lags=lags,
-				threshold=threshold,
+				threshold=divergence_threshold,
 			)
-			divergence_count += print_debug_info(t, prediction, item, diverged)
+
+			print_debug_info(t, prediction, item, diverged)
+
 			if diverged:
-				for x in buffer:
-					cloud.append(x)
-				buffer.clear()
+				flush_buffer_to_cloud(buffer, t - len(buffer), cloud, cloud_indices)
 
 		model.partial_fit(lags, item.reshape(1, -1))
 
-	x_n = original_stream[-p:].flatten().reshape(1, -1)
-	y_n = model.predict(x_n)
+	flush_buffer_to_cloud(buffer, t - len(buffer), cloud, cloud_indices)
 
-	print(f"xn-p, ..., xn: {x_n}")
-	print(f"predicted xn+1: {y_n[0][:4]}")
-	print(f"Divergences detected: {divergence_count}")
+	return np.array(cloud), cloud_indices
 
-	return np.array(cloud)
+
+def save_cloud(
+	cloud: np.ndarray,
+	columns: List[str],
+	timestamps: np.ndarray,
+) -> None:
+	os.makedirs("output_data", exist_ok=True)
+	df = pd.DataFrame(cloud, columns=columns)
+	df["timestamp"] = timestamps
+	df.to_csv("output_data/cloud.csv", index=False)
 
 
 def run_evalution(
@@ -191,22 +212,23 @@ def run_evalution(
 
 def main() -> None:
 	args = parse_args()
-	original_stream, shape = load_dataset(args.dataset)
+	original_stream, columns, timestamps = load_dataset(args.dataset)
 
-	print(f"Dataset: {args.dataset, shape} | p: {args.p} | d: {args.d} | k: {args.k}")
+	print(f"Dataset: {args.dataset} | p: {args.p} | d: {args.d} | k: {args.k}")
 
 	model = initilization(original_stream, args.p, args.k)
 
-	cloud = run_simulation(
+	cloud, cloud_indices = run_simulation(
 		original_stream=original_stream,
 		p=args.p,
-		k=args.k,
-		threshold=args.d,
+		buffer_size_k=args.k,
+		divergence_threshold=args.d,
 		model=model,
 	)
 
 	run_evalution(original_stream, cloud)
 
+	save_cloud(cloud, columns, timestamps[cloud_indices])
 
 if __name__ == "__main__":
 	main()
