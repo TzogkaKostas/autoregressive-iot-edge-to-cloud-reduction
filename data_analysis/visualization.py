@@ -6,12 +6,16 @@ import matplotlib.pyplot as plt
 
 # TARGET_COLUMN = ["DISPANCESLR"] # plot variables
 TARGET_COLUMN = None   # save all plots to files
+
 # input_data_path = "../input_data/DATASET_CMA_CGM_NERVAL_5min.csv"
 # output_dir = "plots_per_variable"
+# is_cloud = False
 
 input_data_path = "../output_data/cloud.csv"
 output_dir = "./plots_per_variable_in_cloud"
+is_cloud = True
 
+rolling_window = 288 # 1 day (5-min data)
 
 df = pd.read_csv(
 	input_data_path,
@@ -25,9 +29,7 @@ df.columns = df.columns.str.strip()
 print("Dataset shape:", df.shape)
 print("Columns:", df.columns.tolist())
 
-rolling_window = 288 # 1 day (5-min data)
 max_points = df.shape[0]
-
 
 # ======================================================
 # ---- Prepare output directory if needed ----
@@ -82,13 +84,12 @@ for idx, col in enumerate(columns_to_process):
 	# ---- Top: Raw + rolling mean ----
 	# ax1.plot(series.index, series.values, label="Raw", alpha=0.6)
 	ax1.scatter(series.index, series.values, s=10, label="Raw", alpha=0.6)
-	ax1.plot(
-		rolling_mean.index,
-		rolling_mean.values,
-		label=f"Rolling Mean ({rolling_window})",
-		linewidth=2,
-		color="tab:orange"
-	)
+	if is_cloud:
+		ax1.scatter(rolling_mean.index, rolling_mean.values, s=10,
+				label=f"Rolling Mean ({rolling_window})", linewidth=2, color="tab:orange")
+	else:
+		ax1.plot(rolling_mean.index, rolling_mean.values,
+				label=f"Rolling Mean ({rolling_window})", linewidth=2, color="tab:orange")	
 
 	ax1.set_ylabel(col)
 	ax1.set_yscale("symlog", linthresh=1e-3)
@@ -96,12 +97,12 @@ for idx, col in enumerate(columns_to_process):
 	ax1.grid(True)
 
 	# ---- Bottom: Rolling variance ----
-	ax2.plot(
-		rolling_var.index,
-		rolling_var.values,
-		label=f"Rolling Variance ({rolling_window})",
-		color="tab:red"
-	)
+	if is_cloud:
+		ax2.scatter(rolling_var.index, rolling_var.values, s=10,
+				label=f"Rolling Variance ({rolling_window})", color="tab:red")
+	else:
+		ax2.plot(rolling_var.index, rolling_var.values, 
+				label=f"Rolling Variance ({rolling_window})", color="tab:red")
 
 	ax2.set_ylabel("Variance")
 	ax2.legend(loc="upper left")

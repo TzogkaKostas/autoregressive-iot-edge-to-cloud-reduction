@@ -43,15 +43,12 @@ def parse_args() -> argparse.Namespace:
 
 
 def load_dataset(path: str) -> Tuple[np.ndarray, List[str], np.ndarray]:
-	df = pd.read_csv(
-		path,
-		index_col=-1,
-		parse_dates=[-1]
-	)
-	df.columns = df.columns.str.strip()
+	df = pd.read_csv(path, parse_dates=[" TIMESTAMP"])
+
+	timestamps = df[" TIMESTAMP"].to_numpy()
+	df = df.drop(columns=[" TIMESTAMP"])
 
 	columns = list(df.columns)
-	timestamps = df.iloc[:, -1].to_numpy()
 	return df.to_numpy(), columns, timestamps
 
 
@@ -192,10 +189,11 @@ def save_cloud(
 	cloud: np.ndarray,
 	columns: List[str],
 	timestamps: np.ndarray,
+	cloud_indices: List[int],
 ) -> None:
 	os.makedirs("output_data", exist_ok=True)
 	df = pd.DataFrame(cloud, columns=columns)
-	df["timestamp"] = timestamps
+	df["TIMESTAMP"] = timestamps[cloud_indices]
 	df.to_csv("output_data/cloud.csv", index=False)
 
 
@@ -229,7 +227,7 @@ def main() -> None:
 
 	run_evalution(original_stream, cloud)
 
-	save_cloud(cloud, columns, timestamps[cloud_indices])
+	save_cloud(cloud, columns, timestamps, cloud_indices)
 
 if __name__ == "__main__":
 	main()
