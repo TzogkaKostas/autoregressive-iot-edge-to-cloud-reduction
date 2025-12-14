@@ -192,7 +192,8 @@ def run_evalution(
 def main() -> None:
 	args = parse_args()
 	original_stream, shape = load_dataset(args.dataset)
-	print(f"Loaded dataset {args.dataset} with shape {shape}")
+
+	print(f"Dataset: {args.dataset, shape} | p: {args.p} | d: {args.d} | k: {args.k}")
 
 	model = initilization(original_stream, args.p, args.k)
 
