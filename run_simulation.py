@@ -15,8 +15,8 @@ def parse_args() -> argparse.Namespace:
 	parser = argparse.ArgumentParser()
 	parser.add_argument(
 		"--dataset",
-		# default="input_data/DATASET_CMA_CGM_NERVAL_5min.csv",
-		default="input_data/DATASET_CMA_CGM_NERVAL_5min_cropped.csv",
+		default="input_data/DATASET_CMA_CGM_NERVAL_5min.csv",
+		# default="input_data/DATASET_CMA_CGM_NERVAL_5min_cropped.csv",
 	)
 	parser.add_argument(
 		"-p",
@@ -164,9 +164,10 @@ def run_simulation(
 		lags = original_stream[t - p : t].flatten().reshape(1, -1)
 		item = original_stream[t]
 
-		if len(buffer) >= p and random_draw(t, buffer_size_k):
+		if random_draw(t, buffer_size_k):
 			update_buffer(buffer, item, buffer_size_k)
-			
+
+		if len(buffer) >= p:
 			diverged, _, prediction = check_divergence(
 				model=model,
 				buffer=buffer,
