@@ -183,7 +183,7 @@ def run_simulation(
 
 		model.partial_fit(lags, item.reshape(1, -1))
 
-	flush_buffer_to_cloud(buffer, t - len(buffer), cloud, cloud_indices)
+	flush_buffer_to_cloud(buffer, len(original_stream) - len(buffer), cloud, cloud_indices)
 
 	return np.array(cloud), cloud_indices
 
