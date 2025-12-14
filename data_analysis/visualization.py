@@ -6,8 +6,12 @@ import matplotlib.pyplot as plt
 
 # TARGET_COLUMN = ["DISPANCESLR"] # plot variables
 TARGET_COLUMN = None   # save all plots to files
-input_data_path = "../input_data/DATASET_CMA_CGM_NERVAL_5min.csv"
-output_dir = "plots_per_variable"
+# input_data_path = "../input_data/DATASET_CMA_CGM_NERVAL_5min.csv"
+# output_dir = "plots_per_variable"
+
+input_data_path = "../output_data/cloud.csv"
+output_dir = "./plots_per_variable_in_cloud"
+
 
 df = pd.read_csv(
 	input_data_path,
@@ -76,12 +80,14 @@ for idx, col in enumerate(columns_to_process):
 	)
 
 	# ---- Top: Raw + rolling mean ----
-	ax1.plot(series.index, series.values, label="Raw", alpha=0.6)
+	# ax1.plot(series.index, series.values, label="Raw", alpha=0.6)
+	ax1.scatter(series.index, series.values, s=10, label="Raw", alpha=0.6)
 	ax1.plot(
 		rolling_mean.index,
 		rolling_mean.values,
 		label=f"Rolling Mean ({rolling_window})",
-		linewidth=2
+		linewidth=2,
+		color="tab:orange"
 	)
 
 	ax1.set_ylabel(col)
@@ -94,7 +100,6 @@ for idx, col in enumerate(columns_to_process):
 		rolling_var.index,
 		rolling_var.values,
 		label=f"Rolling Variance ({rolling_window})",
-		linestyle="--",
 		color="tab:red"
 	)
 
