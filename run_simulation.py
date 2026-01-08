@@ -100,6 +100,7 @@ def update_buffer(
 	buffer_size_k: int,
 ) -> None:
 	if len(buffer) == buffer_size_k:
+		print("pop buffer")
 		buffer.pop(0)
 	buffer.append(item)
 
@@ -131,6 +132,7 @@ def check_divergence(
 	buffer_pred = model.predict(buffer_lags)
 	stream_pred = model.predict(stream_lags)
 	rmse = float(np.sqrt(np.mean((stream_pred - buffer_pred) ** 2)))
+	print("rmse: ", rmse)
 	return rmse > threshold, rmse, buffer_pred
 
 
@@ -163,6 +165,9 @@ def run_simulation(
 
 		if random_draw(t, buffer_size_k):
 			update_buffer(buffer, item, buffer_size_k)
+
+		if len(buffer) < p:
+			print("small buffer", len(buffer))
 
 		if len(buffer) >= p:
 			diverged, _, prediction = check_divergence(
