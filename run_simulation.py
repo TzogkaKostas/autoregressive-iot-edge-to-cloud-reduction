@@ -30,7 +30,7 @@ def parse_args() -> argparse.Namespace:
 		"--buffer_size_k",
 		dest="k",
 		type=int,
-		default=10,
+		default=40,
 	)
 	parser.add_argument(
 		"-d",
@@ -55,7 +55,7 @@ def load_dataset(path: str) -> Tuple[np.ndarray, List[str], np.ndarray]:
 def create_model() -> MultiOutputRegressor:
 	base_model = SGDRegressor(
 		learning_rate="constant",
-		eta0=0.001,
+		eta0=0.01,
 		tol=None,
 		random_state=42,
 	)
@@ -77,7 +77,7 @@ def get_initial_data(
 	return np.array(X_init), np.array(Y_init)
 
 
-def initilization(
+def initialization(
 	original_stream: np.ndarray,
 	p: int,
 	buffer_size_k: int,
@@ -215,7 +215,7 @@ def main() -> None:
 
 	print(f"Dataset: {args.dataset} | p: {args.p} | d: {args.d} | k: {args.k}")
 
-	model = initilization(original_stream, args.p, args.k)
+	model = initialization(original_stream, args.p, args.k)
 
 	cloud, cloud_indices = run_simulation(
 		original_stream=original_stream,
