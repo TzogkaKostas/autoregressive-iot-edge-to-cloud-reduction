@@ -48,14 +48,25 @@ def load_dataset(path: str) -> Tuple[np.ndarray, List[str], np.ndarray]:
 	timestamps = df[" TIMESTAMP"].to_numpy()
 	df = df.drop(columns=[" TIMESTAMP"])
 
+	# Keep only stationary variables from ADF + KPSS tests
+	stationary_vars = [
+		" INCLINOMETERYZC",
+		" GROUNDSPEED",
+		" COMMANDEDRUDDERANGLE",
+		" RUDDERANGLE",
+		" LATITUDE",
+		" VESSELHEAD",
+	]
+	df = df[stationary_vars]
+
 	columns = list(df.columns)
 	return df.to_numpy(), columns, timestamps
 
 
 def create_model() -> MultiOutputRegressor:
 	base_model = SGDRegressor(
-		learning_rate="constant",
-		eta0=0.01,
+		learning_rate="optimal",
+		eta0=1e-4,
 		tol=None,
 		random_state=42,
 	)
@@ -111,7 +122,7 @@ def print_debug_info(
 	target: np.ndarray,
 	diverged: bool,
 ) -> int:
-	num_dims = 4
+	num_dims = 5
 	rmse_per_var = np.sqrt(np.mean((target - prediction) ** 2, axis=0))
 	print(f"t={t} -> pred: {prediction[0][:num_dims]}")
 	print(f"t={t} -> true: {target[:num_dims]}")
@@ -160,7 +171,7 @@ def run_simulation(
 	cloud_indices = []
 
 	for t in range(p + buffer_size_k, len(original_stream)):
-		# Input(t)  = [ x[t-p], x[t-p+1], ... , x[t-1] ]
+		# Input(t)  = [x[t-p], x[t-p+1], ... , x[t-1]]
 		# Target(t) = x[t]
 		input = original_stream[t - p : t].flatten().reshape(1, -1)
 		target = original_stream[t]
@@ -168,10 +179,10 @@ def run_simulation(
 		if random_draw(t, buffer_size_k):
 			update_buffer(buffer, target, buffer_size_k)
 
-		# if len(buffer) < p:
-		# 	print("small buffer", len(buffer))
+		# if len(buffer) < buffer_size_k:
+			# print("small buffer", len(buffer))
 
-		if len(buffer) >= p:
+		if len(buffer) >= buffer_size_k:
 			diverged, _, prediction = check_divergence(
 				model=model,
 				buffer=buffer,
@@ -184,6 +195,8 @@ def run_simulation(
 
 			if diverged:
 				flush_buffer_to_cloud(buffer, t - len(buffer), cloud, cloud_indices)
+			else:
+				print("no divergence")
 
 		model.partial_fit(input, target.reshape(1, -1))
 
