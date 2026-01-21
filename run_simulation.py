@@ -96,25 +96,25 @@ def random_draw(i: int, k: int) -> bool:
 
 def update_buffer(
 	buffer: List[np.ndarray],
-	item: np.ndarray,
+	target: np.ndarray,
 	buffer_size_k: int,
 ) -> None:
 	if len(buffer) == buffer_size_k:
 		print("pop buffer")
 		buffer.pop(0)
-	buffer.append(item)
+	buffer.append(target)
 
 
 def print_debug_info(
 	t: int,
 	prediction: np.ndarray,
-	item: np.ndarray,
+	target: np.ndarray,
 	diverged: bool,
 ) -> int:
 	num_dims = 4
-	rmse_per_var = np.sqrt(np.mean((item - prediction) ** 2, axis=0))
+	rmse_per_var = np.sqrt(np.mean((target - prediction) ** 2, axis=0))
 	print(f"t={t} -> pred: {prediction[0][:num_dims]}")
-	print(f"t={t} -> true: {item[:num_dims]}")
+	print(f"t={t} -> true: {target[:num_dims]}")
 	if diverged:
 		print(f"t={t} -> divergence detected")
 	print(f"t={t} -> RMSE: {np.round(rmse_per_var[:num_dims], 6)}\n")
@@ -125,12 +125,12 @@ def check_divergence(
 	model: MultiOutputRegressor,
 	buffer: List[np.ndarray],
 	p: int,
-	stream_lags: np.ndarray,
+	stream_input: np.ndarray,
 	threshold: float,
 ) -> Tuple[bool, float, np.ndarray]:
-	buffer_lags = np.array(buffer[-p:]).flatten().reshape(1, -1)
-	buffer_pred = model.predict(buffer_lags)
-	stream_pred = model.predict(stream_lags)
+	buffer_input = np.array(buffer[-p:]).flatten().reshape(1, -1)
+	buffer_pred = model.predict(buffer_input)
+	stream_pred = model.predict(stream_input)
 	rmse = float(np.sqrt(np.mean((stream_pred - buffer_pred) ** 2)))
 	print("rmse: ", rmse)
 	return rmse > threshold, rmse, buffer_pred
@@ -160,30 +160,32 @@ def run_simulation(
 	cloud_indices = []
 
 	for t in range(p + buffer_size_k, len(original_stream)):
-		lags = original_stream[t - p : t].flatten().reshape(1, -1)
-		item = original_stream[t]
+		# Input(t)  = [ x[t-p], x[t-p+1], ... , x[t-1] ]
+		# Target(t) = x[t]
+		input = original_stream[t - p : t].flatten().reshape(1, -1)
+		target = original_stream[t]
 
 		if random_draw(t, buffer_size_k):
-			update_buffer(buffer, item, buffer_size_k)
+			update_buffer(buffer, target, buffer_size_k)
 
-		if len(buffer) < p:
-			print("small buffer", len(buffer))
+		# if len(buffer) < p:
+		# 	print("small buffer", len(buffer))
 
 		if len(buffer) >= p:
 			diverged, _, prediction = check_divergence(
 				model=model,
 				buffer=buffer,
 				p=p,
-				stream_lags=lags,
+				stream_input=input,
 				threshold=divergence_threshold,
 			)
 
-			print_debug_info(t, prediction, item, diverged)
+			print_debug_info(t, prediction, target, diverged)
 
 			if diverged:
 				flush_buffer_to_cloud(buffer, t - len(buffer), cloud, cloud_indices)
 
-		model.partial_fit(lags, item.reshape(1, -1))
+		model.partial_fit(input, target.reshape(1, -1))
 
 	flush_buffer_to_cloud(buffer, len(original_stream) - len(buffer), cloud, cloud_indices)
 
