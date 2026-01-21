@@ -1,4 +1,4 @@
-ADF + KPSS STATIONARITY TESTS WITH NON-STATIONARITY DIAGNOSIS
+ADF + KPSS STATIONARITY TESTS
                       column   ADF_stat  ADF_pvalue  ADF_result  KPSS_pvalue     KPSS_cause     KPSS_result    Conclusion
 0                DISPANCESLR -22.655360    0.000000  Stationary     0.010000  Trend / Drift  Non-stationary  Inconclusive
 1           INCLINOMETERYMAX -38.613623    0.000000  Stationary     0.010000  Trend / Drift  Non-stationary  Inconclusive

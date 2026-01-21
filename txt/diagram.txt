@@ -1,0 +1,2 @@
+Input(t)  = [ x[t-p], x[t-p+1], ... , x[t-1] ]
+Target(t) = x[t]
