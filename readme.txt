@@ -40,6 +40,25 @@
 -------------------------------------------------------------------------------
 
 
+######################################################
+1. πιο συχνη επικοινωνια. ειχα σκοπο να τελειωσω σε αυτο το εξαμηνο.
+# 2. we would like the back-end processing to ensue to implement change detection algorithms like CUSUM
+3. explain simualtion. mention that we use MultiOutputRegressor of an online base regressor (partial_fit)
+4. bad prediction of Projections
+5. stationary ?
+6. stationarization techniques -> only last 2 points
+7. is evaluation correct?
+
+
+TODO:
+1. use only stationary
+2. fill the whole buffer before checking divergence
+3. find complexity of SGDREGRESSOR.
+4. mine: maybe implement myself SGD
+######################################################
+
+
+
 
 ######################################################
 1. Το πρώτο που ήθελα να ξεκαθαρίσουμε είναι τα σημεία που τρέχουν όλοι
@@ -95,6 +114,10 @@ training requirement που αναφέρεις εξαρχής.
 λειτουργία/context πλοίου που πυροδοτεί το non-stationarity)
 
 diff only needs the last 2 data points
+######################################################
+
+######################################################
+is evaluation correct?
 ######################################################
 
 
