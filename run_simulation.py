@@ -1,7 +1,7 @@
 import argparse
 import random
 import os
-from typing import Tuple, List, Dict
+from typing import Tuple, List
 
 import numpy as np
 import pandas as pd
@@ -53,6 +53,14 @@ def parse_args() -> argparse.Namespace:
 		help="How many dimensions (variables) to print for raw/scaled vectors.",
 	)
 
+	# Reproducibility
+	parser.add_argument(
+		"--seed",
+		type=int,
+		default=42,
+		help="Global random seed (python + numpy + sklearn).",
+	)
+
 	# Evaluation (Option 1)
 	parser.add_argument(
 		"--eval_k_min",
@@ -66,13 +74,16 @@ def parse_args() -> argparse.Namespace:
 		default=12,
 		help="Max K to try for k-means evaluation.",
 	)
-	parser.add_argument(
-		"--eval_seed",
-		type=int,
-		default=42,
-		help="Random seed for evaluation clustering.",
-	)
 	return parser.parse_args()
+
+
+def set_global_seed(seed: int) -> None:
+	# Python random
+	random.seed(seed)
+	# Numpy RNG
+	np.random.seed(seed)
+	# For hash-based iteration order (helpful when sets/dicts are involved)
+	os.environ["PYTHONHASHSEED"] = str(seed)
 
 
 def load_dataset(path: str) -> Tuple[np.ndarray, List[str], np.ndarray]:
@@ -85,11 +96,12 @@ def load_dataset(path: str) -> Tuple[np.ndarray, List[str], np.ndarray]:
 	return df.to_numpy(), columns, timestamps
 
 
-def create_model() -> MultiOutputRegressor:
+def create_model(seed: int) -> MultiOutputRegressor:
 	base_model = SGDRegressor(
 		learning_rate="invscaling",
 		eta0=1e-3,
 		power_t=0.5,
+		random_state=seed,
 	)
 	return MultiOutputRegressor(base_model)
 
@@ -115,8 +127,9 @@ def initialization(
 	buffer_size_k: int,
 	x_scaler: StandardScaler,
 	y_scaler: StandardScaler,
+	seed: int,
 ) -> MultiOutputRegressor:
-	model = create_model()
+	model = create_model(seed)
 	initial_k = min(buffer_size_k, max(1, len(original_stream) - p))
 	X_init, Y_init = get_initial_data(original_stream, p, initial_k)
 
@@ -173,19 +186,16 @@ def check_divergence(
 	x_scaler: StandardScaler,
 	y_scaler: StandardScaler,
 ) -> Tuple[bool, float, np.ndarray]:
-	buffer_input_raw = np.array(buffer).flatten().reshape(1, -1)
+	buffer_input_raw = np.array(buffer[-p:]).flatten().reshape(1, -1)
 	buffer_input_scaled = x_scaler.transform(buffer_input_raw)
 
 	buffer_pred_scaled = model.predict(buffer_input_scaled)
 	stream_pred_scaled = model.predict(stream_input_scaled)
 
-	# RMSE in scaled space (threshold is in "std-dev units")
 	rmse = float(np.sqrt(np.mean((stream_pred_scaled - buffer_pred_scaled) ** 2)))
 	print("rmse(scaled-space between preds): ", rmse)
 
-	# Convert buffer prediction back to original units for printing
 	buffer_pred_raw = y_scaler.inverse_transform(buffer_pred_scaled)
-
 	return rmse > threshold, rmse, buffer_pred_raw
 
 
@@ -217,19 +227,16 @@ def run_simulation(
 	cloud_indices = []
 
 	for t in range(p + buffer_size_k, len(original_stream)):
-		# Raw input/target
 		input_raw = original_stream[t - p : t].flatten().reshape(1, -1)
 		target_raw = original_stream[t].reshape(1, -1)
-		target_flat = original_stream[t]  # raw units
+		target_flat = original_stream[t]
 
 		if random_draw(t, buffer_size_k):
 			update_buffer(buffer, target_flat, buffer_size_k)
 
-		# Update scalers online
 		x_scaler.partial_fit(input_raw)
 		y_scaler.partial_fit(target_raw)
 
-		# Transform X and y
 		input_scaled = x_scaler.transform(input_raw)
 		target_scaled = y_scaler.transform(target_raw)
 
@@ -257,7 +264,6 @@ def run_simulation(
 			else:
 				print(f"t={t} -> no divergence\n")
 
-		# Train on scaled data
 		model.partial_fit(input_scaled, target_scaled)
 
 	flush_buffer_to_cloud(buffer, len(original_stream) - len(buffer), cloud, cloud_indices)
@@ -286,7 +292,7 @@ def pick_best_k_by_silhouette(
 	best_k = None
 	best_s = -1.0
 	for k in range(k_min, k_max + 1):
-		km = KMeans(n_clusters=k, n_init="auto", random_state=seed)
+		km = KMeans(n_clusters=k, n_init=20, random_state=seed)
 		labels = km.fit_predict(X_full_s)
 		if len(np.unique(labels)) < 2:
 			continue
@@ -321,24 +327,19 @@ def run_evaluation_option1(
 	print(f"Stored fraction (cloud/full): {stored_fraction:.6f}")
 	print(f"Compression factor (full/cloud): {compression_factor:.2f}x\n")
 
-	# Scale for clustering evaluation (fit on FULL; apply to both)
+	# Fit scaler on FULL; apply to both (deterministic)
 	scaler = StandardScaler()
 	scaler.fit(original_stream)
 	X_full_s = scaler.transform(original_stream)
 	X_cloud_s = scaler.transform(cloud)
 
-	# Pick K on FULL by silhouette
-	# best_k, best_sil = pick_best_k_by_silhouette(X_full_s, k_min, k_max, seed)
-	best_k = 4
-	best_sil = 0.123456  # Placeholder value
+	best_k, best_sil = pick_best_k_by_silhouette(X_full_s, k_min, k_max, seed)
 	print(f"Picked K by silhouette on FULL: K={best_k} (silhouette={best_sil:.6f})\n")
 
-	# Reference clustering on FULL
-	km_full = KMeans(n_clusters=best_k, n_init="auto", random_state=seed)
+	km_full = KMeans(n_clusters=best_k, n_init=20, random_state=seed)
 	labels_full = km_full.fit_predict(X_full_s)
 
-	# Train clustering on CLOUD and apply to FULL
-	km_cloud = KMeans(n_clusters=best_k, n_init="auto", random_state=seed)
+	km_cloud = KMeans(n_clusters=best_k, n_init=20, random_state=seed)
 	km_cloud.fit(X_cloud_s)
 	labels_full_from_cloud = km_cloud.predict(X_full_s)
 
@@ -349,7 +350,6 @@ def run_evaluation_option1(
 	print(f"ARI(full clustering, cloud-trained clustering on full): {ari:.6f}")
 	print(f"NMI(full clustering, cloud-trained clustering on full): {nmi:.6f}\n")
 
-	# Extra: check whether cloud covers all reference clusters
 	labels_cloud_ref = km_full.predict(X_cloud_s)
 	full_props = np.bincount(labels_full, minlength=best_k).astype(float)
 	cloud_props = np.bincount(labels_cloud_ref, minlength=best_k).astype(float)
@@ -366,14 +366,16 @@ def run_evaluation_option1(
 
 def main() -> None:
 	args = parse_args()
+	set_global_seed(args.seed)
+
 	original_stream, columns, timestamps = load_dataset(args.dataset)
 
-	print(f"Dataset: {args.dataset} | p: {args.p} | d: {args.d} | k: {args.k}")
+	print(f"Dataset: {args.dataset} | p: {args.p} | d: {args.d} | k: {args.k} | seed: {args.seed}")
 
 	x_scaler = StandardScaler()
 	y_scaler = StandardScaler()
 
-	model = initialization(original_stream, args.p, args.k, x_scaler, y_scaler)
+	model = initialization(original_stream, args.p, args.k, x_scaler, y_scaler, args.seed)
 
 	cloud, cloud_indices = run_simulation(
 		original_stream=original_stream,
@@ -387,13 +389,12 @@ def main() -> None:
 		debug_dims=args.debug_dims,
 	)
 
-	# NEW: Proper evaluation (Option 1) on ALL variables
 	run_evaluation_option1(
 		original_stream=original_stream,
 		cloud=cloud,
 		k_min=args.eval_k_min,
 		k_max=args.eval_k_max,
-		seed=args.eval_seed,
+		seed=args.seed,
 	)
 
 	save_cloud(cloud, columns, timestamps, cloud_indices)
