@@ -42,7 +42,7 @@ def parse_args() -> argparse.Namespace:
 	)
 	parser.add_argument(
 		"--out_dir",
-		default="output_data/clustering_v2",
+		default="output_data/clustering",
 		help="Directory to save plots.",
 	)
 	parser.add_argument(

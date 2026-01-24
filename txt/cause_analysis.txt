@@ -1,0 +1,30 @@
+- Concept Drift and Non-Stationarity: 
+    I tried to use only ADF+KPSS Stationarity variables
+- Multicollinearity and High Dimensionality
+    I tried to use less variables and small p (e.g p=4,1,15,k)
+- Inadequate Model Tuning (Learning Rate & Regularization):
+    I tried different eta0 values and learning_rate modes.
+- Outliers and Noise:
+    What to do? remove Outliers, how?
+- Temporal Dependencies Beyond AR(p):
+    any suggestion on how to handle this?
+
+
+- Sensitivity to Feature Scaling:
+    is this possible for online traning?
+- One Model Per Output (No Intrinsic Multi-Target Coupling):
+    how to handle this? any suggestion
+- Convergence and Training Dynamics
+    how many passes are need? i have 21k points of input data. is it enough?
+- Single Learning Rate for All Features:
+    any suggestion for this?
+- Lagged Features vs. Differenced Features:
+    any suggestion for this?
+
+
+suggestions:
+
+- scale inputs (and outputs)
+    how outputs?
+
+- Mini-batch updates:
