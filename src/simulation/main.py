@@ -19,7 +19,7 @@ from .config import (
 	SIMULATIONS_ROOT_DIR,
 	VIZ_K_DEFAULT,
 )
-from .data import load_dataset
+from .data import load_dataset, save_cloud_to_csv
 from visualization.clustering import plot_stream_vs_cloud
 from evaluation.evaluation import run_evaluation
 from .experiment_utils import (
@@ -32,9 +32,7 @@ from .experiment_utils import (
 	setup_logging,
 )
 from .model import get_model_hyperparams, initialization, scaler_stats
-from .cloud_storage import save_cloud_to_csv
-from .simulation import simulation
-from .structures import CloudData
+from .simulation import CloudData, simulation
 
 
 @dataclass

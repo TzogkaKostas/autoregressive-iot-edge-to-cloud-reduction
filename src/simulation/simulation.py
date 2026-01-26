@@ -1,13 +1,25 @@
 import random
 import time
-from typing import Any, Dict, List, Tuple
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 from sklearn.multioutput import MultiOutputRegressor
 from sklearn.preprocessing import StandardScaler
 
 from .experiment_utils import logger
-from .structures import CloudData
+
+
+@dataclass
+class CloudData:
+	cloud: List[np.ndarray] | np.ndarray
+	cloud_indices: List[int]
+	columns: Optional[List[str]] = None
+	timestamps: Optional[np.ndarray] = None
+
+	def finalize(self) -> None:
+		if isinstance(self.cloud, list):
+			self.cloud = np.array(self.cloud)
 
 
 def random_draw(i: int, k: int) -> bool:
