@@ -34,13 +34,6 @@ def parse_args() -> argparse.Namespace:
 	)
 
 	parser.add_argument(
-		"--seed",
-		type=int,
-		default=42,
-		help="Global random seed (python + numpy + sklearn).",
-	)
-
-	parser.add_argument(
 		"--debug",
 		action="store_true",
 		help="Enable debug logging.",

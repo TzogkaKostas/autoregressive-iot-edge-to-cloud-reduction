@@ -56,9 +56,9 @@ results = []
 for col in df.columns:
 	ts = df[col].dropna()
 
-	print("\n===================================")
+	print(f"\n===================================")
 	print(f"Processing variable: {col}")
-	print("===================================")
+	print(f"===================================")
 
 	# --- ADF ---
 	adf_stat, adf_p = adf_test(ts)
@@ -114,8 +114,8 @@ for col in df.columns:
 results_df = pd.DataFrame(results)
 results_df = results_df.sort_values("ADF_pvalue")
 
-print("\n=== ADF + KPSS STATIONARITY ===\n")
-print(results_df)
+print(f"\n=== ADF + KPSS STATIONARITY ===\n")
+print(f"{results_df}")
 
 
 OUTPUT_DIR = "stationary_tests"

@@ -26,8 +26,8 @@ df = pd.read_csv(
 
 df.columns = df.columns.str.strip()
 
-print("Dataset shape:", df.shape)
-print("Columns:", df.columns.tolist())
+print(f"Dataset shape: {df.shape}")
+print(f"Columns: {df.columns.tolist()}")
 
 max_points = df.shape[0]
 
@@ -55,9 +55,9 @@ plt.style.use("seaborn-v0_8")
 
 for idx, col in enumerate(columns_to_process):
 
-	print("\n===================================")
+	print(f"\n===================================")
 	print(f"Processing variable: {col}")
-	print("===================================")
+	print(f"===================================")
 
 	series = df[col].iloc[:max_points]
 
@@ -124,4 +124,4 @@ for idx, col in enumerate(columns_to_process):
 		input("Press ENTER to close this plot...")
 		plt.close(fig)
 
-print("\nDone.")
+print(f"\nDone.")

@@ -21,8 +21,8 @@ df = df.asfreq("5T")
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-print("Shape:", df.shape)
-print("Columns:", df.columns.tolist())
+print(f"Shape: {df.shape}")
+print(f"Columns: {df.columns.tolist()}")
 
 # ============================
 # HELPERS
@@ -142,4 +142,4 @@ for idx, col in enumerate(df.columns):
 		residuals
 	)
 
-print("\nAll variables processed successfully.")
+print(f"\nAll variables processed successfully.")

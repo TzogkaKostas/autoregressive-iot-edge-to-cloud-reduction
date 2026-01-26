@@ -11,18 +11,17 @@ from . import config as sim_config
 from .config import (
 	CLOUD_FILENAME,
 	DEBUG_DIMS_DEFAULT,
-	EVAL_K_MAX_DEFAULT,
-	EVAL_K_MIN_DEFAULT,
 	CLUSTER_VIZ_DIRNAME,
 	CONFIG_FILENAME,
 	METRICS_FILENAME,
+	SEED,
 	SUMMARY_FILENAME,
 	SIMULATIONS_ROOT_DIR,
 	VIZ_K_DEFAULT,
 )
 from .data import load_dataset
-from data_analysis.clustering import plot_full_vs_cloud
-from evaluation import run_evaluation_option1_return_metrics
+from visualization.clustering import plot_stream_vs_cloud
+from evaluation.evaluation import run_evaluation
 from .experiment_utils import (
 	append_to_summary_csv,
 	create_simulation_dir,
@@ -56,29 +55,24 @@ def run_simulation(
 	args,
 ) -> SimulationRun:
 	def setup_environment() -> None:
-		run_dir = create_simulation_dir(SIMULATIONS_ROOT_DIR, args.p, args.k, args.d, args.seed)
+		run_dir = create_simulation_dir(SIMULATIONS_ROOT_DIR, args.p, args.k, args.d, SEED)
 		setup_logging(run_dir, debug=args.debug)
 
 		logger.info(
-			"Dataset: %s | p: %d | d: %s | k: %d | seed: %d",
-			args.dataset,
-			args.p,
-			args.d,
-			args.k,
-			args.seed,
+			f"Dataset: {args.dataset} | p: {args.p} | d: {args.d} | k: {args.k} | seed: {SEED}"
 		)
-		logger.info("Simulation directory: %s", run_dir)
+		logger.info(f"Simulation directory: {run_dir}")
 		return None
 
 	def load_stream() -> Tuple[np.ndarray, List[str], np.ndarray]:
 		stream, columns, timestamps = load_dataset(args.dataset)
-		logger.info("Loaded stream shape: %s", stream.shape)
+		logger.info(f"Loaded stream shape: {stream.shape}")
 		return stream, columns, timestamps
 
 	def init_model(stream: np.ndarray) -> Tuple[Any, StandardScaler, StandardScaler, Dict[str, Any]]:
 		x_scaler = StandardScaler()
 		y_scaler = StandardScaler()
-		model = initialization(stream, args.p, args.k, x_scaler, y_scaler, args.seed)
+		model = initialization(stream, args.p, args.k, x_scaler, y_scaler, SEED)
 		model_hparams = get_model_hyperparams(model)
 		return model, x_scaler, y_scaler, model_hparams
 
@@ -100,11 +94,11 @@ def run_simulation(
 	cloud_data.columns = columns
 	cloud_data.timestamps = timestamps
 
-	logger.info("SIMULATION duration: %.3f sec", sim_stats["sim_duration_sec"])
-	logger.info("Cloud stored: %d points", cloud_data.cloud.shape[0])
-	logger.info("num_divergences: %d", sim_stats["num_divergences"])
-	logger.info("avg_rmse_pred_diff_scaled: %s", sim_stats["avg_rmse_pred_diff_scaled"])
-	logger.info("max_rmse_pred_diff_scaled: %s", sim_stats["max_rmse_pred_diff_scaled"])
+	logger.info(f"SIMULATION duration: {sim_stats['sim_duration_sec']:.3f} sec")
+	logger.info(f"Cloud stored: {cloud_data.cloud.shape[0]} points")
+	logger.info(f"num_divergences: {sim_stats['num_divergences']}")
+	logger.info(f"avg_rmse_pred_diff_scaled: {sim_stats['avg_rmse_pred_diff_scaled']}")
+	logger.info(f"max_rmse_pred_diff_scaled: {sim_stats['max_rmse_pred_diff_scaled']}")
 	return SimulationRun(
 		args=args,
 		stream=stream,
@@ -125,25 +119,24 @@ def save_cloud(cloud_data: CloudData) -> None:
 		cloud_data.cloud_indices,
 		cloud_path,
 	)
-	logger.info("Saved %s: %s", CLOUD_FILENAME, cloud_path)
+	logger.info(f"Saved {CLOUD_FILENAME}: {cloud_path}")
 
 
 def save_clustering_plots(args) -> Dict[str, Any]:
 	viz_out_dir = os.path.join(sim_config.RUN_DIR, CLUSTER_VIZ_DIRNAME)
-	logger.info("Running data_analysis.clustering for visualization...")
+	logger.info(f"Running visualization.clustering for visualization...")
 	cloud_path = os.path.join(sim_config.RUN_DIR, CLOUD_FILENAME)
-	plot_paths = plot_full_vs_cloud(
+	plot_paths = plot_stream_vs_cloud(
 		dataset_path=args.dataset,
 		cloud_path=cloud_path,
 		k=int(VIZ_K_DEFAULT),
-		seed=int(args.seed),
 		out_dir=viz_out_dir,
 	)
 
 	return {
 		"out_dir": viz_out_dir,
 		"k": int(VIZ_K_DEFAULT),
-		"seed": int(args.seed),
+		"seed": int(SEED),
 		"plots": plot_paths,
 	}
 
@@ -161,7 +154,7 @@ def save_metrics(simulation_run: SimulationRun) -> None:
 
 	metrics_path = os.path.join(sim_config.RUN_DIR, METRICS_FILENAME)
 	save_json(metrics_path, metrics)
-	logger.info("Saved metrics.json: %s", metrics_path)
+	logger.info(f"Saved {METRICS_FILENAME}: {metrics_path}")
 
 
 def save_config(simulation_run: SimulationRun) -> Dict[str, Any]:
@@ -181,7 +174,7 @@ def save_config(simulation_run: SimulationRun) -> Dict[str, Any]:
 
 	config_path = os.path.join(sim_config.RUN_DIR, CONFIG_FILENAME)
 	save_json(config_path, config, sort_keys=False)
-	logger.info("Saved %s: %s", CONFIG_FILENAME, config_path)
+	logger.info(f"Saved {CONFIG_FILENAME}: {config_path}")
 	simulation_run.config = config
 	return config
 
@@ -193,13 +186,13 @@ def append_to_summary(simulation_run: SimulationRun) -> None:
 		"p": simulation_run.args.p,
 		"buffer_k": simulation_run.args.k,
 		"threshold_d": simulation_run.args.d,
-		"seed": simulation_run.args.seed,
-		"n_full": simulation_run.metrics.get("n_full", np.nan),
+		"seed": SEED,
+		"n_stream": simulation_run.metrics.get("n_stream", np.nan),
 		"n_cloud": simulation_run.metrics.get("n_cloud", np.nan),
 		"stored_fraction": simulation_run.metrics.get("stored_fraction", np.nan),
 		"compression_factor": simulation_run.metrics.get("compression_factor", np.nan),
-		"best_k": simulation_run.metrics.get("best_k", np.nan),
-		"best_silhouette": simulation_run.metrics.get("best_silhouette", np.nan),
+		"selected_k": simulation_run.metrics.get("selected_k", np.nan),
+		"silhouette_score": simulation_run.metrics.get("silhouette_score", np.nan),
 		"ari": simulation_run.metrics.get("ari", np.nan),
 		"nmi": simulation_run.metrics.get("nmi", np.nan),
 		"cluster_coverage": simulation_run.metrics.get("cluster_coverage", np.nan),
@@ -212,17 +205,13 @@ def append_to_summary(simulation_run: SimulationRun) -> None:
 		"git_commit_sha": simulation_run.config["git"].get("git_commit_sha", None),
 	}
 	append_to_summary_csv(SIMULATIONS_ROOT_DIR, summary_row)
-	logger.info("Appended to %s: %s", SUMMARY_FILENAME, os.path.join(SIMULATIONS_ROOT_DIR, SUMMARY_FILENAME))
+	logger.info(
+		f"Appended to {SUMMARY_FILENAME}: {os.path.join(SIMULATIONS_ROOT_DIR, SUMMARY_FILENAME)}"
+	)
 
 
 def evaluate_simulation(args, stream: np.ndarray, cloud: np.ndarray) -> Dict[str, Any]:
-	return run_evaluation_option1_return_metrics(
-		stream=stream,
-		cloud=cloud,
-		k_min=EVAL_K_MIN_DEFAULT,
-		k_max=EVAL_K_MAX_DEFAULT,
-		seed=args.seed,
-	)
+	return run_evaluation(stream=stream, cloud=cloud)
 
 
 def save_results(args, simulation_run: SimulationRun) -> None:
@@ -234,12 +223,12 @@ def save_results(args, simulation_run: SimulationRun) -> None:
 	save_config(simulation_run)
 
 	append_to_summary(simulation_run)
-	logger.info("DONE. Simulation saved in: %s", sim_config.RUN_DIR)
+	logger.info(f"DONE. Simulation saved in: {sim_config.RUN_DIR}")
 
 
 def main() -> None:
 	args = parse_args()
-	set_global_seed(args.seed)
+	set_global_seed(SEED)
 	simulation_run = run_simulation(args)
 	simulation_run.metrics = evaluate_simulation(args, simulation_run.stream, simulation_run.cloud_data.cloud)
 	save_results(args, simulation_run)

@@ -21,7 +21,7 @@ def update_buffer(
 	buffer_size_k: int,
 ) -> None:
 	if len(buffer) == buffer_size_k:
-		logger.debug("pop buffer")
+		logger.debug(f"pop buffer")
 		buffer.pop(0)
 	buffer.append(target)
 
@@ -34,11 +34,11 @@ def print_debug_info(
 	num_dims: int,
 ) -> int:
 	rmse_per_var = np.sqrt(np.mean((target - prediction) ** 2, axis=0))
-	logger.debug("t=%d -> pred(raw units): %s", t, np.round(prediction[0][:num_dims], 6))
-	logger.debug("t=%d -> true(raw units): %s", t, np.round(target[:num_dims], 6))
+	logger.debug(f"t={t} -> pred(raw units): {np.round(prediction[0][:num_dims], 6)}")
+	logger.debug(f"t={t} -> true(raw units): {np.round(target[:num_dims], 6)}")
 	if diverged:
-		logger.info("t=%d -> divergence detected", t)
-	logger.debug("t=%d -> RMSE(raw units): %s\n", t, np.round(rmse_per_var[:num_dims], 6))
+		logger.info(f"t={t} -> divergence detected")
+	logger.debug(f"t={t} -> RMSE(raw units): {np.round(rmse_per_var[:num_dims], 6)}\n")
 	return 1 if diverged else 0
 
 
@@ -61,7 +61,7 @@ def check_divergence(
 	stream_pred_scaled = model.predict(stream_input_scaled)
 
 	rmse = float(np.sqrt(np.mean((stream_pred_scaled - buffer_pred_scaled) ** 2)))
-	logger.debug("rmse(scaled-space between preds): %s", rmse)
+	logger.debug(f"rmse(scaled-space between preds): {rmse}")
 
 	buffer_pred_raw = y_scaler.inverse_transform(buffer_pred_scaled)
 	return rmse > threshold, rmse, buffer_pred_raw
@@ -145,7 +145,7 @@ def simulation(
 				num_divergences += 1
 				flush_buffer_to_cloud(buffer, t - len(buffer), cloud_data)
 			else:
-				logger.debug("t=%d -> no divergence\n", t)
+				logger.debug(f"t={t} -> no divergence\n")
 
 		model.partial_fit(input_scaled, target_scaled)
 

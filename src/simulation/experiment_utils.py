@@ -59,7 +59,7 @@ def setup_logging(run_dir: str, debug: bool = False) -> logging.Logger:
 	logger.addHandler(fh)
 	logger.addHandler(sh)
 
-	logger.info("Logging to: %s", log_path)
+	logger.info(f"Logging to: {log_path}")
 	return logger
 
 
