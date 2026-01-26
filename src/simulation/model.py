@@ -26,7 +26,7 @@ def get_model_hyperparams(model: MultiOutputRegressor) -> Dict[str, Any]:
 
 
 def get_initial_data(
-	original_stream: np.ndarray,
+	stream: np.ndarray,
 	p: int,
 	k: int,
 ) -> Tuple[np.ndarray, np.ndarray]:
@@ -34,14 +34,14 @@ def get_initial_data(
 	Y_init = []
 
 	for i in range(0, k):
-		X_init.append(original_stream[i : i + p].flatten())
-		Y_init.append(original_stream[i + p])
+		X_init.append(stream[i : i + p].flatten())
+		Y_init.append(stream[i + p])
 
 	return np.array(X_init), np.array(Y_init)
 
 
 def initialization(
-	original_stream: np.ndarray,
+	stream: np.ndarray,
 	p: int,
 	buffer_size_k: int,
 	x_scaler: StandardScaler,
@@ -49,8 +49,8 @@ def initialization(
 	seed: int,
 ) -> MultiOutputRegressor:
 	model = create_model(seed)
-	initial_k = min(buffer_size_k, max(1, len(original_stream) - p))
-	X_init, Y_init = get_initial_data(original_stream, p, initial_k)
+	initial_k = min(buffer_size_k, max(1, len(stream) - p))
+	X_init, Y_init = get_initial_data(stream, p, initial_k)
 
 	x_scaler.partial_fit(X_init)
 	y_scaler.partial_fit(Y_init)

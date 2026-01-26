@@ -5,7 +5,8 @@ def parse_args() -> argparse.Namespace:
 
 	parser.add_argument(
 		"--dataset",
-		default="input_data/DATASET_CMA_CGM_NERVAL_5min.csv",
+		# default="input_data/DATASET_CMA_CGM_NERVAL_5min.csv",
+		default="input_data/DATASET_CMA_CGM_NERVAL_5min_cropped.csv",
 	)
 
 	parser.add_argument(
@@ -32,7 +33,6 @@ def parse_args() -> argparse.Namespace:
 		default=2,
 	)
 
-	# Reproducibility
 	parser.add_argument(
 		"--seed",
 		type=int,

@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 
-def save_cloud_to_path(
+def save_cloud_to_csv(
 	cloud: np.ndarray,
 	columns: List[str],
 	timestamps: np.ndarray,

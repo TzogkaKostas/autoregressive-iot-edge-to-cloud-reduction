@@ -41,7 +41,7 @@ def viz_plot_name(method: str, dims: int, k: int, scaling: bool, prefix: str) ->
 
 
 def visualize_clustering_py_style(
-	original_stream: np.ndarray,
+	stream: np.ndarray,
 	cloud: np.ndarray,
 	out_dir_stream: str,
 	out_dir_stream_vs_cloud: str,
@@ -60,11 +60,11 @@ def visualize_clustering_py_style(
 	# Scaling (fit on full stream)
 	if use_scaling:
 		scaler = StandardScaler()
-		scaler.fit(original_stream)
-		Xs = scaler.transform(original_stream)
+		scaler.fit(stream)
+		Xs = scaler.transform(stream)
 		Xc = scaler.transform(cloud)
 	else:
-		Xs = original_stream
+		Xs = stream
 		Xc = cloud
 
 	# Subsample stream for plotting clarity

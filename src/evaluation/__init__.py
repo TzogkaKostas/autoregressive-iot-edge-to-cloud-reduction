@@ -6,7 +6,7 @@ from sklearn.metrics import silhouette_score
 from sklearn.metrics.cluster import adjusted_rand_score, normalized_mutual_info_score
 from sklearn.preprocessing import StandardScaler
 
-from simulation.logging_utils import logger
+from simulation.experiment_utils import logger
 
 def pick_best_k_by_silhouette(
 	X_full_s: np.ndarray,
@@ -31,7 +31,7 @@ def pick_best_k_by_silhouette(
 
 
 def run_evaluation_option1_return_metrics(
-	original_stream: np.ndarray,
+	stream: np.ndarray,
 	cloud: np.ndarray,
 	k_min: int,
 	k_max: int,
@@ -44,7 +44,7 @@ def run_evaluation_option1_return_metrics(
 			"reason": "cloud_has_fewer_than_2_points",
 		}
 
-	n_full = int(original_stream.shape[0])
+	n_full = int(stream.shape[0])
 	n_cloud = int(cloud.shape[0])
 	stored_fraction = float(n_cloud / max(1, n_full))
 	compression_factor = float(n_full / max(1, n_cloud))
@@ -56,8 +56,8 @@ def run_evaluation_option1_return_metrics(
 	logger.info("Compression factor (full/cloud): %.2fx\n", compression_factor)
 
 	scaler = StandardScaler()
-	scaler.fit(original_stream)
-	X_full_s = scaler.transform(original_stream)
+	scaler.fit(stream)
+	X_full_s = scaler.transform(stream)
 	X_cloud_s = scaler.transform(cloud)
 
 	best_k, best_sil = pick_best_k_by_silhouette(X_full_s, k_min, k_max, seed)

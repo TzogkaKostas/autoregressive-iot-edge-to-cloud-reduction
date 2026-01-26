@@ -7,7 +7,8 @@ from typing import Any, Dict, List
 
 import pandas as pd
 
-from .config import VIZ_DIRNAME, VIZ_SUBDIR_CLUSTERING
+from . import config as sim_config
+from .config import CLUSTER_VIZ_DIRNAME, SUMMARY_FILENAME
 
 LOGGER_NAME = "run_simulation"
 logger = logging.getLogger(LOGGER_NAME)
@@ -22,7 +23,7 @@ def set_global_seed(seed: int) -> None:
 	os.environ["PYTHONHASHSEED"] = str(seed)
 
 
-def make_simulation_dir(sim_root: str, p: int, k: int, d: float, seed: int) -> str:
+def create_simulation_dir(sim_root: str, p: int, k: int, d: float, seed: int) -> str:
 	os.makedirs(sim_root, exist_ok=True)
 
 	ts = datetime.now().strftime("%Y_%m_%d_%H%M%S")
@@ -32,9 +33,9 @@ def make_simulation_dir(sim_root: str, p: int, k: int, d: float, seed: int) -> s
 	run_dir = os.path.join(sim_root, run_name)
 	os.makedirs(run_dir, exist_ok=True)
 
-	os.makedirs(os.path.join(run_dir, VIZ_DIRNAME), exist_ok=True)
-	os.makedirs(os.path.join(run_dir, VIZ_DIRNAME, VIZ_SUBDIR_CLUSTERING), exist_ok=True)
+	os.makedirs(os.path.join(run_dir, CLUSTER_VIZ_DIRNAME), exist_ok=True)
 
+	sim_config.RUN_DIR = run_dir
 	return run_dir
 
 
@@ -67,8 +68,8 @@ def save_json(path: str, obj: Dict[str, Any], sort_keys: bool = True) -> None:
 		json.dump(obj, f, indent=2, sort_keys=sort_keys, default=str)
 
 
-def append_summary_csv(exp_root: str, row: Dict[str, Any]) -> None:
-	summary_path = os.path.join(exp_root, "summary.csv")
+def append_to_summary_csv(exp_root: str, row: Dict[str, Any]) -> None:
+	summary_path = os.path.join(exp_root, SUMMARY_FILENAME)
 	df_row = pd.DataFrame([row])
 	if not os.path.exists(summary_path):
 		df_row.to_csv(summary_path, index=False)

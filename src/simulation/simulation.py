@@ -6,7 +6,8 @@ import numpy as np
 from sklearn.multioutput import MultiOutputRegressor
 from sklearn.preprocessing import StandardScaler
 
-from .logging_utils import logger
+from .experiment_utils import logger
+from .structures import CloudData
 
 
 def random_draw(i: int, k: int) -> bool:
@@ -69,17 +70,16 @@ def check_divergence(
 def flush_buffer_to_cloud(
 	buffer: List[np.ndarray],
 	start_index: int,
-	cloud: List[np.ndarray],
-	cloud_indices: List[int],
+	cloud_data: CloudData,
 ) -> None:
 	for i, x in enumerate(buffer):
-		cloud.append(x)
-		cloud_indices.append(start_index + i)
+		cloud_data.cloud.append(x)
+		cloud_data.cloud_indices.append(start_index + i)
 	buffer.clear()
 
 
 def simulation(
-	original_stream: np.ndarray,
+	stream: np.ndarray,
 	p: int,
 	buffer_size_k: int,
 	divergence_threshold: float,
@@ -87,27 +87,26 @@ def simulation(
 	x_scaler: StandardScaler,
 	y_scaler: StandardScaler,
 	debug_dims: int,
-) -> Tuple[np.ndarray, List[int], Dict[str, Any]]:
+) -> Tuple[CloudData, Dict[str, Any]]:
 	"""
 	Returns:
-	- cloud, cloud_indices
+	- cloud_data
 	- sim_stats: num_divergences, avg_rmse_pred_diff_scaled, max_rmse_pred_diff_scaled, sim_duration_sec
 	"""
 	sim_start = time.time()
 
-	buffer = list(original_stream[:buffer_size_k])
-	cloud: List[np.ndarray] = []
-	cloud_indices: List[int] = []
+	buffer = list(stream[:buffer_size_k])
+	cloud_data = CloudData(cloud=[], cloud_indices=[])
 
 	num_divergences = 0
 	rmse_sum = 0.0
 	rmse_count = 0
 	rmse_max = 0.0
 
-	for t in range(p + buffer_size_k, len(original_stream)):
-		input_raw = original_stream[t - p : t].flatten().reshape(1, -1)
-		target_raw = original_stream[t].reshape(1, -1)
-		target_flat = original_stream[t]
+	for t in range(p + buffer_size_k, len(stream)):
+		input_raw = stream[t - p : t].flatten().reshape(1, -1)
+		target_raw = stream[t].reshape(1, -1)
+		target_flat = stream[t]
 
 		if random_draw(t, buffer_size_k):
 			update_buffer(buffer, target_flat, buffer_size_k)
@@ -144,13 +143,13 @@ def simulation(
 
 			if diverged:
 				num_divergences += 1
-				flush_buffer_to_cloud(buffer, t - len(buffer), cloud, cloud_indices)
+				flush_buffer_to_cloud(buffer, t - len(buffer), cloud_data)
 			else:
 				logger.debug("t=%d -> no divergence\n", t)
 
 		model.partial_fit(input_scaled, target_scaled)
 
-	flush_buffer_to_cloud(buffer, len(original_stream) - len(buffer), cloud, cloud_indices)
+	flush_buffer_to_cloud(buffer, len(stream) - len(buffer), cloud_data)
 
 	sim_dur = float(round(time.time() - sim_start, 3))
 	avg_rmse = float(rmse_sum / rmse_count) if rmse_count > 0 else float("nan")
@@ -163,4 +162,5 @@ def simulation(
 		"sim_duration_sec": float(sim_dur),
 	}
 
-	return np.array(cloud), cloud_indices, sim_stats
+	cloud_data.finalize()
+	return cloud_data, sim_stats

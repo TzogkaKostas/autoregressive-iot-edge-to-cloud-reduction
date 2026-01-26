@@ -94,14 +94,24 @@ def get_direct_colors(k: int) -> list[str]:
 	return [base[i % len(base)] for i in range(k)]
 
 
-def main() -> None:
-	args = parse_args()
+def plot_full_vs_cloud(
+	dataset_path: str,
+	cloud_path: str,
+	k: int = 5,
+	seed: int = 42,
+	max_points: int = 20000,
+	out_dir: str = "output_data/clustering",
+	no_scale: bool = False,
+	pca_dims: int = 2,
+) -> dict[str, str]:
+	if pca_dims not in (2, 3):
+		raise ValueError("pca_dims must be 2 or 3.")
 
-	np.random.seed(args.seed)
-	os.environ["PYTHONHASHSEED"] = str(args.seed)
+	np.random.seed(seed)
+	os.environ["PYTHONHASHSEED"] = str(seed)
 
-	X_full = load_numeric_matrix(args.dataset, timestamp_col="TIMESTAMP")
-	X_cloud = load_numeric_matrix(args.cloud, timestamp_col="TIMESTAMP")
+	X_full = load_numeric_matrix(dataset_path, timestamp_col="TIMESTAMP")
+	X_cloud = load_numeric_matrix(cloud_path, timestamp_col="TIMESTAMP")
 
 	print("Original stream shape:", X_full.shape)
 	print("Cloud shape:", X_cloud.shape)
@@ -113,7 +123,7 @@ def main() -> None:
 		)
 
 	# Scale (fit on FULL; apply to both)
-	if args.no_scale:
+	if no_scale:
 		X_full_s = X_full
 		X_cloud_s = X_cloud
 		print("Scaling: OFF")
@@ -125,26 +135,26 @@ def main() -> None:
 		print("Scaling: ON (StandardScaler fit on FULL)")
 
 	# Subsample FULL for plotting (deterministic)
-	rng = np.random.RandomState(args.seed)
-	if X_full_s.shape[0] > args.max_points:
-		idx = rng.choice(X_full_s.shape[0], size=args.max_points, replace=False)
+	rng = np.random.RandomState(seed)
+	if X_full_s.shape[0] > max_points:
+		idx = rng.choice(X_full_s.shape[0], size=max_points, replace=False)
 		X_full_plot = X_full_s[idx]
 	else:
 		X_full_plot = X_full_s
 
 	# Fit KMeans on FULL (reference), assign labels to both
-	kmeans = KMeans(n_clusters=args.k, n_init=20, random_state=args.seed)
+	kmeans = KMeans(n_clusters=k, n_init=20, random_state=seed)
 	labels_full_plot = kmeans.fit_predict(X_full_plot)
 	labels_cloud = kmeans.predict(X_cloud_s)
 
 	# PCA fit on FULL plot, transform both
-	pca = PCA(n_components=args.pca_dims, random_state=args.seed)
+	pca = PCA(n_components=pca_dims, random_state=seed)
 	Z_full = pca.fit_transform(X_full_plot)
 	Z_cloud = pca.transform(X_cloud_s)
 
-	os.makedirs(args.out_dir, exist_ok=True)
+	os.makedirs(out_dir, exist_ok=True)
 	plt.style.use("seaborn-v0_8")
-	colors = get_direct_colors(args.k)
+	colors = get_direct_colors(k)
 
 	# Markers:
 	# - FULL: circle 'o'
@@ -152,10 +162,10 @@ def main() -> None:
 	full_marker = "o"
 	cloud_marker = "x"
 
-	if args.pca_dims == 2:
+	if pca_dims == 2:
 		fig = plt.figure(figsize=(12, 7))
 
-		for cl in range(args.k):
+		for cl in range(k):
 			mask_full = (labels_full_plot == cl)
 			if np.any(mask_full):
 				plt.scatter(
@@ -181,7 +191,7 @@ def main() -> None:
 					label=f"CLOUD cluster {cl}",
 				)
 
-		plt.title(f"FULL vs CLOUD clusters in PCA-2D | K={args.k}")
+		plt.title(f"FULL vs CLOUD clusters in PCA-2D | K={k}")
 		plt.xlabel("PC1")
 		plt.ylabel("PC2")
 		plt.grid(True)
@@ -198,16 +208,42 @@ def main() -> None:
 				new_labels.append(lab)
 		plt.legend(new_handles, new_labels, loc="best", fontsize=9, frameon=True)
 
-		out_path = os.path.join(args.out_dir, f"full_vs_cloud_pca2d_k{args.k}.png")
+		full_vs_cloud_path = os.path.join(out_dir, f"full_stream_vs_cloud_pca2d_k{k}.png")
 		plt.tight_layout()
-		plt.savefig(out_path, dpi=150)
+		plt.savefig(full_vs_cloud_path, dpi=150)
+		plt.close(fig)
+
+		fig = plt.figure(figsize=(12, 7))
+		for cl in range(k):
+			mask_cloud = (labels_cloud == cl)
+			if np.any(mask_cloud):
+				plt.scatter(
+					Z_cloud[mask_cloud, 0],
+					Z_cloud[mask_cloud, 1],
+					c=colors[cl],
+					s=150,
+					alpha=0.99,
+					marker=cloud_marker,
+					linewidths=1.4,
+					label=f"CLOUD cluster {cl}",
+				)
+
+		plt.title(f"CLOUD clusters in PCA-2D | K={k}")
+		plt.xlabel("PC1")
+		plt.ylabel("PC2")
+		plt.grid(True)
+		plt.legend(loc="best", fontsize=9, frameon=True)
+
+		cloud_only_path = os.path.join(out_dir, f"cloud_pca2d_k{k}.png")
+		plt.tight_layout()
+		plt.savefig(cloud_only_path, dpi=150)
 		plt.close(fig)
 
 	else:
 		fig = plt.figure(figsize=(12, 8))
 		ax = fig.add_subplot(111, projection="3d")
 
-		for cl in range(args.k):
+		for cl in range(k):
 			mask_full = (labels_full_plot == cl)
 			if np.any(mask_full):
 				ax.scatter(
@@ -234,7 +270,7 @@ def main() -> None:
 					label=f"CLOUD cluster {cl}",
 				)
 
-		ax.set_title(f"FULL vs CLOUD clusters in PCA-3D | K={args.k}")
+		ax.set_title(f"FULL vs CLOUD clusters in PCA-3D | K={k}")
 		ax.set_xlabel("PC1")
 		ax.set_ylabel("PC2")
 		ax.set_zlabel("PC3")
@@ -250,14 +286,62 @@ def main() -> None:
 				new_labels.append(lab)
 		ax.legend(new_handles, new_labels, loc="best", fontsize=9, frameon=True)
 
-		out_path = os.path.join(args.out_dir, f"full_vs_cloud_pca3d_k{args.k}.png")
+		full_vs_cloud_path = os.path.join(out_dir, f"full_stream_vs_cloud_pca3d_k{k}.png")
 		plt.tight_layout()
-		plt.savefig(out_path, dpi=150)
+		plt.savefig(full_vs_cloud_path, dpi=150)
 		plt.close(fig)
 
-	print("Saved:", out_path)
+		fig = plt.figure(figsize=(12, 8))
+		ax = fig.add_subplot(111, projection="3d")
+
+		for cl in range(k):
+			mask_cloud = (labels_cloud == cl)
+			if np.any(mask_cloud):
+				ax.scatter(
+					Z_cloud[mask_cloud, 0],
+					Z_cloud[mask_cloud, 1],
+					Z_cloud[mask_cloud, 2],
+					c=colors[cl],
+					s=55,
+					alpha=0.95,
+					marker=cloud_marker,
+					label=f"CLOUD cluster {cl}",
+				)
+
+		ax.set_title(f"CLOUD clusters in PCA-3D | K={k}")
+		ax.set_xlabel("PC1")
+		ax.set_ylabel("PC2")
+		ax.set_zlabel("PC3")
+
+		ax.legend(loc="best", fontsize=9, frameon=True)
+
+		cloud_only_path = os.path.join(out_dir, f"cloud_pca3d_k{k}.png")
+		plt.tight_layout()
+		plt.savefig(cloud_only_path, dpi=150)
+		plt.close(fig)
+
+	print("Saved:", full_vs_cloud_path)
+	print("Saved:", cloud_only_path)
 	print("Open in Windows from WSL with:")
-	print(f"  explorer.exe {args.out_dir}")
+	print(f"  explorer.exe {out_dir}")
+	return {
+		"full_stream_vs_cloud": full_vs_cloud_path,
+		"cloud_only": cloud_only_path,
+	}
+
+
+def main() -> None:
+	args = parse_args()
+	plot_full_vs_cloud(
+		dataset_path=args.dataset,
+		cloud_path=args.cloud,
+		k=args.k,
+		seed=args.seed,
+		max_points=args.max_points,
+		out_dir=args.out_dir,
+		no_scale=args.no_scale,
+		pca_dims=args.pca_dims,
+	)
 
 
 if __name__ == "__main__":
