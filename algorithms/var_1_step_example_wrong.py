@@ -53,20 +53,20 @@ predictions = []
 history = train_df.copy()
 
 for i in range(len(test_df)):
-    input_data = history.values[-lag_order:]
-    forecast = results.forecast(y=input_data, steps=1)
-    predictions.append(forecast[0])
+	input_data = history.values[-lag_order:]
+	forecast = results.forecast(y=input_data, steps=1)
+	predictions.append(forecast[0])
 
-    next_obs = test_df.iloc[i:i+1]
-    history = pd.concat([history, next_obs])
+	next_obs = test_df.iloc[i:i+1]
+	history = pd.concat([history, next_obs])
 
 # =========================
 # ---- Build forecast DataFrame ----
 # =========================
 forecast_df = pd.DataFrame(
-    predictions,
-    columns=cols,
-    index=test_df.index
+	predictions,
+	columns=cols,
+	index=test_df.index
 )
 
 # =========================
@@ -104,20 +104,20 @@ plt.show()
 
 # ---- 2. Multiple variables (stacked subplots) ----
 fig, axes = plt.subplots(
-    n_vars_to_plot,
-    1,
-    figsize=(14, 3 * n_vars_to_plot),
-    sharex=True
+	n_vars_to_plot,
+	1,
+	figsize=(14, 3 * n_vars_to_plot),
+	sharex=True
 )
 
 if n_vars_to_plot == 1:
-    axes = [axes]
+	axes = [axes]
 
 for i, var in enumerate(vars_to_plot):
-    axes[i].plot(plot_index, test_df[var].iloc[:n_points], label="True", linewidth=2)
-    axes[i].plot(plot_index, forecast_df[var].iloc[:n_points], label="Forecast", linestyle="--")
-    axes[i].set_title(var)
-    axes[i].grid(True)
+	axes[i].plot(plot_index, test_df[var].iloc[:n_points], label="True", linewidth=2)
+	axes[i].plot(plot_index, forecast_df[var].iloc[:n_points], label="Forecast", linestyle="--")
+	axes[i].set_title(var)
+	axes[i].grid(True)
 
 axes[0].legend(loc="upper right")
 plt.xlabel("Time")
@@ -130,9 +130,9 @@ plt.show()
 residuals = test_df[vars_to_plot] - forecast_df[vars_to_plot]
 
 residuals.iloc[:n_points].plot(
-    subplots=True,
-    figsize=(14, 3 * n_vars_to_plot),
-    title="Forecast Residuals"
+	subplots=True,
+	figsize=(14, 3 * n_vars_to_plot),
+	title="Forecast Residuals"
 )
 plt.tight_layout()
 plt.show()

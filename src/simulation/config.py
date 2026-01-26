@@ -10,8 +10,8 @@ N_INIT = 20
 # clustering.py-style visualization config
 VIZ_MAX_POINTS_STREAM = 20000
 VIZ_COLORS = [
-    "red", "blue", "green", "black", "magenta",
-    "orange", "cyan", "purple", "brown", "olive",
+	"red", "blue", "green", "black", "magenta",
+	"orange", "cyan", "purple", "brown", "olive",
 ]
 VIZ_STREAM_MARKER = "o"
 VIZ_CLOUD_MARKER = "x"

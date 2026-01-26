@@ -1,0 +1,15 @@
+{
+  "command_line": "/mnt/c/Users/kostantin.tzogka/Downloads/di_/msc_thesis_repo/.venv/bin/python3 run_simulation.py --debug",
+  "k": 40,
+  "p": 5,
+  "d": 2,
+  "dataset": "input_data/DATASET_CMA_CGM_NERVAL_5min.csv",
+  "debug": true,
+  "git": {
+    "git_branch": "master",
+    "git_commit_msg": "refactoring of the whole repo",
+    "git_commit_sha": "3d0bd4b915b57c829cdde657b27d67e532df695b"
+  },
+  "run_dir": "experiments/2026_01_24_142928_p5_k40_d2_seed42",
+  "seed": 42
+}

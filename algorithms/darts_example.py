@@ -19,22 +19,22 @@ df = pd.read_csv('DATASET_CMA_CGM_NERVAL_5min_cropped.csv')
 # Pick correct time column name
 time_col = TIME_COL if TIME_COL in df.columns else 'TIMESTAMP'
 if time_col not in df.columns:
-    raise ValueError("Could not find timestamp column")
+	raise ValueError("Could not find timestamp column")
 
 # Keep only numeric variables and cap their count
 value_cols = [c for c in df.columns if c != time_col]
 numeric_cols = df[value_cols].select_dtypes(include=[np.number]).columns.tolist()
 dropped_non_numeric = [c for c in value_cols if c not in numeric_cols]
 if dropped_non_numeric:
-    print("Dropping non-numeric columns:", dropped_non_numeric)
+	print("Dropping non-numeric columns:", dropped_non_numeric)
 
 if len(numeric_cols) > MAX_VARIABLES:
-    ranked = df[numeric_cols].var().sort_values(ascending=False)
-    selected_cols = list(ranked.head(MAX_VARIABLES).index)
-    print(f"Using top {len(selected_cols)} variables by variance out of {len(numeric_cols)} total.")
+	ranked = df[numeric_cols].var().sort_values(ascending=False)
+	selected_cols = list(ranked.head(MAX_VARIABLES).index)
+	print(f"Using top {len(selected_cols)} variables by variance out of {len(numeric_cols)} total.")
 else:
-    selected_cols = numeric_cols
-    print(f"Using all {len(selected_cols)} numeric variables.")
+	selected_cols = numeric_cols
+	print(f"Using all {len(selected_cols)} numeric variables.")
 
 df = df[[time_col] + selected_cols]
 
@@ -83,11 +83,11 @@ forecast = scaler.inverse_transform(forecast_scaled)
 # ==========================================================
 print("\nRMSE per variable:")
 for col in series.components:
-    score = rmse(
-        test.univariate_component(col),
-        forecast.univariate_component(col)
-    )
-    print(f"{col}: {score:.4f}")
+	score = rmse(
+		test.univariate_component(col),
+		forecast.univariate_component(col)
+	)
+	print(f"{col}: {score:.4f}")
 
 # ==========================================================
 # 8. PRINT FIRST PREDICTIONS

@@ -28,8 +28,8 @@ print("ADF TEST (per variable)")
 print("==============================")
 
 for col in df.columns:
-    pvalue = adfuller(df[col].dropna())[1]
-    print(f"{col}: p-value = {pvalue:.4f}")
+	pvalue = adfuller(df[col].dropna())[1]
+	print(f"{col}: p-value = {pvalue:.4f}")
 
 
 # =========================
@@ -62,22 +62,22 @@ print("\nOptimal lag order:", results.k_ar)
 lag_order = results.k_ar
 
 forecast = results.forecast(
-    X_train[-lag_order:],
-    steps=len(X_test)
+	X_train[-lag_order:],
+	steps=len(X_test)
 )
 
 cols = df.columns
 
 forecast_df = pd.DataFrame(
-    forecast,
-    index=range(train_size, train_size + len(X_test)),
-    columns=cols
+	forecast,
+	index=range(train_size, train_size + len(X_test)),
+	columns=cols
 )
 
 true_df = pd.DataFrame(
-    X_test,
-    index=range(train_size, train_size + len(X_test)),
-    columns=cols
+	X_test,
+	index=range(train_size, train_size + len(X_test)),
+	columns=cols
 )
 
 
@@ -168,20 +168,20 @@ plt.show()
 
 # ---- Multiple variables ----
 fig, axes = plt.subplots(
-    n_vars_to_plot,
-    1,
-    figsize=(14, 3 * n_vars_to_plot),
-    sharex=True
+	n_vars_to_plot,
+	1,
+	figsize=(14, 3 * n_vars_to_plot),
+	sharex=True
 )
 
 if n_vars_to_plot == 1:
-    axes = [axes]
+	axes = [axes]
 
 for i, var in enumerate(vars_to_plot):
-    axes[i].plot(plot_index, true_df[var].iloc[:n_points], label="True", linewidth=2)
-    axes[i].plot(plot_index, forecast_df[var].iloc[:n_points], label="Forecast", linestyle="--")
-    axes[i].set_title(var)
-    axes[i].grid(True)
+	axes[i].plot(plot_index, true_df[var].iloc[:n_points], label="True", linewidth=2)
+	axes[i].plot(plot_index, forecast_df[var].iloc[:n_points], label="Forecast", linestyle="--")
+	axes[i].set_title(var)
+	axes[i].grid(True)
 
 axes[0].legend(loc="upper right")
 plt.xlabel("Time Index")
@@ -195,9 +195,9 @@ plt.show()
 residuals = true_df[vars_to_plot] - forecast_df[vars_to_plot]
 
 residuals.iloc[:n_points].plot(
-    subplots=True,
-    figsize=(14, 3 * n_vars_to_plot),
-    title="Forecast Residuals"
+	subplots=True,
+	figsize=(14, 3 * n_vars_to_plot),
+	title="Forecast Residuals"
 )
 
 plt.tight_layout()
