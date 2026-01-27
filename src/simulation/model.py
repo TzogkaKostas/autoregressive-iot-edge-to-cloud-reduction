@@ -5,13 +5,15 @@ from sklearn.linear_model import SGDRegressor
 from sklearn.multioutput import MultiOutputRegressor
 from sklearn.preprocessing import StandardScaler
 
+from .config import SEED
 
-def create_model(seed: int) -> MultiOutputRegressor:
+
+def create_model() -> MultiOutputRegressor:
 	base_model = SGDRegressor(
 		learning_rate="invscaling",
 		eta0=1e-3,
 		power_t=0.5,
-		random_state=seed,
+		random_state=SEED,
 	)
 	return MultiOutputRegressor(base_model)
 
@@ -46,9 +48,8 @@ def initialization(
 	buffer_size_k: int,
 	x_scaler: StandardScaler,
 	y_scaler: StandardScaler,
-	seed: int,
 ) -> MultiOutputRegressor:
-	model = create_model(seed)
+	model = create_model()
 	initial_k = min(buffer_size_k, max(1, len(stream) - p))
 	X_init, Y_init = get_initial_data(stream, p, initial_k)
 
@@ -60,6 +61,18 @@ def initialization(
 
 	model.partial_fit(X_init_s, Y_init_s)
 	return model
+
+
+def init_model(
+	stream: np.ndarray,
+	p: int,
+	k: int,
+) -> Tuple[MultiOutputRegressor, StandardScaler, StandardScaler, Dict[str, Any]]:
+	x_scaler = StandardScaler()
+	y_scaler = StandardScaler()
+	model = initialization(stream, p, k, x_scaler, y_scaler)
+	model_hparams = get_model_hyperparams(model)
+	return model, x_scaler, y_scaler, model_hparams
 
 
 def scaler_stats(scaler: StandardScaler, name: str, first_n: int = 10) -> Dict[str, Any]:

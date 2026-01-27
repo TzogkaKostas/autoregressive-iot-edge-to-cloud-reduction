@@ -7,20 +7,21 @@ from sklearn.metrics.cluster import adjusted_rand_score, normalized_mutual_info_
 from sklearn.preprocessing import StandardScaler
 
 from simulation.config import (
-	CLUSTER_SCALE_EVAL,
-	EVAL_K_DEFAULT,
-	EVAL_K_MAX_DEFAULT,
-	EVAL_K_MIN_DEFAULT,
+	CLUSTER_K,
+	CLUSTERING_SCALING_EVAL,
+	EVAL_K_MAX,
+	EVAL_K_MIN,
+	N_INIT,
 	SEED,
 )
-from simulation.experiment_utils import logger
+from simulation.io import logger
 
 
 def pick_best_k_by_silhouette(stream: np.ndarray) -> Tuple[int, float]:
 	selected_k = None
 	score = -1.0
-	for k in range(EVAL_K_MIN_DEFAULT, EVAL_K_MAX_DEFAULT + 1):
-		km = KMeans(n_clusters=k, n_init=20, random_state=SEED)
+	for k in range(EVAL_K_MIN, EVAL_K_MAX + 1):
+		km = KMeans(n_clusters=k, n_init=N_INIT, random_state=SEED)
 		labels = km.fit_predict(stream)
 		if len(np.unique(labels)) < 2:
 			continue
@@ -51,7 +52,7 @@ def run_evaluation(stream: np.ndarray, cloud: np.ndarray) -> Dict[str, Any]:
 	logger.info(f"Storage ratio (cloud/stream): {stored_fraction:.6f}")
 	logger.info(f"Compression factor (stream/cloud): {compression_factor:.2f}x\n")
 
-	if CLUSTER_SCALE_EVAL:
+	if CLUSTERING_SCALING_EVAL:
 		scaler = StandardScaler()
 		scaler.fit(stream)
 		stream = scaler.transform(stream)
@@ -60,7 +61,7 @@ def run_evaluation(stream: np.ndarray, cloud: np.ndarray) -> Dict[str, Any]:
 		stream = stream
 		cloud = cloud
 
-	selected_k, score = EVAL_K_DEFAULT, -1
+	selected_k, score = CLUSTER_K, -1
 
 	if selected_k == -1:
 		selected_k, score = pick_best_k_by_silhouette(stream)
@@ -68,10 +69,10 @@ def run_evaluation(stream: np.ndarray, cloud: np.ndarray) -> Dict[str, Any]:
 
 	logger.info(f"Using K={selected_k} for evaluation\n")
 
-	km_stream = KMeans(n_clusters=selected_k, n_init=20, random_state=SEED)
+	km_stream = KMeans(n_clusters=selected_k, n_init=N_INIT, random_state=SEED)
 	labels_stream = km_stream.fit_predict(stream)
 
-	km_cloud = KMeans(n_clusters=selected_k, n_init=20, random_state=SEED)
+	km_cloud = KMeans(n_clusters=selected_k, n_init=N_INIT, random_state=SEED)
 	km_cloud.fit(cloud)
 	labels_stream_from_cloud = km_cloud.predict(stream)
 

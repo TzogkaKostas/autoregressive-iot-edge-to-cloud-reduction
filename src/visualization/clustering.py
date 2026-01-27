@@ -9,7 +9,7 @@ from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
-from simulation.config import CLUSTER_SCALE_VIZ, SEED
+from simulation.config import CLUSTERING_SCALING_VIZ, N_INIT, SEED
 
 def parse_args() -> argparse.Namespace:
 	parser = argparse.ArgumentParser()
@@ -111,7 +111,7 @@ def plot_stream_vs_cloud(
 		)
 
 	# Scale (fit on stream; apply to both)
-	if not CLUSTER_SCALE_VIZ:
+	if not CLUSTERING_SCALING_VIZ:
 		X_full_s = X_full
 		X_cloud_s = X_cloud
 		print(f"Scaling: OFF")
@@ -131,7 +131,7 @@ def plot_stream_vs_cloud(
 		X_full_plot = X_full_s
 
 	# Fit KMeans on stream (reference), assign labels to both
-	kmeans = KMeans(n_clusters=k, n_init=20, random_state=SEED)
+	kmeans = KMeans(n_clusters=k, n_init=N_INIT, random_state=SEED)
 	labels_full_plot = kmeans.fit_predict(X_full_plot)
 	labels_cloud = kmeans.predict(X_cloud_s)
 

@@ -1,3 +1,4 @@
+import argparse
 from typing import Optional
 
 # Simulation
@@ -9,16 +10,21 @@ SUMMARY_FILENAME = "summary.csv"
 CONFIG_FILENAME = "config.json"
 RUN_DIR: Optional[str] = None
 DEBUG_DIMS_DEFAULT = 6
+# DATASET_DEFAULT = "input_data/DATASET_CMA_CGM_NERVAL_5min_cropped.csv"
+DATASET_DEFAULT = "input_data/DATASET_CMA_CGM_NERVAL_5min.csv"
+P_DEFAULT = 5
+K_DEFAULT = 40
+D_DEFAULT = 2.0
 
-# Evaluation
-EVAL_K_DEFAULT = 4
-EVAL_K_MIN_DEFAULT = 2
-EVAL_K_MAX_DEFAULT = 12
-CLUSTER_SCALE_EVAL = True
+# Clustering (shared by evaluation and visualization)
+# Set to -1 to choose K by silhouette on the stream.
+CLUSTER_K = 4
+EVAL_K_MIN = 2
+EVAL_K_MAX = 12
+CLUSTERING_SCALING_EVAL = False
 
 # Cluster visualization
 CLUSTER_VIZ_DIRNAME = "cluster_visualization"
-VIZ_K_DEFAULT = 4
 N_INIT = 20
 VIZ_MAX_POINTS_STREAM = 20000
 VIZ_COLORS = [
@@ -30,4 +36,57 @@ VIZ_CLOUD_MARKER = "x"
 VIZ_STYLE = "seaborn-v0_8"
 VIZ_REDUCTION_METHOD = "PCA"  # "PCA" or "SVD"
 VIZ_USED_COLUMNS: Optional[list[str]] = None
-CLUSTER_SCALE_VIZ = True
+CLUSTERING_SCALING_VIZ = CLUSTERING_SCALING_EVAL
+
+
+def parse_args() -> argparse.Namespace:
+	parser = argparse.ArgumentParser()
+
+	parser.add_argument(
+		"--dataset",
+		default=DATASET_DEFAULT,
+	)
+
+	parser.add_argument(
+		"-p",
+		"--lags_p",
+		dest="p",
+		type=int,
+		default=P_DEFAULT,
+	)
+
+	parser.add_argument(
+		"-k",
+		"--buffer_size_k",
+		dest="k",
+		type=int,
+		default=K_DEFAULT,
+	)
+
+	parser.add_argument(
+		"-d",
+		"--threshold_d",
+		dest="d",
+		type=float,
+		default=D_DEFAULT,
+	)
+
+	parser.add_argument(
+		"--debug",
+		action="store_true",
+		help="Enable debug logging.",
+	)
+
+	return parser.parse_args()
+
+
+def enable_reproducibility(seed: Optional[int] = None) -> None:
+	import os
+	import random
+	import numpy as np
+
+	if seed is None:
+		seed = SEED
+	random.seed(seed)
+	np.random.seed(seed)
+	os.environ["PYTHONHASHSEED"] = str(seed)

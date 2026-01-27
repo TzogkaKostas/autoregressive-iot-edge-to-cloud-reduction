@@ -7,7 +7,8 @@ import numpy as np
 from sklearn.multioutput import MultiOutputRegressor
 from sklearn.preprocessing import StandardScaler
 
-from .experiment_utils import logger
+from .config import DEBUG_DIMS_DEFAULT
+from .io import logger
 
 
 @dataclass
@@ -98,7 +99,7 @@ def simulation(
 	model: MultiOutputRegressor,
 	x_scaler: StandardScaler,
 	y_scaler: StandardScaler,
-	debug_dims: int,
+	debug_dims: int = DEBUG_DIMS_DEFAULT,
 ) -> Tuple[CloudData, Dict[str, Any]]:
 	"""
 	Returns:
