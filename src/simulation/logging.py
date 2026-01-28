@@ -13,7 +13,7 @@ def setup_logging(run_dir: str, debug: bool = False) -> logging.Logger:
 
 	log_path = os.path.join(run_dir, RUN_LOG_FILENAME)
 
-	fmt = logging.Formatter("%(asctime)s | %(levelname)s | %(message)s")
+	fmt = logging.Formatter("%(asctime)s | %(levelname)-5s | %(message)s")
 
 	file_handler  = logging.FileHandler(log_path, mode="w", encoding="utf-8")
 	file_handler .setFormatter(fmt)
