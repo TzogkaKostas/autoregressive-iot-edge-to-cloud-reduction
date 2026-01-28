@@ -40,16 +40,8 @@ def run_simulation(
 
 def save_results(args, simulation_run: SimulationRun) -> None:
 	save_cloud(simulation_run.cloud_data)
-	selected_k = int(simulation_run.metrics.get("selected_k", CLUSTER_K))
-	if selected_k <= 1:
-		logger.info(f"Skipping clustering plots: invalid K={selected_k}")
-		simulation_run.viz_info = {
-			"skipped": True,
-			"reason": f"invalid_k_{selected_k}",
-			"k": selected_k,
-		}
-	else:
-		simulation_run.viz_info = save_clustering_plots(args, selected_k)
+
+	simulation_run.viz_info = save_clustering_plots(args, simulation_run.metrics.get("selected_k"))
 
 	save_metrics(simulation_run)
 
@@ -62,9 +54,13 @@ def save_results(args, simulation_run: SimulationRun) -> None:
 
 def main() -> None:
 	args = parse_args()
+
 	enable_reproducibility()
+
 	simulation_run = run_simulation(args)
+
 	simulation_run.metrics = evaluate_simulation(simulation_run.stream, simulation_run.cloud_data.cloud)
+
 	save_results(args, simulation_run)
 
 

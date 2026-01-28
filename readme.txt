@@ -157,4 +157,6 @@ is evaluation correct?
 7. maybe some wrappers in simulation for loop
 8. rename t to time
 9. rename d, p, k?
+10. remove if selected_k <= 1: from save_results
+11. split summary logs 3 parts. first must be 'simulation ended'
 ######################################################
