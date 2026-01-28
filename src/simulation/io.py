@@ -156,28 +156,32 @@ def save_metrics(simulation_run: Any) -> None:
 
 	metrics_path = os.path.join(sim_config.RUN_DIR, METRICS_FILENAME)
 	save_json(metrics_path, metrics)
+
 	logger.debug(f"Metrics saved in {metrics_path}")
 
 
 def save_config(simulation_run: Any) -> Dict[str, Any]:
 	args_dict = vars(simulation_run.args).copy()
-	command_line = " ".join([sys.executable] + sys.argv)
-	git_info = get_git_info()
 
 	config: Dict[str, Any] = {}
-	config["command_line"] = command_line
+
 	for key in ("k", "p", "d"):
 		if key in args_dict:
 			config[key] = args_dict.pop(key)
 	for key, value in args_dict.items():
 		config[key] = value
+
+	config["command_line"] = " ".join([sys.executable] + sys.argv)
 	config["run_dir"] = sim_config.RUN_DIR
-	config["git"] = git_info
+	config["git"] = get_git_info()
 
 	config_path = os.path.join(sim_config.RUN_DIR, CONFIG_FILENAME)
 	save_json(config_path, config, sort_keys=False)
-	logger.debug(f"Config saved in {config_path}")
+
 	simulation_run.config = config
+
+	logger.debug(f"Config saved in {config_path}")
+
 	return config
 
 
@@ -196,29 +200,16 @@ def append_to_summary(simulation_run: Any) -> None:
 		"silhouette_score": simulation_run.metrics.get("silhouette_score", np.nan),
 		"ari": simulation_run.metrics.get("ari", np.nan),
 		"nmi": simulation_run.metrics.get("nmi", np.nan),
-		"cloud_cluster_coverage": simulation_run.metrics.get(
-			"cloud_cluster_coverage",
-			np.nan,
-		),
-		"num_divergence_checks": simulation_run.sim_stats.get(
-			"num_divergence_checks",
-			np.nan,
-		),
+		"cloud_cluster_coverage": simulation_run.metrics.get("cloud_cluster_coverage", np.nan),
+		"num_divergence_checks": simulation_run.sim_stats.get("num_divergence_checks", np.nan),
 		"num_divergences": simulation_run.sim_stats.get("num_divergences", np.nan),
-		"avg_rmse_scaled": simulation_run.sim_stats.get(
-			"avg_rmse_scaled",
-			np.nan,
-		),
-		"max_rmse_scaled": simulation_run.sim_stats.get(
-			"max_rmse_scaled",
-			np.nan,
-		),
+		"avg_rmse_scaled": simulation_run.sim_stats.get("avg_rmse_scaled", np.nan),
+		"max_rmse_scaled": simulation_run.sim_stats.get("max_rmse_scaled", np.nan),
 		"simulation_duration_sec": simulation_run.metrics.get("simulation_duration_sec", np.nan),
 		"git_branch": simulation_run.config["git"].get("git_branch", None),
 		"git_commit_sha": simulation_run.config["git"].get("git_commit_sha", None),
 	}
+
 	append_to_summary_csv(summary_row)
-	logger.debug(
-		f"Appended results to {SUMMARY_FILENAME}: "
-		f"{os.path.join(SIMULATIONS_DIR, SUMMARY_FILENAME)}"
-	)
+
+	logger.debug(f"Appended results to {os.path.join(SIMULATIONS_DIR, SUMMARY_FILENAME)}")
