@@ -1,0 +1,14 @@
+{
+  "command_line": "/mnt/c/Users/kostantin.tzogka/Downloads/di_/msc_thesis_repo/.venv/bin/python3 run_simulation.py --debug",
+  "k": 40,
+  "p": 5,
+  "d": 2.0,
+  "dataset": "input_data/DATASET_CMA_CGM_NERVAL_5min.csv",
+  "debug": true,
+  "run_dir": "experiments/2026_01_28_025551_p5_k40_d2_seed42",
+  "git": {
+    "git_branch": "master",
+    "git_commit_sha": "02f8abb933cc0dd2b7c270c892bc08b2f94baf0f",
+    "git_commit_msg": "refactoring 6 (works with good ARI)"
+  }
+}

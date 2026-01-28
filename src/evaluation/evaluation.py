@@ -50,7 +50,7 @@ def evaluate_simulation(stream: np.ndarray, cloud: np.ndarray) -> Dict[str, Any]
 	logger.info("=== EVALUATION ===")
 	logger.info(f"Points: stream={n_stream}, cloud={n_cloud}")
 	logger.info(f"Storage ratio (cloud/stream): {stored_fraction:.6f}")
-	logger.info(f"Compression factor (stream/cloud): {compression_factor:.2f}x\n")
+	logger.info(f"Compression factor (stream/cloud): {compression_factor:.2f}x")
 
 	if CLUSTERING_SCALING_EVAL:
 		scaler = StandardScaler()
@@ -65,9 +65,9 @@ def evaluate_simulation(stream: np.ndarray, cloud: np.ndarray) -> Dict[str, Any]
 
 	if selected_k == -1:
 		selected_k, score = pick_best_k_by_silhouette(stream)
-		logger.info(f"Selected K by silhouette on stream: K={selected_k}, silhouette={score:.6f}\n")
+		logger.info(f"Selected K by silhouette on stream: K={selected_k}, silhouette={score:.6f}")
 
-	logger.info(f"Using K={selected_k} for evaluation\n")
+	logger.info(f"Using K={selected_k} for evaluation")
 
 	km_stream = KMeans(n_clusters=selected_k, n_init=N_INIT, random_state=SEED)
 	labels_stream = km_stream.fit_predict(stream)

@@ -152,4 +152,9 @@ is evaluation correct?
 2. store results in google colab for stathes?
 3. readme
 4. docker, venv etc
+5. how does scaling work? where does it scale the data?
+6. fix start + i in flush_buffer_to_cloud
+7. maybe some wrappers in simulation for loop
+8. rename t to time
+9. rename d, p, k?
 ######################################################

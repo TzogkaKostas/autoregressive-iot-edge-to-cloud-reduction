@@ -28,11 +28,12 @@ def run_simulation(
 	cloud_data.columns = columns
 	cloud_data.timestamps = timestamps[cloud_data.cloud_indices]
 
-	logger.info(f"Simulation duration: {simulation_stats['simulation_duration']:.3f} sec")
-	logger.info(f"Cloud stored: {cloud_data.cloud.shape[0]} points")
-	logger.info(f"num_divergences: {simulation_stats['num_divergences']}")
-	logger.info(f"avg_rmse_scaled: {simulation_stats['avg_rmse_scaled']}")
-	logger.info(f"max_rmse_scaled: {simulation_stats['max_rmse_scaled']}")
+	duration_sec = simulation_stats["simulation_duration"]
+	logger.info(f"Simulation duration: {duration_sec:.3f} secs ({duration_sec / 60:.3f} mins)")
+	logger.info(f"Data points stored in Cloud: {cloud_data.cloud.shape[0]}")
+	logger.info(f"Number of divergences: {simulation_stats['num_divergences']}")
+	logger.info(f"Average RMSE of projections (scaled): {simulation_stats['avg_rmse_scaled']:.6f}")
+	logger.info(f"Maximum RMSE of projections (scaled): {simulation_stats['max_rmse_scaled']:.6f}")
 
 	return SimulationRun(args, stream, cloud_data, simulation_stats, model_hparams, x_scaler, y_scaler)
 

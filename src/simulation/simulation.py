@@ -22,7 +22,7 @@ def update_buffer(
 	buffer_size_k: int,
 ) -> None:
 	if len(buffer) == buffer_size_k:
-		logger.debug(f"pop buffer")
+		logger.debug(f"Pop buffer(0)")
 		buffer.pop(0)
 	buffer.append(target)
 
@@ -32,18 +32,23 @@ def print_debug_info(
 	prediction: np.ndarray,
 	target: np.ndarray,
 	diverged: bool,
-	num_dims: int,
-) -> int:
+	rmse_scaled: float,
+) -> None:
+	num_dims = min(DEBUG_DIMS_DEFAULT, target.shape[0])
 	rmse_per_var = np.sqrt(np.mean((target - prediction) ** 2, axis=0))
-	logger.debug(f"t={t} -> pred(raw units): {np.round(prediction[0][:num_dims], 6)}")
-	logger.debug(f"t={t} -> true(raw units): {np.round(target[:num_dims], 6)}")
+	logger.debug(f"t={t} | RSME of buffer and stream Projections (scaled): {rmse_scaled:.6f}")
+	logger.debug( f"t={t} | Projection vs True vector (only first {num_dims} dimensions):\n"
+		f"  Projection[:{num_dims}]: {np.round(prediction[0][:num_dims], 6)}\n"
+		f"  True[:{num_dims}]: {np.round(target[:num_dims], 6)}\n"
+		f"  RMSE per variable[:{num_dims}]: {np.round(rmse_per_var[:num_dims], 6)}"
+	)
 	if diverged:
-		logger.info(f"t={t} -> divergence detected")
-	logger.debug(f"t={t} -> RMSE(raw units): {np.round(rmse_per_var[:num_dims], 6)}\n")
-	return 1 if diverged else 0
+		logger.info(f"t={t} | Projection divergence detected{3*'\n'}")
+	else:
+		logger.debug(f"t={t} | No divergence detected{3*'\n'}")
 
 
-def check_divergence(
+def check_projection_divergence(
 	model: MultiOutputRegressor,
 	buffer: List[np.ndarray],
 	p: int,
@@ -52,20 +57,16 @@ def check_divergence(
 	x_scaler: StandardScaler,
 	y_scaler: StandardScaler,
 ) -> Tuple[bool, float, np.ndarray]:
-	if len(buffer) < p:
-		raise ValueError(f"Buffer has {len(buffer)} points, but p={p}. Need at least p points.")
+	buffer_input = np.array(buffer[-p:]).flatten().reshape(1, -1)
+	buffer_input_scaled = x_scaler.transform(buffer_input)
 
-	buffer_input_raw = np.array(buffer[-p:]).flatten().reshape(1, -1)
-	buffer_input_scaled = x_scaler.transform(buffer_input_raw)
+	buffer_projection_scaled = model.predict(buffer_input_scaled)
+	stream_projection_scaled = model.predict(stream_input_scaled)
 
-	buffer_pred_scaled = model.predict(buffer_input_scaled)
-	stream_pred_scaled = model.predict(stream_input_scaled)
+	rmse = np.sqrt(np.mean((stream_projection_scaled - buffer_projection_scaled) ** 2))
 
-	rmse = float(np.sqrt(np.mean((stream_pred_scaled - buffer_pred_scaled) ** 2)))
-	logger.debug(f"rmse(scaled-space between preds): {rmse}")
-
-	buffer_pred_raw = y_scaler.inverse_transform(buffer_pred_scaled)
-	return rmse > threshold, rmse, buffer_pred_raw
+	buffer_projection = y_scaler.inverse_transform(buffer_projection_scaled)
+	return rmse > threshold, rmse, buffer_projection
 
 
 def flush_buffer_to_cloud(
@@ -87,16 +88,15 @@ def simulation(
 	model: MultiOutputRegressor,
 	x_scaler: StandardScaler,
 	y_scaler: StandardScaler,
-	debug_dims: int = DEBUG_DIMS_DEFAULT,
 ) -> Tuple[CloudData, Dict[str, Any]]:
 	simulation_start = time.time()
 
 	buffer = list(stream[:buffer_size_k])
 	cloud_data = CloudData(cloud=[], cloud_indices=[])
 
+	num_divergence_checks = 0
 	num_divergences = 0
 	rmse_sum = 0.0
-	num_divergence_checks = 0
 	max_rmse_scaled = 0.0
 
 	for t in range(p + buffer_size_k, len(stream)):
@@ -113,28 +113,19 @@ def simulation(
 		target_scaled = y_scaler.transform(target)
 
 		if len(buffer) >= buffer_size_k:
-			diverged, rmse, prediction = check_divergence(
-				model,
-				buffer,
-				p,
-				input_scaled,
-				divergence_threshold,
-				x_scaler,
-				y_scaler,
-			)
+			diverged, rmse, projection = check_projection_divergence(model, buffer, p, input_scaled,
+															 divergence_threshold, x_scaler, y_scaler)
 
-			rmse_sum += rmse
 			num_divergence_checks += 1
+			rmse_sum += rmse
 			if rmse > max_rmse_scaled:
 				max_rmse_scaled = rmse
 
-			print_debug_info(t, prediction, target.ravel(), diverged, min(debug_dims, target.shape[1]))
+			print_debug_info(t, projection, target.ravel(), diverged, rmse)
 
 			if diverged:
 				num_divergences += 1
 				flush_buffer_to_cloud(buffer, t - len(buffer), cloud_data)
-			else:
-				logger.debug(f"t={t} -> no divergence\n")
 
 		model.partial_fit(input_scaled, target_scaled)
 
