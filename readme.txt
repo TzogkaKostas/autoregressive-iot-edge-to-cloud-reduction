@@ -159,4 +159,6 @@ is evaluation correct?
 9. rename d, p, k?
 10. remove if selected_k <= 1: from save_results
 11. split summary logs 3 parts. first must be 'simulation ended'
+12. review contents of metrics.json, config.json etc 
+13. be able to use only some columns
 ######################################################

@@ -165,7 +165,7 @@ def plot_cloud_clusters(
 		pca_dims,
 		cloud_linewidths,
 	)
-	ax.set_title(f"CLOUD clusters in PCA-{pca_dims}D | K={k}")
+	ax.set_title(f"Cloud clusters in PCA-{pca_dims}D | K={k}")
 	set_axes_labels(ax, pca_dims)
 	ax.grid(True)
 	ax.legend(loc="best", fontsize=9, frameon=True)

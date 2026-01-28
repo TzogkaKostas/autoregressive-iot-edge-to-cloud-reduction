@@ -1,29 +1,29 @@
 import argparse
 from typing import Optional
 
-# Simulation
-SIMULATIONS_DIR = "experiments"
-SEED = 42
-CLOUD_FILENAME = "cloud.csv"
-METRICS_FILENAME = "metrics.json"
-SUMMARY_FILENAME = "summary.csv"
-CONFIG_FILENAME = "config.json"
-RUN_LOG_FILENAME = "run.log"
-RUN_DIR: Optional[str] = None
-DEBUG_DIMS_DEFAULT = 6
-DATASET_DEFAULT = "input_data/DATASET_CMA_CGM_NERVAL_5min_cropped.csv"
-# DATASET_DEFAULT = "input_data/DATASET_CMA_CGM_NERVAL_5min.csv"
+# ==================== Simulation ====================
+DATASET_DEFAULT = "input_data/DATASET_CMA_CGM_NERVAL_5min.csv"
+# DATASET_DEFAULT = "input_data/DATASET_CMA_CGM_NERVAL_5min_cropped.csv"
 P_DEFAULT = 5
 K_DEFAULT = 40
 D_DEFAULT = 2.0
+SEED = 42
+RUN_DIR: Optional[str] = None
+SIMULATIONS_DIR = "experiments"
+RUN_LOG_FILENAME = "run.log"
+CLOUD_FILENAME = "cloud.csv"
+METRICS_FILENAME = "metrics.json"
+CONFIG_FILENAME = "config.json"
+SUMMARY_FILENAME = "summary.csv"
+DEBUG_DIMS_DEFAULT = 6
 
-# Evaluation
+# ==================== Evaluation ====================
 CLUSTER_K = 4
 EVAL_K_MIN = 2
 EVAL_K_MAX = 12
 CLUSTERING_SCALING_EVAL = False
 
-# Cluster visualization
+# ==================== Visualization ====================
 CLUSTER_VIZ_DIRNAME = "cluster_plots"
 N_INIT = 20
 VIZ_MAX_POINTS_STREAM = 25000
