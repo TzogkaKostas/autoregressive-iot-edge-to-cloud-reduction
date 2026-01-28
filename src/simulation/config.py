@@ -4,8 +4,8 @@ from typing import Optional
 from .types import DataCol
 
 # ==================== Simulation ====================
-DATASET_DEFAULT = "input_data/DATASET_CMA_CGM_NERVAL_5min.csv"
-# DATASET_DEFAULT = "input_data/DATASET_CMA_CGM_NERVAL_5min_cropped.csv"
+DATASET = "input_data/DATASET_CMA_CGM_NERVAL_5min.csv"
+DATASET_CROPPED = "input_data/DATASET_CMA_CGM_NERVAL_5min_cropped.csv"
 SIMULATION_USED_COLUMNS: list[str] = DataCol.get_columns()
 # SIMULATION_USED_COLUMNS = [DataCol.DEPTH, DataCol.GROUNDSPEED, DataCol.WINDSPEED]
 P_DEFAULT = 5
@@ -30,17 +30,24 @@ CLUSTERING_SCALING_EVAL = False
 # ==================== Visualization ====================
 CLUSTER_VIZ_DIRNAME = "cluster_plots"
 CLUSTERING_SCALING_VIZ = CLUSTERING_SCALING_EVAL
-VIZ_PCA_DIMS = 3
+VIZ_PCA_DIMS = 2
 VIZ_MAX_POINTS_STREAM = 25000
 N_INIT = 20
 
+VIZ_STYLE = "seaborn-v0_8"
 VIZ_COLORS = [
 	"red", "blue", "green", "black", "magenta",
 	"orange", "cyan", "purple", "brown", "olive",
 ]
+
 VIZ_STREAM_MARKER = "o"
+VIZ_STREAM_SIZE = 10
+VIZ_STREAM_ALPHA = 0.5
+
 VIZ_CLOUD_MARKER = "x"
-VIZ_STYLE = "seaborn-v0_8"
+VIZ_CLOUD_SIZE = 150
+VIZ_CLOUD_ALPHA = 0.99
+VIZ_CLOUD_LINEWIDTHS = 1.4
 
 
 def parse_args() -> argparse.Namespace:
@@ -48,7 +55,12 @@ def parse_args() -> argparse.Namespace:
 
 	parser.add_argument(
 		"--dataset",
-		default=DATASET_DEFAULT,
+		default=DATASET,
+	)
+	parser.add_argument(
+		"--fast",
+		action="store_true",
+		help="Use the cropped dataset for faster runs.",
 	)
 
 	parser.add_argument(
@@ -81,7 +93,10 @@ def parse_args() -> argparse.Namespace:
 		help="Enable debug logging.",
 	)
 
-	return parser.parse_args()
+	args = parser.parse_args()
+	if args.fast:
+		args.dataset = DATASET_CROPPED
+	return args
 
 
 def enable_reproducibility(seed: Optional[int] = None) -> None:

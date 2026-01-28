@@ -161,4 +161,5 @@ is evaluation correct?
 11. split summary logs 3 parts. first must be 'simulation ended'
 12. review contents of metrics.json, config.json etc 
 13. be able to use only some columns
+14. check if linewidths is really needed
 ######################################################

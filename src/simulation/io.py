@@ -127,13 +127,22 @@ def save_clustering_plots(simulation_run: Any) -> Dict[str, Any]:
 
 	viz_out_dir = os.path.join(sim_config.RUN_DIR, CLUSTER_VIZ_DIRNAME)
 
-	plot_paths = create_clustering_plots(simulation_run.stream, simulation_run.cloud_data.cloud)
+	create_clustering_plots(simulation_run.stream, simulation_run.cloud_data.cloud)
 
 	return {
 		"out_dir": viz_out_dir,
 		"k": int(sim_config.CLUSTER_K),
 		"seed": int(SEED),
-		"plots": plot_paths,
+		"plots": {
+			"stream_cloud_comparison": os.path.join(
+				viz_out_dir,
+				f"stream_cloud_comparison_pca{sim_config.VIZ_PCA_DIMS}d_k{sim_config.CLUSTER_K}.png",
+			),
+			"cloud_only": os.path.join(
+				viz_out_dir,
+				f"cloud_pca{sim_config.VIZ_PCA_DIMS}d_k{sim_config.CLUSTER_K}.png",
+			),
+		},
 	}
 
 

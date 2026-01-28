@@ -1,0 +1,14 @@
+{
+  "k": 40,
+  "p": 5,
+  "d": 2.0,
+  "dataset": "input_data/DATASET_CMA_CGM_NERVAL_5min_cropped.csv",
+  "debug": true,
+  "command_line": "/mnt/c/Users/kostantin.tzogka/Downloads/di_/msc_thesis_repo/.venv/bin/python3 run_simulation.py --debug",
+  "run_dir": "experiments/2026_01_28_172418_p5_k40_d2_seed42",
+  "git": {
+    "git_branch": "master",
+    "git_commit_sha": "b2b310d50aa54f1f0a1477c4e3aaf6919a09551e",
+    "git_commit_msg": "refactoring 11 (logging aligment)"
+  }
+}

@@ -26,22 +26,9 @@ def set_axes_labels(ax: plt.Axes, pca_dims: int) -> None:
 		ax.set_zlabel("PC3")
 
 
-def dedupe_legend(ax: plt.Axes) -> None:
-	handles, labels = ax.get_legend_handles_labels()
-	seen = set()
-	new_handles = []
-	new_labels = []
-	for h, lab in zip(handles, labels):
-		if lab not in seen:
-			seen.add(lab)
-			new_handles.append(h)
-			new_labels.append(lab)
-	ax.legend(new_handles, new_labels, loc="best", fontsize=9, frameon=True)
-
-
 def scatter_clusters(
 	ax: plt.Axes,
-	Z: np.ndarray,
+	Z_points: np.ndarray,
 	labels: np.ndarray,
 	marker: str,
 	size: int,
@@ -51,16 +38,12 @@ def scatter_clusters(
 	linewidths: float | None = None,
 ) -> None:
 	colors = sim_config.VIZ_COLORS
-	max_label = int(labels.max()) if labels.size else -1
-	num_clusters = min(max_label + 1, len(colors))
-	for cl in range(num_clusters):
+	for cl in np.unique(labels):
 		mask = labels == cl
-		if not np.any(mask):
-			continue
 		if pca_dims == 2:
 			ax.scatter(
-				Z[mask, 0],
-				Z[mask, 1],
+				Z_points[mask, 0],
+				Z_points[mask, 1],
 				c=colors[cl],
 				s=size,
 				alpha=alpha,
@@ -70,9 +53,9 @@ def scatter_clusters(
 			)
 		else:
 			ax.scatter(
-				Z[mask, 0],
-				Z[mask, 1],
-				Z[mask, 2],
+				Z_points[mask, 0],
+				Z_points[mask, 1],
+				Z_points[mask, 2],
 				c=colors[cl],
 				s=size,
 				alpha=alpha,
@@ -97,36 +80,36 @@ def plot_stream_cloud_clusters_comparison(
 	k: int,
 	out_path: str,
 ) -> None:
-	cloud_size = 150 if pca_dims == 2 else 55
-	cloud_alpha = 0.99 if pca_dims == 2 else 0.95
-	cloud_linewidths = 1.4 if pca_dims == 2 else None
-
 	fig, ax = create_axes(pca_dims)
+
 	scatter_clusters(
 		ax,
 		Z_stream,
 		labels_stream,
 		sim_config.VIZ_STREAM_MARKER,
-		10,
-		0.5,
+		sim_config.VIZ_STREAM_SIZE,
+		sim_config.VIZ_STREAM_ALPHA,
 		"STREAM",
 		pca_dims,
 	)
+
 	scatter_clusters(
 		ax,
 		Z_cloud,
 		labels_cloud,
 		sim_config.VIZ_CLOUD_MARKER,
-		cloud_size,
-		cloud_alpha,
+		sim_config.VIZ_CLOUD_SIZE,
+		sim_config.VIZ_CLOUD_ALPHA,
 		"CLOUD",
 		pca_dims,
-		cloud_linewidths,
+		sim_config.VIZ_CLOUD_LINEWIDTHS,
 	)
+
 	ax.set_title(f"Stream and Cloud Clusters in PCA-{pca_dims}D | K={k}")
 	set_axes_labels(ax, pca_dims)
 	ax.grid(True)
-	dedupe_legend(ax)
+	ax.legend(loc="best", fontsize=9, frameon=True)
+
 	save_plot(fig, out_path)
 
 
@@ -137,33 +120,32 @@ def plot_cloud_clusters(
 	k: int,
 	out_path: str,
 ) -> None:
-	cloud_size = 150 if pca_dims == 2 else 55
-	cloud_alpha = 0.99 if pca_dims == 2 else 0.95
-	cloud_linewidths = 1.4 if pca_dims == 2 else None
-
 	fig, ax = create_axes(pca_dims)
+
 	scatter_clusters(
 		ax,
 		Z_cloud,
 		labels_cloud,
 		sim_config.VIZ_CLOUD_MARKER,
-		cloud_size,
-		cloud_alpha,
+		sim_config.VIZ_CLOUD_SIZE,
+		sim_config.VIZ_CLOUD_ALPHA,
 		"CLOUD",
 		pca_dims,
-		cloud_linewidths,
+		sim_config.VIZ_CLOUD_LINEWIDTHS,
 	)
+
 	ax.set_title(f"Cloud clusters in PCA-{pca_dims}D | K={k}")
 	set_axes_labels(ax, pca_dims)
 	ax.grid(True)
 	ax.legend(loc="best", fontsize=9, frameon=True)
+
 	save_plot(fig, out_path)
 
 
 def create_clustering_plots(
 	stream: np.ndarray,
 	cloud: np.ndarray,
-) -> dict[str, str]:
+) -> None:
 	k = sim_config.CLUSTER_K
 	pca_dims = sim_config.VIZ_PCA_DIMS
 	out_dir = os.path.join(sim_config.RUN_DIR, sim_config.CLUSTER_VIZ_DIRNAME)
@@ -205,8 +187,3 @@ def create_clustering_plots(
 
 	logger.debug(f"Cloud clusters plot saved in {cloud_only_path}")
 	logger.debug(f"Cloud and stream clusters comparison plot saved in {stream_cloud_comparison_path}")
-
-	return {
-		"stream_cloud_comparison": stream_cloud_comparison_path,
-		"cloud_only": cloud_only_path,
-	}
