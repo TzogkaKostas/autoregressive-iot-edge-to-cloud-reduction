@@ -119,14 +119,14 @@ def save_cloud(cloud_data: CloudData) -> None:
 		cloud_data.timestamps,
 		cloud_path,
 	)
-	logger.info(f"Saved {CLOUD_FILENAME}: {cloud_path}")
+	logger.debug(f"Cloud saved in {cloud_path}")
 
 
 def save_clustering_plots(args: Any, k: int) -> Dict[str, Any]:
 	from visualization.clustering import plot_stream_vs_cloud
 
 	viz_out_dir = os.path.join(sim_config.RUN_DIR, CLUSTER_VIZ_DIRNAME)
-	logger.info(f"Running visualization.clustering for visualization...")
+	logger.debug("Running visualization.clustering for visualization...")
 	cloud_path = os.path.join(sim_config.RUN_DIR, CLOUD_FILENAME)
 	plot_paths = plot_stream_vs_cloud(
 		dataset_path=args.dataset,
@@ -134,6 +134,7 @@ def save_clustering_plots(args: Any, k: int) -> Dict[str, Any]:
 		k=int(k),
 		out_dir=viz_out_dir,
 	)
+	logger.info(f"Clustering plots saved in {viz_out_dir}")
 	return {
 		"out_dir": viz_out_dir,
 		"k": int(k),
@@ -155,7 +156,7 @@ def save_metrics(simulation_run: Any) -> None:
 
 	metrics_path = os.path.join(sim_config.RUN_DIR, METRICS_FILENAME)
 	save_json(metrics_path, metrics)
-	logger.info(f"Saved {METRICS_FILENAME}: {metrics_path}")
+	logger.debug(f"Metrics saved in {metrics_path}")
 
 
 def save_config(simulation_run: Any) -> Dict[str, Any]:
@@ -175,7 +176,7 @@ def save_config(simulation_run: Any) -> Dict[str, Any]:
 
 	config_path = os.path.join(sim_config.RUN_DIR, CONFIG_FILENAME)
 	save_json(config_path, config, sort_keys=False)
-	logger.info(f"Saved {CONFIG_FILENAME}: {config_path}")
+	logger.debug(f"Config saved in {config_path}")
 	simulation_run.config = config
 	return config
 
@@ -191,13 +192,18 @@ def append_to_summary(simulation_run: Any) -> None:
 		"n_stream": simulation_run.metrics.get("n_stream", np.nan),
 		"n_cloud": simulation_run.metrics.get("n_cloud", np.nan),
 		"stored_fraction": simulation_run.metrics.get("stored_fraction", np.nan),
-		"compression_factor": simulation_run.metrics.get("compression_factor", np.nan),
 		"selected_k": simulation_run.metrics.get("selected_k", np.nan),
 		"silhouette_score": simulation_run.metrics.get("silhouette_score", np.nan),
 		"ari": simulation_run.metrics.get("ari", np.nan),
 		"nmi": simulation_run.metrics.get("nmi", np.nan),
-		"cluster_coverage": simulation_run.metrics.get("cluster_coverage", np.nan),
-		"max_cluster_prop_diff": simulation_run.metrics.get("max_cluster_prop_diff", np.nan),
+		"cloud_cluster_coverage": simulation_run.metrics.get(
+			"cloud_cluster_coverage",
+			np.nan,
+		),
+		"num_divergence_checks": simulation_run.sim_stats.get(
+			"num_divergence_checks",
+			np.nan,
+		),
 		"num_divergences": simulation_run.sim_stats.get("num_divergences", np.nan),
 		"avg_rmse_scaled": simulation_run.sim_stats.get(
 			"avg_rmse_scaled",
@@ -212,7 +218,7 @@ def append_to_summary(simulation_run: Any) -> None:
 		"git_commit_sha": simulation_run.config["git"].get("git_commit_sha", None),
 	}
 	append_to_summary_csv(summary_row)
-	logger.info(
-		f"Appended to {SUMMARY_FILENAME}: "
+	logger.debug(
+		f"Appended results to {SUMMARY_FILENAME}: "
 		f"{os.path.join(SIMULATIONS_DIR, SUMMARY_FILENAME)}"
 	)

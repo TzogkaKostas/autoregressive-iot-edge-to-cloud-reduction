@@ -35,22 +35,7 @@ def pick_best_k_by_silhouette(stream: np.ndarray) -> Tuple[int, float]:
 
 
 def evaluate_simulation(stream: np.ndarray, cloud: np.ndarray) -> Dict[str, Any]:
-	if cloud.shape[0] < 2:
-		logger.info(f"Evaluation skipped: cloud has fewer than 2 points.")
-		return {
-			"eval_skipped": True,
-			"reason": "cloud_has_fewer_than_2_points",
-		}
-
-	n_stream = stream.shape[0]
-	n_cloud = cloud.shape[0]
-	stored_fraction = n_cloud / max(1, n_stream)
-	compression_factor = n_stream / max(1, n_cloud)
-
-	logger.info("=== EVALUATION ===")
-	logger.info(f"Points: stream={n_stream}, cloud={n_cloud}")
-	logger.info(f"Storage ratio (cloud/stream): {stored_fraction:.6f}")
-	logger.info(f"Compression factor (stream/cloud): {compression_factor:.2f}x")
+	logger.info("==================== SIMULATION EVALUATION ====================")
 
 	if CLUSTERING_SCALING_EVAL:
 		scaler = StandardScaler()
@@ -67,7 +52,7 @@ def evaluate_simulation(stream: np.ndarray, cloud: np.ndarray) -> Dict[str, Any]
 		selected_k, score = pick_best_k_by_silhouette(stream)
 		logger.info(f"Selected K by silhouette on stream: K={selected_k}, silhouette={score:.6f}")
 
-	logger.info(f"Using K={selected_k} for evaluation")
+	logger.info(f"Using K={selected_k} for clustering")
 
 	km_stream = KMeans(n_clusters=selected_k, n_init=N_INIT, random_state=SEED)
 	labels_stream = km_stream.fit_predict(stream)
@@ -78,10 +63,14 @@ def evaluate_simulation(stream: np.ndarray, cloud: np.ndarray) -> Dict[str, Any]
 
 	ari = adjusted_rand_score(labels_stream, labels_stream_from_cloud)
 	nmi = normalized_mutual_info_score(labels_stream, labels_stream_from_cloud)
-
-	logger.info("Clustering similarity (stream reference):")
 	logger.info(f"ARI: {ari:.6f}")
-	logger.info(f"NMI: {nmi:.6f}\n")
+	logger.info(f"NMI: {nmi:.6f}")
+
+	n_stream = stream.shape[0]
+	n_cloud = cloud.shape[0]
+	stored_fraction = n_cloud / n_stream
+	logger.info(f"Number of data points: stream={n_stream}, cloud={n_cloud}")
+	logger.info(f"Storage ratio (cloud/stream): {stored_fraction:.6f}")
 
 	labels_cloud_ref = km_stream.predict(cloud)
 	stream_props = np.bincount(labels_stream, minlength=selected_k).astype(float)
@@ -90,22 +79,20 @@ def evaluate_simulation(stream: np.ndarray, cloud: np.ndarray) -> Dict[str, Any]
 	cloud_props /= np.sum(cloud_props)
 
 	coverage = len(np.unique(labels_cloud_ref)) / selected_k
-	max_prop_diff = np.max(np.abs(stream_props - cloud_props))
-
-	logger.info("Representation diagnostics (stream reference):")
-	logger.info(f"Cluster coverage in cloud (fraction present): {coverage:.6f}")
-	logger.info(f"Max cluster proportion gap (stream vs cloud): {max_prop_diff:.6f}")
+	logger.info(f"Stream cluster proportions: {stream_props}")
+	logger.info(f"Cloud cluster proportions: {cloud_props}")
+	logger.info(f"Cloud cluster coverage: {coverage:.6f}")
+	logger.info("")
 
 	return {
-		"eval_skipped": False,
-		"n_stream": n_stream,
-		"n_cloud": n_cloud,
-		"stored_fraction": stored_fraction,
-		"compression_factor": compression_factor,
 		"selected_k": selected_k,
 		"silhouette_score": score,
 		"ari": ari,
 		"nmi": nmi,
-		"cluster_coverage": coverage,
-		"max_cluster_prop_diff": max_prop_diff,
+		"n_stream": n_stream,
+		"n_cloud": n_cloud,
+		"stored_fraction": stored_fraction,
+		"stream_props": stream_props,
+		"cloud_props": cloud_props,
+		"cloud_cluster_coverage": coverage,
 	}

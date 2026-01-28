@@ -314,8 +314,6 @@ def plot_stream_vs_cloud(
 
 	print(f"Saved: {stream_vs_cloud_path}")
 	print(f"Saved: {cloud_only_path}")
-	print(f"Open in Windows from WSL with:")
-	print(f"  explorer.exe {out_dir}")
 	return {
 		"stream_vs_cloud": stream_vs_cloud_path,
 		"cloud_only": cloud_only_path,
