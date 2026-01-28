@@ -145,7 +145,7 @@ def plot_cloud_clusters(
 def create_clustering_plots(
 	stream: np.ndarray,
 	cloud: np.ndarray,
-) -> None:
+) -> dict[str, str]:
 	k = sim_config.CLUSTER_K
 	pca_dims = sim_config.VIZ_PCA_DIMS
 	out_dir = os.path.join(sim_config.RUN_DIR, sim_config.CLUSTER_VIZ_DIRNAME)
@@ -187,3 +187,7 @@ def create_clustering_plots(
 
 	logger.debug(f"Cloud clusters plot saved in {cloud_only_path}")
 	logger.debug(f"Cloud and stream clusters comparison plot saved in {stream_cloud_comparison_path}")
+	return {
+		"stream_cloud_comparison": stream_cloud_comparison_path,
+		"cloud_only": cloud_only_path,
+	}

@@ -37,7 +37,8 @@ def print_debug_info(
 	num_dims = min(DEBUG_DIMS_DEFAULT, target.shape[0])
 	rmse_per_var = np.sqrt(np.mean((target - prediction) ** 2, axis=0))
 	logger.debug(f"t={t} | RSME of buffer and stream Projections (scaled): {rmse_scaled:.6f}")
-	logger.debug( f"t={t} | Projection vs True vector (only first {num_dims} dimensions):\n"
+	logger.debug(
+		f"t={t} | Projection vs True vector (only first {num_dims} dimensions):\n"
 		f"  Projection[:{num_dims}]: {np.round(prediction[0][:num_dims], 6)}\n"
 		f"  True[:{num_dims}]: {np.round(target[:num_dims], 6)}\n"
 		f"  RMSE per variable[:{num_dims}]: {np.round(rmse_per_var[:num_dims], 6)}"
@@ -51,13 +52,13 @@ def print_debug_info(
 def check_projection_divergence(
 	model: MultiOutputRegressor,
 	buffer: List[np.ndarray],
-	p: int,
+	lags_p: int,
 	stream_input_scaled: np.ndarray,
 	threshold: float,
 	x_scaler: StandardScaler,
 	y_scaler: StandardScaler,
 ) -> Tuple[bool, float, np.ndarray]:
-	buffer_input = np.array(buffer[-p:]).flatten().reshape(1, -1)
+	buffer_input = np.array(buffer[-lags_p:]).flatten().reshape(1, -1)
 	buffer_input_scaled = x_scaler.transform(buffer_input)
 
 	buffer_projection_scaled = model.predict(buffer_input_scaled)
@@ -82,7 +83,7 @@ def flush_buffer_to_cloud(
 
 def simulation(
 	stream: np.ndarray,
-	p: int,
+	lags_p: int,
 	buffer_size_k: int,
 	divergence_threshold: float,
 	model: MultiOutputRegressor,
@@ -99,8 +100,8 @@ def simulation(
 	rmse_sum = 0.0
 	max_rmse_scaled = 0.0
 
-	for t in range(p + buffer_size_k, len(stream)):
-		input = stream[t - p : t].flatten().reshape(1, -1)
+	for t in range(lags_p + buffer_size_k, len(stream)):
+		input = stream[t - lags_p : t].flatten().reshape(1, -1)
 		target = stream[t].reshape(1, -1)
 
 		if random_draw(t, buffer_size_k):
@@ -113,8 +114,15 @@ def simulation(
 		target_scaled = y_scaler.transform(target)
 
 		if len(buffer) >= buffer_size_k:
-			diverged, rmse, projection = check_projection_divergence(model, buffer, p, input_scaled,
-															 divergence_threshold, x_scaler, y_scaler)
+			diverged, rmse, projection = check_projection_divergence(
+				model,
+				buffer,
+				lags_p,
+				input_scaled,
+				divergence_threshold,
+				x_scaler,
+				y_scaler,
+			)
 
 			num_divergence_checks += 1
 			rmse_sum += rmse

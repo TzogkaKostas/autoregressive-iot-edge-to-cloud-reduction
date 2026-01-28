@@ -1,0 +1,56 @@
+{
+  "simulation_duration_sec": 28.519,
+  "sim_stats": {
+    "simulation_duration": 28.519,
+    "num_divergence_checks": 355,
+    "num_divergences": 0,
+    "avg_rmse_scaled": 0.08188944169931348,
+    "max_rmse_scaled": 0.20921944941526088
+  },
+  "selected_k": 4,
+  "ARI": 1.0,
+  "NMI": 1.0,
+  "n_stream": 400,
+  "n_cloud": 40,
+  "stored_fraction": 0.1,
+  "stream_props": "[0.2875 0.35   0.16   0.2025]",
+  "cloud_props": "[0.375 0.4   0.125 0.1  ]",
+  "cloud_cluster_coverage": 1.0,
+  "silhouette_score": -1,
+  "run_dir": "experiments/2026_01_29_014951_p5_k40_d2_seed42",
+  "cloud_csv": "experiments/2026_01_29_014951_p5_k40_d2_seed42/cloud.csv",
+  "model_hyperparams": {
+    "alpha": 0.0001,
+    "average": false,
+    "early_stopping": false,
+    "epsilon": 0.1,
+    "eta0": 0.001,
+    "fit_intercept": true,
+    "l1_ratio": 0.15,
+    "learning_rate": "invscaling",
+    "loss": "squared_error",
+    "max_iter": 1000,
+    "n_iter_no_change": 5,
+    "penalty": "l2",
+    "power_t": 0.5,
+    "random_state": 42,
+    "shuffle": true,
+    "tol": 0.001,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "viz_info": {
+    "clustering_k": 4,
+    "plots": {
+      "stream_cloud_comparison": "experiments/2026_01_29_014951_p5_k40_d2_seed42/cluster_plots/stream_cloud_comparison_pca2d_k4.png",
+      "cloud_only": "experiments/2026_01_29_014951_p5_k40_d2_seed42/cluster_plots/cloud_pca2d_k4.png"
+    }
+  },
+  "git": {
+    "git_branch": "master",
+    "git_commit_sha": "6046f95d372b56d83c0ba5a2599ff76acc30110e",
+    "git_commit_msg": "refactoring 12 (ended visualization refactoring, added --fast arg)"
+  },
+  "command_line": "/mnt/c/Users/kostantin.tzogka/Downloads/di_/msc_thesis_repo/.venv/bin/python3 run_simulation.py --debug --fast"
+}

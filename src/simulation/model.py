@@ -70,29 +70,3 @@ def init_model(
 	model_hparams = get_model_hyperparams(model)
 	return model, x_scaler, y_scaler, model_hparams
 
-
-def scaler_stats(scaler: StandardScaler, name: str, first_n: int = 10) -> Dict[str, Any]:
-	# Avoid dumping huge arrays; keep shapes + first few values
-	stats: Dict[str, Any] = {"name": name}
-	stats["n_features_in_"] = (
-		int(getattr(scaler, "n_features_in_", -1))
-		if hasattr(scaler, "n_features_in_")
-		else None
-	)
-	stats["n_samples_seen_"] = (
-		int(getattr(scaler, "n_samples_seen_", 0))
-		if hasattr(scaler, "n_samples_seen_")
-		else None
-	)
-
-	if hasattr(scaler, "mean_"):
-		stats["mean_head"] = np.asarray(scaler.mean_[:first_n]).tolist()
-	else:
-		stats["mean_head"] = None
-
-	if hasattr(scaler, "var_"):
-		stats["var_head"] = np.asarray(scaler.var_[:first_n]).tolist()
-	else:
-		stats["var_head"] = None
-
-	return stats

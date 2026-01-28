@@ -13,13 +13,12 @@ from .config import (
 	CLUSTER_VIZ_DIRNAME,
 	CLOUD_FILENAME,
 	CONFIG_FILENAME,
-	METRICS_FILENAME,
+	RUN_INFO_FILENAME,
 	SEED,
 	SIMULATIONS_DIR,
 	SUMMARY_FILENAME,
 )
 from .logging import logger, setup_logging
-from .model import scaler_stats
 from .types import CloudData, DataCol
 
 
@@ -125,42 +124,40 @@ def save_cloud(cloud_data: CloudData) -> None:
 def save_clustering_plots(simulation_run: Any) -> Dict[str, Any]:
 	from visualization.clustering import create_clustering_plots
 
-	viz_out_dir = os.path.join(sim_config.RUN_DIR, CLUSTER_VIZ_DIRNAME)
-
-	create_clustering_plots(simulation_run.stream, simulation_run.cloud_data.cloud)
+	plot_paths = create_clustering_plots(simulation_run.stream, simulation_run.cloud_data.cloud)
 
 	return {
-		"out_dir": viz_out_dir,
-		"k": int(sim_config.CLUSTER_K),
-		"seed": int(SEED),
-		"plots": {
-			"stream_cloud_comparison": os.path.join(
-				viz_out_dir,
-				f"stream_cloud_comparison_pca{sim_config.VIZ_PCA_DIMS}d_k{sim_config.CLUSTER_K}.png",
-			),
-			"cloud_only": os.path.join(
-				viz_out_dir,
-				f"cloud_pca{sim_config.VIZ_PCA_DIMS}d_k{sim_config.CLUSTER_K}.png",
-			),
-		},
+		"clustering_k": int(sim_config.CLUSTER_K),
+		"plots": plot_paths,
 	}
 
 
 def save_metrics(simulation_run: Any) -> None:
-	metrics = dict(simulation_run.metrics)
-	metrics["simulation_duration_sec"] = float(simulation_run.sim_stats["simulation_duration"])
-	metrics["run_dir"] = sim_config.RUN_DIR
-	metrics["cloud_csv"] = os.path.join(sim_config.RUN_DIR, CLOUD_FILENAME)
-	metrics["sim_stats"] = simulation_run.sim_stats
-	metrics["model_hyperparams"] = simulation_run.model_hparams
-	metrics["x_scaler_stats"] = scaler_stats(simulation_run.x_scaler, "x_scaler", first_n=10)
-	metrics["y_scaler_stats"] = scaler_stats(simulation_run.y_scaler, "y_scaler", first_n=10)
-	metrics["viz"] = simulation_run.viz_info
+	metrics: Dict[str, Any] = {
+		"simulation_duration_sec": float(simulation_run.sim_stats["simulation_duration"]),
+		"sim_stats": simulation_run.sim_stats,
+		"selected_k": simulation_run.metrics.get("selected_k"),
+		"ARI": simulation_run.metrics.get("ari"),
+		"NMI": simulation_run.metrics.get("nmi"),
+		"n_stream": simulation_run.metrics.get("n_stream"),
+		"n_cloud": simulation_run.metrics.get("n_cloud"),
+		"stored_fraction": simulation_run.metrics.get("stored_fraction"),
+		"stream_props": simulation_run.metrics.get("stream_props"),
+		"cloud_props": simulation_run.metrics.get("cloud_props"),
+		"cloud_cluster_coverage": simulation_run.metrics.get("cloud_cluster_coverage"),
+		"silhouette_score": simulation_run.metrics.get("silhouette_score"),
+		"run_dir": sim_config.RUN_DIR,
+		"cloud_csv": os.path.join(sim_config.RUN_DIR, CLOUD_FILENAME),
+		"model_hyperparams": simulation_run.model_hparams,
+		"viz_info": simulation_run.viz_info,
+		"git": get_git_info(),
+		"command_line": " ".join([sys.executable] + sys.argv),
+	}
 
-	metrics_path = os.path.join(sim_config.RUN_DIR, METRICS_FILENAME)
-	save_json(metrics_path, metrics)
+	metrics_path = os.path.join(sim_config.RUN_DIR, RUN_INFO_FILENAME)
+	save_json(metrics_path, metrics, sort_keys=False)
 
-	logger.debug(f"Metrics saved in {metrics_path}")
+	logger.debug(f"Run info saved in {metrics_path}")
 
 
 def save_config(simulation_run: Any) -> Dict[str, Any]:
@@ -168,15 +165,14 @@ def save_config(simulation_run: Any) -> Dict[str, Any]:
 
 	config: Dict[str, Any] = {}
 
-	for key in ("k", "p", "d"):
-		if key in args_dict:
-			config[key] = args_dict.pop(key)
+	config["buffer_size_k"] = args_dict.pop("k", None)
+	config["lags_p"] = args_dict.pop("p", None)
+	config["threshold_d"] = args_dict.pop("d", None)
+	config["dataset"] = args_dict.pop("dataset", None)
+	config["seed"] = sim_config.SEED
+	config["used_columns"] = sim_config.SIMULATION_USED_COLUMNS
 	for key, value in args_dict.items():
 		config[key] = value
-
-	config["command_line"] = " ".join([sys.executable] + sys.argv)
-	config["run_dir"] = sim_config.RUN_DIR
-	config["git"] = get_git_info()
 
 	config_path = os.path.join(sim_config.RUN_DIR, CONFIG_FILENAME)
 	save_json(config_path, config, sort_keys=False)
@@ -189,6 +185,7 @@ def save_config(simulation_run: Any) -> Dict[str, Any]:
 
 
 def append_to_summary(simulation_run: Any) -> None:
+	git_info = get_git_info()
 	summary_row = {
 		"run_dir": sim_config.RUN_DIR,
 		"dataset": simulation_run.args.dataset,
@@ -209,8 +206,8 @@ def append_to_summary(simulation_run: Any) -> None:
 		"avg_rmse_scaled": simulation_run.sim_stats.get("avg_rmse_scaled", np.nan),
 		"max_rmse_scaled": simulation_run.sim_stats.get("max_rmse_scaled", np.nan),
 		"simulation_duration_sec": simulation_run.metrics.get("simulation_duration_sec", np.nan),
-		"git_branch": simulation_run.config["git"].get("git_branch", None),
-		"git_commit_sha": simulation_run.config["git"].get("git_commit_sha", None),
+		"git_branch": git_info.get("git_branch", None),
+		"git_commit_sha": git_info.get("git_commit_sha", None),
 	}
 
 	append_to_summary_csv(summary_row)
