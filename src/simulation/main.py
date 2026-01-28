@@ -43,7 +43,7 @@ def run_simulation(
 	return SimulationRun(args, stream, cloud_data, simulation_stats, model_hparams, x_scaler, y_scaler)
 
 
-def save_results(args, simulation_run: SimulationRun) -> None:
+def save_results(simulation_run: SimulationRun) -> None:
 	logger.info("==================== SAVING RESULTS ====================")
 	save_cloud(simulation_run.cloud_data)
 
@@ -67,7 +67,7 @@ def main() -> None:
 
 	simulation_run.metrics = evaluate_simulation(simulation_run.stream, simulation_run.cloud_data.cloud)
 
-	save_results(args, simulation_run)
+	save_results(simulation_run)
 
 
 if __name__ == "__main__":

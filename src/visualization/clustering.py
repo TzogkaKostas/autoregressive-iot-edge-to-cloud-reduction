@@ -43,7 +43,6 @@ def scatter_clusters(
 	ax: plt.Axes,
 	Z: np.ndarray,
 	labels: np.ndarray,
-	colors: list[str],
 	marker: str,
 	size: int,
 	alpha: float,
@@ -51,7 +50,10 @@ def scatter_clusters(
 	pca_dims: int,
 	linewidths: float | None = None,
 ) -> None:
-	for cl in range(len(colors)):
+	colors = sim_config.VIZ_COLORS
+	max_label = int(labels.max()) if labels.size else -1
+	num_clusters = min(max_label + 1, len(colors))
+	for cl in range(num_clusters):
 		mask = labels == cl
 		if not np.any(mask):
 			continue
@@ -86,21 +88,11 @@ def save_plot(fig: plt.Figure, path: str) -> None:
 	plt.close(fig)
 
 
-def get_colors(k: int) -> list[str]:
-	base = list(sim_config.VIZ_COLORS)
-	if not base:
-		return ["black"] * k
-	if k <= len(base):
-		return base[:k]
-	return [base[i % len(base)] for i in range(k)]
-
-
 def plot_stream_cloud_clusters_comparison(
 	Z_stream: np.ndarray,
 	labels_stream: np.ndarray,
 	Z_cloud: np.ndarray,
 	labels_cloud: np.ndarray,
-	colors: list[str],
 	pca_dims: int,
 	k: int,
 	out_path: str,
@@ -114,7 +106,6 @@ def plot_stream_cloud_clusters_comparison(
 		ax,
 		Z_stream,
 		labels_stream,
-		colors,
 		sim_config.VIZ_STREAM_MARKER,
 		10,
 		0.5,
@@ -125,7 +116,6 @@ def plot_stream_cloud_clusters_comparison(
 		ax,
 		Z_cloud,
 		labels_cloud,
-		colors,
 		sim_config.VIZ_CLOUD_MARKER,
 		cloud_size,
 		cloud_alpha,
@@ -143,7 +133,6 @@ def plot_stream_cloud_clusters_comparison(
 def plot_cloud_clusters(
 	Z_cloud: np.ndarray,
 	labels_cloud: np.ndarray,
-	colors: list[str],
 	pca_dims: int,
 	k: int,
 	out_path: str,
@@ -157,7 +146,6 @@ def plot_cloud_clusters(
 		ax,
 		Z_cloud,
 		labels_cloud,
-		colors,
 		sim_config.VIZ_CLOUD_MARKER,
 		cloud_size,
 		cloud_alpha,
@@ -199,15 +187,21 @@ def create_clustering_plots(
 
 	os.makedirs(out_dir, exist_ok=True)
 	plt.style.use(sim_config.VIZ_STYLE)
-	colors = get_colors(k)
 
 	stream_cloud_comparison_path = os.path.join(out_dir, f"stream_cloud_comparison_pca{pca_dims}d_k{k}.png")
 	cloud_only_path = os.path.join(out_dir, f"cloud_pca{pca_dims}d_k{k}.png")
 
-	plot_cloud_clusters(Z_cloud, labels_cloud, colors, pca_dims, k, cloud_only_path)
+	plot_cloud_clusters(Z_cloud, labels_cloud, pca_dims, k, cloud_only_path)
 
-	plot_stream_cloud_clusters_comparison(Z_stream, labels_stream, Z_cloud, labels_cloud, colors,
-							  pca_dims, k, stream_cloud_comparison_path)
+	plot_stream_cloud_clusters_comparison(
+		Z_stream,
+		labels_stream,
+		Z_cloud,
+		labels_cloud,
+		pca_dims,
+		k,
+		stream_cloud_comparison_path,
+	)
 
 	logger.debug(f"Cloud clusters plot saved in {cloud_only_path}")
 	logger.debug(f"Cloud and stream clusters comparison plot saved in {stream_cloud_comparison_path}")

@@ -38,6 +38,10 @@ class DataCol(StrEnum):
 	TOTALACCUMULATEDDISTANCE = "TOTALACCUMULATEDDISTANCE"
 	TIMESTAMP = "TIMESTAMP"
 
+	@classmethod
+	def get_columns(cls) -> list[str]:
+		return [col.value for col in cls if col != cls.TIMESTAMP]
+
 
 @dataclass
 class CloudData:

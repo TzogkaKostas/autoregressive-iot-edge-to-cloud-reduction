@@ -88,7 +88,7 @@ def load_dataset(path: str) -> Tuple[np.ndarray, List[str], np.ndarray]:
 	df.columns = df.columns.str.strip()
 
 	timestamps = df[DataCol.TIMESTAMP].to_numpy()
-	df = df.drop(columns=[DataCol.TIMESTAMP])
+	df = df[sim_config.SIMULATION_USED_COLUMNS]
 
 	return df.to_numpy(), list(df.columns), timestamps
 
