@@ -1,6 +1,5 @@
 import random
 import time
-from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
@@ -8,19 +7,8 @@ from sklearn.multioutput import MultiOutputRegressor
 from sklearn.preprocessing import StandardScaler
 
 from .config import DEBUG_DIMS_DEFAULT
-from .io import logger
-
-
-@dataclass
-class CloudData:
-	cloud: List[np.ndarray] | np.ndarray
-	cloud_indices: List[int]
-	columns: Optional[List[str]] = None
-	timestamps: Optional[np.ndarray] = None
-
-	def finalize(self) -> None:
-		if isinstance(self.cloud, list):
-			self.cloud = np.array(self.cloud)
+from .logging import logger
+from .types import CloudData
 
 
 def random_draw(i: int, k: int) -> bool:
@@ -101,58 +89,46 @@ def simulation(
 	y_scaler: StandardScaler,
 	debug_dims: int = DEBUG_DIMS_DEFAULT,
 ) -> Tuple[CloudData, Dict[str, Any]]:
-	"""
-	Returns:
-	- cloud_data
-	- sim_stats: num_divergences, avg_rmse_pred_diff_scaled, max_rmse_pred_diff_scaled, sim_duration_sec
-	"""
-	sim_start = time.time()
+	simulation_start = time.time()
 
 	buffer = list(stream[:buffer_size_k])
 	cloud_data = CloudData(cloud=[], cloud_indices=[])
 
 	num_divergences = 0
 	rmse_sum = 0.0
-	rmse_count = 0
-	rmse_max = 0.0
+	num_divergence_checks = 0
+	max_rmse_scaled = 0.0
 
 	for t in range(p + buffer_size_k, len(stream)):
-		input_raw = stream[t - p : t].flatten().reshape(1, -1)
-		target_raw = stream[t].reshape(1, -1)
-		target_flat = stream[t]
+		input = stream[t - p : t].flatten().reshape(1, -1)
+		target = stream[t].reshape(1, -1)
 
 		if random_draw(t, buffer_size_k):
-			update_buffer(buffer, target_flat, buffer_size_k)
+			update_buffer(buffer, target.ravel(), buffer_size_k)
 
-		x_scaler.partial_fit(input_raw)
-		y_scaler.partial_fit(target_raw)
+		x_scaler.partial_fit(input)
+		y_scaler.partial_fit(target)
 
-		input_scaled = x_scaler.transform(input_raw)
-		target_scaled = y_scaler.transform(target_raw)
+		input_scaled = x_scaler.transform(input)
+		target_scaled = y_scaler.transform(target)
 
 		if len(buffer) >= buffer_size_k:
 			diverged, rmse, prediction = check_divergence(
-				model=model,
-				buffer=buffer,
-				p=p,
-				stream_input_scaled=input_scaled,
-				threshold=divergence_threshold,
-				x_scaler=x_scaler,
-				y_scaler=y_scaler,
+				model,
+				buffer,
+				p,
+				input_scaled,
+				divergence_threshold,
+				x_scaler,
+				y_scaler,
 			)
 
 			rmse_sum += rmse
-			rmse_count += 1
-			if rmse > rmse_max:
-				rmse_max = rmse
+			num_divergence_checks += 1
+			if rmse > max_rmse_scaled:
+				max_rmse_scaled = rmse
 
-			print_debug_info(
-				t=t,
-				prediction=prediction,
-				target=target_flat,
-				diverged=diverged,
-				num_dims=min(debug_dims, target_flat.shape[0]),
-			)
+			print_debug_info(t, prediction, target.ravel(), diverged, min(debug_dims, target.shape[1]))
 
 			if diverged:
 				num_divergences += 1
@@ -164,16 +140,16 @@ def simulation(
 
 	flush_buffer_to_cloud(buffer, len(stream) - len(buffer), cloud_data)
 
-	sim_dur = float(round(time.time() - sim_start, 3))
-	avg_rmse = float(rmse_sum / rmse_count) if rmse_count > 0 else float("nan")
+	simulation_duration = round(time.time() - simulation_start, 3)
+	avg_rmse_scaled = rmse_sum / num_divergence_checks
 
-	sim_stats = {
-		"num_divergences": int(num_divergences),
-		"avg_rmse_pred_diff_scaled": float(avg_rmse),
-		"max_rmse_pred_diff_scaled": float(rmse_max),
-		"rmse_count": int(rmse_count),
-		"sim_duration_sec": float(sim_dur),
+	simulation_stats = {
+		"simulation_duration": simulation_duration,
+		"num_divergence_checks": num_divergence_checks,
+		"num_divergences": num_divergences,
+		"avg_rmse_scaled": avg_rmse_scaled,
+		"max_rmse_scaled": max_rmse_scaled,
 	}
 
 	cloud_data.finalize()
-	return cloud_data, sim_stats
+	return cloud_data, simulation_stats

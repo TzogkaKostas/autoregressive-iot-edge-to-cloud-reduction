@@ -1,10 +1,9 @@
 import json
-import logging
 import os
 import subprocess
 import sys
 from datetime import datetime
-from typing import TYPE_CHECKING, Any, Dict, List, Tuple
+from typing import Any, Dict, List, Tuple
 
 import numpy as np
 import pandas as pd
@@ -16,25 +15,22 @@ from .config import (
 	CONFIG_FILENAME,
 	METRICS_FILENAME,
 	SEED,
-	SIMULATIONS_ROOT_DIR,
+	SIMULATIONS_DIR,
 	SUMMARY_FILENAME,
 )
+from .logging import logger, setup_logging
 from .model import scaler_stats
+from .types import CloudData, DataCol
 
-if TYPE_CHECKING:
-	from .simulation import CloudData
-
-LOGGER_NAME = "run_simulation"
-logger = logging.getLogger(LOGGER_NAME)
 
 def create_simulation_dir(p: int, k: int, d: float) -> str:
-	os.makedirs(SIMULATIONS_ROOT_DIR, exist_ok=True)
+	os.makedirs(SIMULATIONS_DIR, exist_ok=True)
 
 	ts = datetime.now().strftime("%Y_%m_%d_%H%M%S")
 	base_tag = f"p{p}_k{k}_d{int(d)}_seed{SEED}"
 	run_name = f"{ts}_{base_tag}"
 
-	run_dir = os.path.join(SIMULATIONS_ROOT_DIR, run_name)
+	run_dir = os.path.join(SIMULATIONS_DIR, run_name)
 	os.makedirs(run_dir, exist_ok=True)
 	os.makedirs(os.path.join(run_dir, CLUSTER_VIZ_DIRNAME), exist_ok=True)
 
@@ -42,35 +38,12 @@ def create_simulation_dir(p: int, k: int, d: float) -> str:
 	return run_dir
 
 
-def setup_logging(run_dir: str, debug: bool = False) -> logging.Logger:
-	level = logging.DEBUG if debug else logging.INFO
-	logger.setLevel(level)
-	logger.handlers.clear()
-
-	log_path = os.path.join(run_dir, "run.log")
-
-	fmt = logging.Formatter("%(asctime)s | %(levelname)s | %(message)s")
-
-	fh = logging.FileHandler(log_path, mode="w", encoding="utf-8")
-	fh.setFormatter(fmt)
-	fh.setLevel(level)
-
-	sh = logging.StreamHandler()
-	sh.setFormatter(fmt)
-	sh.setLevel(level)
-
-	logger.addHandler(fh)
-	logger.addHandler(sh)
-	logger.info(f"Logging to: {log_path}")
-	return logger
-
-
 def setup_environment(args: Any) -> str:
 	run_dir = create_simulation_dir(args.p, args.k, args.d)
+
 	setup_logging(run_dir, debug=args.debug)
-	logger.info(
-		f"Dataset: {args.dataset} | p: {args.p} | d: {args.d} | k: {args.k} | seed: {SEED}"
-	)
+
+	logger.info(f"Dataset: {args.dataset} | p: {args.p} | d: {args.d} | k: {args.k} | seed: {SEED}")
 	logger.info(f"Simulation directory: {run_dir}")
 	return run_dir
 
@@ -81,7 +54,7 @@ def save_json(path: str, obj: Dict[str, Any], sort_keys: bool = True) -> None:
 
 
 def append_to_summary_csv(row: Dict[str, Any]) -> None:
-	summary_path = os.path.join(SIMULATIONS_ROOT_DIR, SUMMARY_FILENAME)
+	summary_path = os.path.join(SIMULATIONS_DIR, SUMMARY_FILENAME)
 	df_row = pd.DataFrame([row])
 	if not os.path.exists(summary_path):
 		df_row.to_csv(summary_path, index=False)
@@ -111,17 +84,18 @@ def get_git_info() -> Dict[str, Any]:
 
 
 def load_dataset(path: str) -> Tuple[np.ndarray, List[str], np.ndarray]:
-	df = pd.read_csv(path, parse_dates=[" TIMESTAMP"])
+	df = pd.read_csv(path)
+	df.columns = df.columns.str.strip()
 
-	timestamps = df[" TIMESTAMP"].to_numpy()
-	df = df.drop(columns=[" TIMESTAMP"])
+	timestamps = df[DataCol.TIMESTAMP].to_numpy()
+	df = df.drop(columns=[DataCol.TIMESTAMP])
 
-	columns = list(df.columns)
-	return df.to_numpy(), columns, timestamps
+	return df.to_numpy(), list(df.columns), timestamps
 
 
 def load_stream(dataset_path: str) -> Tuple[np.ndarray, List[str], np.ndarray]:
 	stream, columns, timestamps = load_dataset(dataset_path)
+
 	logger.info(f"Loaded stream shape: {stream.shape}")
 	return stream, columns, timestamps
 
@@ -130,12 +104,22 @@ def save_cloud_to_csv(
 	cloud: np.ndarray,
 	columns: List[str],
 	timestamps: np.ndarray,
-	cloud_indices: List[int],
 	out_path: str,
 ) -> None:
 	df = pd.DataFrame(cloud, columns=columns)
-	df["TIMESTAMP"] = timestamps[cloud_indices]
+	df[DataCol.TIMESTAMP] = timestamps
 	df.to_csv(out_path, index=False)
+
+
+def save_cloud(cloud_data: CloudData) -> None:
+	cloud_path = os.path.join(sim_config.RUN_DIR, CLOUD_FILENAME)
+	save_cloud_to_csv(
+		cloud_data.cloud,
+		cloud_data.columns,
+		cloud_data.timestamps,
+		cloud_path,
+	)
+	logger.info(f"Saved {CLOUD_FILENAME}: {cloud_path}")
 
 
 def save_clustering_plots(args: Any, k: int) -> Dict[str, Any]:
@@ -158,21 +142,9 @@ def save_clustering_plots(args: Any, k: int) -> Dict[str, Any]:
 	}
 
 
-def save_cloud(cloud_data: "CloudData") -> None:
-	cloud_path = os.path.join(sim_config.RUN_DIR, CLOUD_FILENAME)
-	save_cloud_to_csv(
-		cloud_data.cloud,
-		cloud_data.columns,
-		cloud_data.timestamps,
-		cloud_data.cloud_indices,
-		cloud_path,
-	)
-	logger.info(f"Saved {CLOUD_FILENAME}: {cloud_path}")
-
-
 def save_metrics(simulation_run: Any) -> None:
 	metrics = dict(simulation_run.metrics)
-	metrics["simulation_duration_sec"] = float(simulation_run.sim_stats["sim_duration_sec"])
+	metrics["simulation_duration_sec"] = float(simulation_run.sim_stats["simulation_duration"])
 	metrics["run_dir"] = sim_config.RUN_DIR
 	metrics["cloud_csv"] = os.path.join(sim_config.RUN_DIR, CLOUD_FILENAME)
 	metrics["sim_stats"] = simulation_run.sim_stats
@@ -227,8 +199,14 @@ def append_to_summary(simulation_run: Any) -> None:
 		"cluster_coverage": simulation_run.metrics.get("cluster_coverage", np.nan),
 		"max_cluster_prop_diff": simulation_run.metrics.get("max_cluster_prop_diff", np.nan),
 		"num_divergences": simulation_run.sim_stats.get("num_divergences", np.nan),
-		"avg_rmse_pred_diff_scaled": simulation_run.sim_stats.get("avg_rmse_pred_diff_scaled", np.nan),
-		"max_rmse_pred_diff_scaled": simulation_run.sim_stats.get("max_rmse_pred_diff_scaled", np.nan),
+		"avg_rmse_scaled": simulation_run.sim_stats.get(
+			"avg_rmse_scaled",
+			np.nan,
+		),
+		"max_rmse_scaled": simulation_run.sim_stats.get(
+			"max_rmse_scaled",
+			np.nan,
+		),
 		"simulation_duration_sec": simulation_run.metrics.get("simulation_duration_sec", np.nan),
 		"git_branch": simulation_run.config["git"].get("git_branch", None),
 		"git_commit_sha": simulation_run.config["git"].get("git_commit_sha", None),
@@ -236,5 +214,5 @@ def append_to_summary(simulation_run: Any) -> None:
 	append_to_summary_csv(summary_row)
 	logger.info(
 		f"Appended to {SUMMARY_FILENAME}: "
-		f"{os.path.join(SIMULATIONS_ROOT_DIR, SUMMARY_FILENAME)}"
+		f"{os.path.join(SIMULATIONS_DIR, SUMMARY_FILENAME)}"
 	)

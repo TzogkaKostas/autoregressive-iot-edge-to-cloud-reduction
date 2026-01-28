@@ -19,12 +19,8 @@ def create_model() -> MultiOutputRegressor:
 
 
 def get_model_hyperparams(model: MultiOutputRegressor) -> Dict[str, Any]:
-	# MultiOutputRegressor stores a base estimator (unfitted clone)
 	base = model.estimator
-	try:
-		return base.get_params(deep=True)
-	except Exception:
-		return {}
+	return base.get_params(deep=True)
 
 
 def get_initial_data(
@@ -42,7 +38,7 @@ def get_initial_data(
 	return np.array(X_init), np.array(Y_init)
 
 
-def initialization(
+def fit_initial_model(
 	stream: np.ndarray,
 	p: int,
 	buffer_size_k: int,
@@ -70,7 +66,7 @@ def init_model(
 ) -> Tuple[MultiOutputRegressor, StandardScaler, StandardScaler, Dict[str, Any]]:
 	x_scaler = StandardScaler()
 	y_scaler = StandardScaler()
-	model = initialization(stream, p, k, x_scaler, y_scaler)
+	model = fit_initial_model(stream, p, k, x_scaler, y_scaler)
 	model_hparams = get_model_hyperparams(model)
 	return model, x_scaler, y_scaler, model_hparams
 
@@ -78,8 +74,16 @@ def init_model(
 def scaler_stats(scaler: StandardScaler, name: str, first_n: int = 10) -> Dict[str, Any]:
 	# Avoid dumping huge arrays; keep shapes + first few values
 	stats: Dict[str, Any] = {"name": name}
-	stats["n_features_in_"] = int(getattr(scaler, "n_features_in_", -1)) if hasattr(scaler, "n_features_in_") else None
-	stats["n_samples_seen_"] = int(getattr(scaler, "n_samples_seen_", 0)) if hasattr(scaler, "n_samples_seen_") else None
+	stats["n_features_in_"] = (
+		int(getattr(scaler, "n_features_in_", -1))
+		if hasattr(scaler, "n_features_in_")
+		else None
+	)
+	stats["n_samples_seen_"] = (
+		int(getattr(scaler, "n_samples_seen_", 0))
+		if hasattr(scaler, "n_samples_seen_")
+		else None
+	)
 
 	if hasattr(scaler, "mean_"):
 		stats["mean_head"] = np.asarray(scaler.mean_[:first_n]).tolist()

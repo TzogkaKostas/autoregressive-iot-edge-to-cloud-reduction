@@ -10,6 +10,7 @@ from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
 from simulation.config import CLUSTERING_SCALING_VIZ, N_INIT, SEED
+from simulation.types import DataCol
 
 def parse_args() -> argparse.Namespace:
 	parser = argparse.ArgumentParser()
@@ -50,7 +51,10 @@ def parse_args() -> argparse.Namespace:
 	return parser.parse_args()
 
 
-def load_numeric_matrix(path: str, timestamp_col: str = "TIMESTAMP") -> np.ndarray:
+def load_numeric_matrix(
+	path: str,
+	timestamp_col: str = DataCol.TIMESTAMP,
+) -> np.ndarray:
 	"""
 	Loads CSV, strips column names, drops TIMESTAMP if present, keeps numeric columns.
 	Returns numpy array.
@@ -98,8 +102,8 @@ def plot_stream_vs_cloud(
 	np.random.seed(SEED)
 	os.environ["PYTHONHASHSEED"] = str(SEED)
 
-	X_full = load_numeric_matrix(dataset_path, timestamp_col="TIMESTAMP")
-	X_cloud = load_numeric_matrix(cloud_path, timestamp_col="TIMESTAMP")
+	X_full = load_numeric_matrix(dataset_path, timestamp_col=DataCol.TIMESTAMP)
+	X_cloud = load_numeric_matrix(cloud_path, timestamp_col=DataCol.TIMESTAMP)
 
 	print(f"Original stream shape: {X_full.shape}")
 	print(f"Cloud shape: {X_cloud.shape}")

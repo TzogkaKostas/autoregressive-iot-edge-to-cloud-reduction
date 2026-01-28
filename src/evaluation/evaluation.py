@@ -14,7 +14,7 @@ from simulation.config import (
 	N_INIT,
 	SEED,
 )
-from simulation.io import logger
+from simulation.logging import logger
 
 
 def pick_best_k_by_silhouette(stream: np.ndarray) -> Tuple[int, float]:
@@ -34,7 +34,7 @@ def pick_best_k_by_silhouette(stream: np.ndarray) -> Tuple[int, float]:
 	return selected_k, score
 
 
-def run_evaluation(stream: np.ndarray, cloud: np.ndarray) -> Dict[str, Any]:
+def evaluate_simulation(stream: np.ndarray, cloud: np.ndarray) -> Dict[str, Any]:
 	if cloud.shape[0] < 2:
 		logger.info(f"Evaluation skipped: cloud has fewer than 2 points.")
 		return {

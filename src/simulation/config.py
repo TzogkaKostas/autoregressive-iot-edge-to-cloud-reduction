@@ -2,22 +2,22 @@ import argparse
 from typing import Optional
 
 # Simulation
-SIMULATIONS_ROOT_DIR = "experiments"
+SIMULATIONS_DIR = "experiments"
 SEED = 42
 CLOUD_FILENAME = "cloud.csv"
 METRICS_FILENAME = "metrics.json"
 SUMMARY_FILENAME = "summary.csv"
 CONFIG_FILENAME = "config.json"
+RUN_LOG_FILENAME = "run.log"
 RUN_DIR: Optional[str] = None
 DEBUG_DIMS_DEFAULT = 6
-# DATASET_DEFAULT = "input_data/DATASET_CMA_CGM_NERVAL_5min_cropped.csv"
-DATASET_DEFAULT = "input_data/DATASET_CMA_CGM_NERVAL_5min.csv"
+DATASET_DEFAULT = "input_data/DATASET_CMA_CGM_NERVAL_5min_cropped.csv"
+# DATASET_DEFAULT = "input_data/DATASET_CMA_CGM_NERVAL_5min.csv"
 P_DEFAULT = 5
 K_DEFAULT = 40
 D_DEFAULT = 2.0
 
-# Clustering (shared by evaluation and visualization)
-# Set to -1 to choose K by silhouette on the stream.
+# Evaluation
 CLUSTER_K = 4
 EVAL_K_MIN = 2
 EVAL_K_MAX = 12
