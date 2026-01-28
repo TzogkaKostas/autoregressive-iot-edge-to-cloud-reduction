@@ -24,9 +24,10 @@ EVAL_K_MAX = 12
 CLUSTERING_SCALING_EVAL = False
 
 # Cluster visualization
-CLUSTER_VIZ_DIRNAME = "cluster_visualization"
+CLUSTER_VIZ_DIRNAME = "cluster_plots"
 N_INIT = 20
-VIZ_MAX_POINTS_STREAM = 20000
+VIZ_MAX_POINTS_STREAM = 25000
+VIZ_PCA_DIMS = 2
 VIZ_COLORS = [
 	"red", "blue", "green", "black", "magenta",
 	"orange", "cyan", "purple", "brown", "olive",

@@ -38,13 +38,11 @@ def evaluate_simulation(stream: np.ndarray, cloud: np.ndarray) -> Dict[str, Any]
 	logger.info("==================== SIMULATION EVALUATION ====================")
 
 	if CLUSTERING_SCALING_EVAL:
+		logger.info("Data scaling: on")
 		scaler = StandardScaler()
 		scaler.fit(stream)
 		stream = scaler.transform(stream)
 		cloud = scaler.transform(cloud)
-	else:
-		stream = stream
-		cloud = cloud
 
 	selected_k, score = CLUSTER_K, -1
 

@@ -47,7 +47,7 @@ def save_results(args, simulation_run: SimulationRun) -> None:
 	logger.info("==================== SAVING RESULTS ====================")
 	save_cloud(simulation_run.cloud_data)
 
-	simulation_run.viz_info = save_clustering_plots(args, simulation_run.metrics.get("selected_k"))
+	simulation_run.viz_info = save_clustering_plots(simulation_run)
 
 	save_metrics(simulation_run)
 

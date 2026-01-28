@@ -122,22 +122,16 @@ def save_cloud(cloud_data: CloudData) -> None:
 	logger.debug(f"Cloud saved in {cloud_path}")
 
 
-def save_clustering_plots(args: Any, k: int) -> Dict[str, Any]:
-	from visualization.clustering import plot_stream_vs_cloud
+def save_clustering_plots(simulation_run: Any) -> Dict[str, Any]:
+	from visualization.clustering import create_clustering_plots
 
 	viz_out_dir = os.path.join(sim_config.RUN_DIR, CLUSTER_VIZ_DIRNAME)
-	logger.debug("Running visualization.clustering for visualization...")
-	cloud_path = os.path.join(sim_config.RUN_DIR, CLOUD_FILENAME)
-	plot_paths = plot_stream_vs_cloud(
-		dataset_path=args.dataset,
-		cloud_path=cloud_path,
-		k=int(k),
-		out_dir=viz_out_dir,
-	)
-	logger.info(f"Clustering plots saved in {viz_out_dir}")
+
+	plot_paths = create_clustering_plots(simulation_run.stream, simulation_run.cloud_data.cloud)
+
 	return {
 		"out_dir": viz_out_dir,
-		"k": int(k),
+		"k": int(sim_config.CLUSTER_K),
 		"seed": int(SEED),
 		"plots": plot_paths,
 	}

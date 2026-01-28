@@ -1,336 +1,218 @@
-import argparse
 import os
 
-import numpy as np
-import pandas as pd
 import matplotlib.pyplot as plt
-
+import numpy as np
 from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
-from simulation.config import CLUSTERING_SCALING_VIZ, N_INIT, SEED
-from simulation.types import DataCol
-
-def parse_args() -> argparse.Namespace:
-	parser = argparse.ArgumentParser()
-	parser.add_argument(
-		"--dataset",
-		default="input_data/DATASET_CMA_CGM_NERVAL_5min.csv",
-		help="Path to the original stream CSV.",
-	)
-	parser.add_argument(
-		"--cloud",
-		default="output_data/cloud.csv",
-		help="Path to the cloud CSV produced by your simulation.",
-	)
-	parser.add_argument(
-		"--k",
-		type=int,
-		default=5,
-		help="Number of clusters for KMeans (default 5).",
-	)
-	parser.add_argument(
-		"--max_points",
-		type=int,
-		default=20000,
-		help="Max number of original stream points to plot (subsample for speed/clarity).",
-	)
-	parser.add_argument(
-		"--out_dir",
-		default="output_data/clustering",
-		help="Directory to save plots.",
-	)
-	parser.add_argument(
-		"--pca_dims",
-		type=int,
-		default=2,
-		choices=[2, 3],
-		help="PCA dimensions for visualization: 2 or 3.",
-	)
-	return parser.parse_args()
+from simulation import config as sim_config
+from simulation.logging import logger
 
 
-def load_numeric_matrix(
-	path: str,
-	timestamp_col: str = DataCol.TIMESTAMP,
-) -> np.ndarray:
-	"""
-	Loads CSV, strips column names, drops TIMESTAMP if present, keeps numeric columns.
-	Returns numpy array.
-	"""
-	df = pd.read_csv(path)
-	df.columns = df.columns.str.strip()
-
-	if timestamp_col in df.columns:
-		df = df.drop(columns=[timestamp_col])
-
-	df = df.select_dtypes(include=[np.number])
-	return df.to_numpy()
+def create_axes(pca_dims: int) -> tuple[plt.Figure, plt.Axes]:
+	if pca_dims == 2:
+		fig, ax = plt.subplots(figsize=(12, 7))
+		return fig, ax
+	fig = plt.figure(figsize=(12, 8))
+	ax = fig.add_subplot(111, projection="3d")
+	return fig, ax
 
 
-def get_direct_colors(k: int) -> list[str]:
-	# High-contrast fixed colors. Extend if you increase k beyond 10.
-	base = [
-		"red",
-		"blue",
-		"green",
-		"black",
-		"magenta",
-		"orange",
-		"cyan",
-		"purple",
-		"brown",
-		"olive",
-	]
+def set_axes_labels(ax: plt.Axes, pca_dims: int) -> None:
+	ax.set_xlabel("PC1")
+	ax.set_ylabel("PC2")
+	if pca_dims == 3:
+		ax.set_zlabel("PC3")
+
+
+def dedupe_legend(ax: plt.Axes) -> None:
+	handles, labels = ax.get_legend_handles_labels()
+	seen = set()
+	new_handles = []
+	new_labels = []
+	for h, lab in zip(handles, labels):
+		if lab not in seen:
+			seen.add(lab)
+			new_handles.append(h)
+			new_labels.append(lab)
+	ax.legend(new_handles, new_labels, loc="best", fontsize=9, frameon=True)
+
+
+def scatter_clusters(
+	ax: plt.Axes,
+	Z: np.ndarray,
+	labels: np.ndarray,
+	colors: list[str],
+	marker: str,
+	size: int,
+	alpha: float,
+	label_prefix: str,
+	pca_dims: int,
+	linewidths: float | None = None,
+) -> None:
+	for cl in range(len(colors)):
+		mask = labels == cl
+		if not np.any(mask):
+			continue
+		if pca_dims == 2:
+			ax.scatter(
+				Z[mask, 0],
+				Z[mask, 1],
+				c=colors[cl],
+				s=size,
+				alpha=alpha,
+				marker=marker,
+				label=f"{label_prefix} cluster {cl}",
+				linewidths=linewidths,
+			)
+		else:
+			ax.scatter(
+				Z[mask, 0],
+				Z[mask, 1],
+				Z[mask, 2],
+				c=colors[cl],
+				s=size,
+				alpha=alpha,
+				marker=marker,
+				label=f"{label_prefix} cluster {cl}",
+				linewidths=linewidths,
+			)
+
+
+def save_plot(fig: plt.Figure, path: str) -> None:
+	plt.tight_layout()
+	plt.savefig(path, dpi=150)
+	plt.close(fig)
+
+
+def get_colors(k: int) -> list[str]:
+	base = list(sim_config.VIZ_COLORS)
+	if not base:
+		return ["black"] * k
 	if k <= len(base):
 		return base[:k]
 	return [base[i % len(base)] for i in range(k)]
 
 
-def plot_stream_vs_cloud(
-	dataset_path: str,
-	cloud_path: str,
-	k: int = 5,
-	max_points: int = 20000,
-	out_dir: str = "output_data/clustering",
-	pca_dims: int = 2,
+def plot_stream_cloud_clusters_comparison(
+	Z_stream: np.ndarray,
+	labels_stream: np.ndarray,
+	Z_cloud: np.ndarray,
+	labels_cloud: np.ndarray,
+	colors: list[str],
+	pca_dims: int,
+	k: int,
+	out_path: str,
+) -> None:
+	cloud_size = 150 if pca_dims == 2 else 55
+	cloud_alpha = 0.99 if pca_dims == 2 else 0.95
+	cloud_linewidths = 1.4 if pca_dims == 2 else None
+
+	fig, ax = create_axes(pca_dims)
+	scatter_clusters(
+		ax,
+		Z_stream,
+		labels_stream,
+		colors,
+		sim_config.VIZ_STREAM_MARKER,
+		10,
+		0.5,
+		"STREAM",
+		pca_dims,
+	)
+	scatter_clusters(
+		ax,
+		Z_cloud,
+		labels_cloud,
+		colors,
+		sim_config.VIZ_CLOUD_MARKER,
+		cloud_size,
+		cloud_alpha,
+		"CLOUD",
+		pca_dims,
+		cloud_linewidths,
+	)
+	ax.set_title(f"Stream and Cloud Clusters in PCA-{pca_dims}D | K={k}")
+	set_axes_labels(ax, pca_dims)
+	ax.grid(True)
+	dedupe_legend(ax)
+	save_plot(fig, out_path)
+
+
+def plot_cloud_clusters(
+	Z_cloud: np.ndarray,
+	labels_cloud: np.ndarray,
+	colors: list[str],
+	pca_dims: int,
+	k: int,
+	out_path: str,
+) -> None:
+	cloud_size = 150 if pca_dims == 2 else 55
+	cloud_alpha = 0.99 if pca_dims == 2 else 0.95
+	cloud_linewidths = 1.4 if pca_dims == 2 else None
+
+	fig, ax = create_axes(pca_dims)
+	scatter_clusters(
+		ax,
+		Z_cloud,
+		labels_cloud,
+		colors,
+		sim_config.VIZ_CLOUD_MARKER,
+		cloud_size,
+		cloud_alpha,
+		"CLOUD",
+		pca_dims,
+		cloud_linewidths,
+	)
+	ax.set_title(f"CLOUD clusters in PCA-{pca_dims}D | K={k}")
+	set_axes_labels(ax, pca_dims)
+	ax.grid(True)
+	ax.legend(loc="best", fontsize=9, frameon=True)
+	save_plot(fig, out_path)
+
+
+def create_clustering_plots(
+	stream: np.ndarray,
+	cloud: np.ndarray,
 ) -> dict[str, str]:
-	if pca_dims not in (2, 3):
-		raise ValueError("pca_dims must be 2 or 3.")
+	k = sim_config.CLUSTER_K
+	pca_dims = sim_config.VIZ_PCA_DIMS
+	out_dir = os.path.join(sim_config.RUN_DIR, sim_config.CLUSTER_VIZ_DIRNAME)
 
-	np.random.seed(SEED)
-	os.environ["PYTHONHASHSEED"] = str(SEED)
+	logger.info(f"Starting clustering visualization in {out_dir}")
 
-	X_full = load_numeric_matrix(dataset_path, timestamp_col=DataCol.TIMESTAMP)
-	X_cloud = load_numeric_matrix(cloud_path, timestamp_col=DataCol.TIMESTAMP)
-
-	print(f"Original stream shape: {X_full.shape}")
-	print(f"Cloud shape: {X_cloud.shape}")
-
-	if X_full.shape[1] != X_cloud.shape[1]:
-		raise ValueError(
-			f"Dim mismatch: stream has {X_full.shape[1]} features, cloud has {X_cloud.shape[1]} features. "
-			"Ensure both files contain the same variables (same column set/order)."
-		)
-
-	# Scale (fit on stream; apply to both)
-	if not CLUSTERING_SCALING_VIZ:
-		X_full_s = X_full
-		X_cloud_s = X_cloud
-		print(f"Scaling: OFF")
-	else:
+	if sim_config.CLUSTERING_SCALING_VIZ:
+		logger.debug("Data scaling: on")
 		scaler = StandardScaler()
-		scaler.fit(X_full)
-		X_full_s = scaler.transform(X_full)
-		X_cloud_s = scaler.transform(X_cloud)
-		print(f"Scaling: ON (StandardScaler fit on stream)")
+		scaler.fit(stream)
+		stream = scaler.transform(stream)
+		cloud = scaler.transform(cloud)
 
-	# Subsample stream for plotting (deterministic)
-	rng = np.random.RandomState(SEED)
-	if X_full_s.shape[0] > max_points:
-		idx = rng.choice(X_full_s.shape[0], size=max_points, replace=False)
-		X_full_plot = X_full_s[idx]
-	else:
-		X_full_plot = X_full_s
+	kmeans = KMeans(n_clusters=k, n_init=sim_config.N_INIT, random_state=sim_config.SEED)
+	labels_stream = kmeans.fit_predict(stream)
+	labels_cloud = kmeans.predict(cloud)
 
-	# Fit KMeans on stream (reference), assign labels to both
-	kmeans = KMeans(n_clusters=k, n_init=N_INIT, random_state=SEED)
-	labels_full_plot = kmeans.fit_predict(X_full_plot)
-	labels_cloud = kmeans.predict(X_cloud_s)
-
-	# PCA fit on stream plot, transform both
-	pca = PCA(n_components=pca_dims, random_state=SEED)
-	Z_full = pca.fit_transform(X_full_plot)
-	Z_cloud = pca.transform(X_cloud_s)
+	pca = PCA(n_components=pca_dims, random_state=sim_config.SEED)
+	Z_stream = pca.fit_transform(stream)
+	Z_cloud = pca.transform(cloud)
 
 	os.makedirs(out_dir, exist_ok=True)
-	plt.style.use("seaborn-v0_8")
-	colors = get_direct_colors(k)
+	plt.style.use(sim_config.VIZ_STYLE)
+	colors = get_colors(k)
 
-	# Markers:
-	# - STREAM: circle 'o'
-	# - CLOUD: cross 'x' (same color as its cluster)
-	full_marker = "o"
-	cloud_marker = "x"
+	stream_cloud_comparison_path = os.path.join(out_dir, f"stream_cloud_comparison_pca{pca_dims}d_k{k}.png")
+	cloud_only_path = os.path.join(out_dir, f"cloud_pca{pca_dims}d_k{k}.png")
 
-	if pca_dims == 2:
-		fig = plt.figure(figsize=(12, 7))
+	plot_cloud_clusters(Z_cloud, labels_cloud, colors, pca_dims, k, cloud_only_path)
 
-		for cl in range(k):
-			mask_full = (labels_full_plot == cl)
-			if np.any(mask_full):
-				plt.scatter(
-					Z_full[mask_full, 0],
-					Z_full[mask_full, 1],
-					c=colors[cl],
-					s=10,
-					alpha=0.5,
-					marker=full_marker,
-					label=f"STREAM cluster {cl}",
-				)
+	plot_stream_cloud_clusters_comparison(Z_stream, labels_stream, Z_cloud, labels_cloud, colors,
+							  pca_dims, k, stream_cloud_comparison_path)
 
-			mask_cloud = (labels_cloud == cl)
-			if np.any(mask_cloud):
-				plt.scatter(
-					Z_cloud[mask_cloud, 0],
-					Z_cloud[mask_cloud, 1],
-					c=colors[cl],
-					s=150,
-					alpha=0.99,
-					marker=cloud_marker,
-					linewidths=1.4,
-					label=f"CLOUD cluster {cl}",
-				)
+	logger.debug(f"Cloud clusters plot saved in {cloud_only_path}")
+	logger.debug(f"Cloud and stream clusters comparison plot saved in {stream_cloud_comparison_path}")
 
-		plt.title(f"STREAM vs CLOUD clusters in PCA-2D | K={k}")
-		plt.xlabel("PC1")
-		plt.ylabel("PC2")
-		plt.grid(True)
-
-		# Avoid legend explosion: show one legend entry per cluster for STREAM+CLOUD
-		handles, labels = plt.gca().get_legend_handles_labels()
-		seen = set()
-		new_handles = []
-		new_labels = []
-		for h, lab in zip(handles, labels):
-			if lab not in seen:
-				seen.add(lab)
-				new_handles.append(h)
-				new_labels.append(lab)
-		plt.legend(new_handles, new_labels, loc="best", fontsize=9, frameon=True)
-
-		stream_vs_cloud_path = os.path.join(out_dir, f"stream_vs_cloud_pca2d_k{k}.png")
-		plt.tight_layout()
-		plt.savefig(stream_vs_cloud_path, dpi=150)
-		plt.close(fig)
-
-		fig = plt.figure(figsize=(12, 7))
-		for cl in range(k):
-			mask_cloud = (labels_cloud == cl)
-			if np.any(mask_cloud):
-				plt.scatter(
-					Z_cloud[mask_cloud, 0],
-					Z_cloud[mask_cloud, 1],
-					c=colors[cl],
-					s=150,
-					alpha=0.99,
-					marker=cloud_marker,
-					linewidths=1.4,
-					label=f"CLOUD cluster {cl}",
-				)
-
-		plt.title(f"CLOUD clusters in PCA-2D | K={k}")
-		plt.xlabel("PC1")
-		plt.ylabel("PC2")
-		plt.grid(True)
-		plt.legend(loc="best", fontsize=9, frameon=True)
-
-		cloud_only_path = os.path.join(out_dir, f"cloud_pca2d_k{k}.png")
-		plt.tight_layout()
-		plt.savefig(cloud_only_path, dpi=150)
-		plt.close(fig)
-
-	else:
-		fig = plt.figure(figsize=(12, 8))
-		ax = fig.add_subplot(111, projection="3d")
-
-		for cl in range(k):
-			mask_full = (labels_full_plot == cl)
-			if np.any(mask_full):
-				ax.scatter(
-					Z_full[mask_full, 0],
-					Z_full[mask_full, 1],
-					Z_full[mask_full, 2],
-					c=colors[cl],
-					s=10,
-					alpha=0.18,
-					marker=full_marker,
-					label=f"STREAM cluster {cl}",
-				)
-
-			mask_cloud = (labels_cloud == cl)
-			if np.any(mask_cloud):
-				ax.scatter(
-					Z_cloud[mask_cloud, 0],
-					Z_cloud[mask_cloud, 1],
-					Z_cloud[mask_cloud, 2],
-					c=colors[cl],
-					s=55,
-					alpha=0.95,
-					marker=cloud_marker,
-					label=f"CLOUD cluster {cl}",
-				)
-
-		ax.set_title(f"STREAM vs CLOUD clusters in PCA-3D | K={k}")
-		ax.set_xlabel("PC1")
-		ax.set_ylabel("PC2")
-		ax.set_zlabel("PC3")
-
-		handles, labels = ax.get_legend_handles_labels()
-		seen = set()
-		new_handles = []
-		new_labels = []
-		for h, lab in zip(handles, labels):
-			if lab not in seen:
-				seen.add(lab)
-				new_handles.append(h)
-				new_labels.append(lab)
-		ax.legend(new_handles, new_labels, loc="best", fontsize=9, frameon=True)
-
-		stream_vs_cloud_path = os.path.join(out_dir, f"stream_vs_cloud_pca3d_k{k}.png")
-		plt.tight_layout()
-		plt.savefig(stream_vs_cloud_path, dpi=150)
-		plt.close(fig)
-
-		fig = plt.figure(figsize=(12, 8))
-		ax = fig.add_subplot(111, projection="3d")
-
-		for cl in range(k):
-			mask_cloud = (labels_cloud == cl)
-			if np.any(mask_cloud):
-				ax.scatter(
-					Z_cloud[mask_cloud, 0],
-					Z_cloud[mask_cloud, 1],
-					Z_cloud[mask_cloud, 2],
-					c=colors[cl],
-					s=55,
-					alpha=0.95,
-					marker=cloud_marker,
-					label=f"CLOUD cluster {cl}",
-				)
-
-		ax.set_title(f"CLOUD clusters in PCA-3D | K={k}")
-		ax.set_xlabel("PC1")
-		ax.set_ylabel("PC2")
-		ax.set_zlabel("PC3")
-
-		ax.legend(loc="best", fontsize=9, frameon=True)
-
-		cloud_only_path = os.path.join(out_dir, f"cloud_pca3d_k{k}.png")
-		plt.tight_layout()
-		plt.savefig(cloud_only_path, dpi=150)
-		plt.close(fig)
-
-	print(f"Saved: {stream_vs_cloud_path}")
-	print(f"Saved: {cloud_only_path}")
 	return {
-		"stream_vs_cloud": stream_vs_cloud_path,
+		"stream_cloud_comparison": stream_cloud_comparison_path,
 		"cloud_only": cloud_only_path,
 	}
-
-
-def main() -> None:
-	args = parse_args()
-	plot_stream_vs_cloud(
-		dataset_path=args.dataset,
-		cloud_path=args.cloud,
-		k=args.k,
-		max_points=args.max_points,
-		out_dir=args.out_dir,
-		pca_dims=args.pca_dims,
-	)
-
-
-if __name__ == "__main__":
-	main()
