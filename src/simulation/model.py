@@ -5,14 +5,14 @@ from sklearn.linear_model import SGDRegressor
 from sklearn.multioutput import MultiOutputRegressor
 from sklearn.preprocessing import StandardScaler
 
-from .config import SEED
+from .config import ETA0, LEARNING_RATE, POWER_T, SEED
 
 
 def create_model() -> MultiOutputRegressor:
 	base_model = SGDRegressor(
-		learning_rate="invscaling",
-		eta0=1e-3,
-		power_t=0.5,
+		learning_rate=LEARNING_RATE,
+		eta0=ETA0,
+		power_t=POWER_T,
 		random_state=SEED,
 	)
 	return MultiOutputRegressor(base_model)
@@ -69,4 +69,3 @@ def init_model(
 	model = fit_initial_model(stream, p, k, x_scaler, y_scaler)
 	model_hparams = get_model_hyperparams(model)
 	return model, x_scaler, y_scaler, model_hparams
-
