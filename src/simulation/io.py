@@ -17,8 +17,7 @@ from .types import CloudData, DataCol, SimulationRun
 def create_simulation_dir() -> str:
 	os.makedirs(sim_config.SIMULATIONS_DIR, exist_ok=True)
 
-	date_tag = datetime.now().strftime("%Y_%m_%d")
-	time_tag = datetime.now().strftime("%H_%M_%S")
+	datetime_tag = datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
 	feature_count = len(sim_config.SIMULATION_USED_COLUMNS)
 	total_cols = len(DataCol.get_columns())
 	features_tag = f"F{feature_count}" if feature_count != total_cols else "Fall"
@@ -26,7 +25,7 @@ def create_simulation_dir() -> str:
 		f"p{sim_config.LAGS_P}_k{sim_config.BUFFER_SIZE_K}_"
 		f"d{int(sim_config.THRESHOLD_D)}_{features_tag}_seed{sim_config.SEED}"
 	)
-	run_dir = os.path.join(sim_config.SIMULATIONS_DIR, date_tag, time_tag, base_tag)
+	run_dir = os.path.join(sim_config.SIMULATIONS_DIR, datetime_tag, base_tag)
 	os.makedirs(run_dir, exist_ok=True)
 	os.makedirs(os.path.join(run_dir, sim_config.CLUSTER_VIZ_DIRNAME), exist_ok=True)
 
