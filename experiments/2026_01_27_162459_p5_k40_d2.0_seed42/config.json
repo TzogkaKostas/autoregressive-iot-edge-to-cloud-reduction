@@ -1,14 +1,3 @@
-{
-  "command_line": "/mnt/c/Users/kostantin.tzogka/Downloads/di_/msc_thesis_repo/.venv/bin/python3 run_simulation.py --debug",
-  "k": 40,
-  "p": 5,
-  "d": 2.0,
-  "dataset": "input_data/DATASET_CMA_CGM_NERVAL_5min.csv",
-  "debug": true,
-  "run_dir": "experiments/2026_01_27_162459_p5_k40_d2.0_seed42",
-  "git": {
-    "git_branch": "master",
-    "git_commit_sha": "937c68228e0240bdca1a532387558b61a35c53a6",
-    "git_commit_msg": "refactoring 4 (works)"
-  }
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:102058be95acff9e1b8c3fd45081bb2216ceea3c615ed997fe58cf7b3c357776
+size 457

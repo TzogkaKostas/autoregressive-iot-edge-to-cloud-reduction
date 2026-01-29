@@ -1,29 +1,3 @@
-2026-01-24 14:20:17,942 | INFO | Logging to: experiments/2026_01_24_142017_p5_k40_d2_seed42/run.log
-2026-01-24 14:20:17,943 | INFO | Dataset: input_data/DATASET_CMA_CGM_NERVAL_5min.csv | p: 5 | d: 2 | k: 40 | seed: 42
-2026-01-24 14:20:17,944 | INFO | Simulation directory: experiments/2026_01_24_142017_p5_k40_d2_seed42
-2026-01-24 14:20:18,110 | INFO | Loaded stream shape: (21144, 29)
-2026-01-24 14:20:24,391 | INFO | t=421 -> divergence detected
-2026-01-24 14:20:43,415 | INFO | t=2105 -> divergence detected
-2026-01-24 14:21:45,827 | INFO | t=7156 -> divergence detected
-2026-01-24 14:24:18,444 | INFO | SIMULATION duration: 240.310 sec
-2026-01-24 14:24:18,445 | INFO | Cloud stored: 160 points
-2026-01-24 14:24:18,445 | INFO | num_divergences: 3
-2026-01-24 14:24:18,446 | INFO | avg_rmse_pred_diff_scaled: 0.4289994993253834
-2026-01-24 14:24:18,447 | INFO | max_rmse_pred_diff_scaled: 2.419794842652189
-2026-01-24 14:24:18,476 | INFO | Saved cloud.csv: experiments/2026_01_24_142017_p5_k40_d2_seed42/cloud.csv
-2026-01-24 14:24:18,477 | INFO | === EVALUATION (Option 1) ===
-2026-01-24 14:24:18,477 | INFO | Full points: 21144
-2026-01-24 14:24:18,478 | INFO | Cloud points: 160
-2026-01-24 14:24:18,478 | INFO | Stored fraction (cloud/full): 0.007567
-2026-01-24 14:24:18,479 | INFO | Compression factor (full/cloud): 132.15x
-
-2026-01-24 14:26:06,154 | INFO | Picked K by silhouette on FULL: K=2 (silhouette=0.501654)
-
-2026-01-24 14:26:09,594 | INFO | Clustering similarity (computed on FULL points):
-2026-01-24 14:26:09,595 | INFO | ARI(full clustering, cloud-trained clustering on full): 0.722753
-2026-01-24 14:26:09,595 | INFO | NMI(full clustering, cloud-trained clustering on full): 0.605800
-
-2026-01-24 14:26:09,597 | INFO | Representation diagnostics (using FULL clustering as reference):
-2026-01-24 14:26:09,597 | INFO | Cluster coverage in cloud (fraction of clusters present): 1.000000
-2026-01-24 14:26:09,598 | INFO | Max cluster proportion difference (full vs cloud): 0.008303
-2026-01-24 14:26:09,599 | INFO | Running data_analysis.clustering for visualization...
+version https://git-lfs.github.com/spec/v1
+oid sha256:18fe7961b074d5fc210b4fc5611e139276f3968fdb0034af1869d2997a11b8a4
+size 2076

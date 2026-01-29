@@ -148,25 +148,27 @@ is evaluation correct?
 
 
 ######################################################
-read paper to find evaluation
-15. we can't fit using p vectors and predict using the whole buffer
-1. store results in git-lfs?
-2. store results in google colab for stathes?
-3. readme
-4. docker, venv etc
-# 5. how does scaling work? where does it scale the data?
-6. fix start + i in flush_buffer_to_cloud
-7. maybe some wrappers in simulation for loop
-# 8. rename t to time
-# 9. rename d, p, k?
-# . review model.py
-# 10. remove if selected_k <= 1: from save_results
-# 11. split summary logs 3 parts. first must be 'simulation ended'
-12. review contents of metrics.json, config.json etc 
-# 13. be able to use only some columns
-14. check if linewidths is really needed
-. maybe RobustScaler
-. do some data analysis in order to find range of StandardScaler
-. maybe stationarization?
-what is NMI?
+- read paper to find evaluation
+- we can't fit using p vectors and predict using the whole buffer
+- store results in git-lfs?
+- store results in google colab for stathes?
+
+- maybe RobustScaler
+- maybe some wrappers in simulation for loop
+- fix start + i in flush_buffer_to_cloud
+- maybe stationarization?
+- check if linewidths is really needed
+- docker, venv etc
+- readme
+
+# - do some data analysis in order to find range of StandardScaler
+# - review contents of metrics.json, config.json etc 
+# - how does scaling work? where does it scale the data?
+# - rename t to time
+# - rename d, p, k?
+# - review model.py
+# - remove if selected_k <= 1: from save_results
+# - split summary logs 3 parts. first must be 'simulation ended'
+# - be able to use only some columns
+# - what is NMI?
 ######################################################
