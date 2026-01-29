@@ -198,9 +198,12 @@ def append_to_summary(simulation_run: SimulationRun) -> None:
 		"buffer_k": sim_config.BUFFER_SIZE_K,
 		"threshold_d": sim_config.THRESHOLD_D,
 		"seed": sim_config.SEED,
-		"ARI": simulation_run.metrics.get("ari", np.nan),
 		"clustering_k": simulation_run.metrics.get("selected_k", np.nan),
-		"dataset": sim_config.DATASET,
+		"ARI": simulation_run.metrics.get("ari", np.nan),
+		"n_cloud": simulation_run.cloud_data.cloud.shape[0],
+		"simulation_duration": simulation_run.sim_stats.get("simulation_duration", np.nan),
+		"num_divergence_checks": simulation_run.sim_stats.get("num_divergence_checks", np.nan),
+		"num_divergences": simulation_run.sim_stats.get("num_divergences", np.nan),
 	}
 
 	summary_path = append_to_summary_csv(summary_row)
