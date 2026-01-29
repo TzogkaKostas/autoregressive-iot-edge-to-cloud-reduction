@@ -6,7 +6,7 @@ import numpy as np
 from sklearn.multioutput import MultiOutputRegressor
 from sklearn.preprocessing import StandardScaler
 
-from .config import DEBUG_DIMS_DEFAULT
+from . import config as sim_config
 from .logging import logger
 from .types import CloudData
 
@@ -34,7 +34,7 @@ def print_debug_info(
 	diverged: bool,
 	rmse_scaled: float,
 ) -> None:
-	num_dims = min(DEBUG_DIMS_DEFAULT, target.shape[0])
+	num_dims = min(sim_config.DEBUG_DIMS_DEFAULT, target.shape[0])
 	rmse_per_var = np.sqrt(np.mean((target - prediction) ** 2, axis=0))
 	logger.debug(f"t={t} | RSME of buffer and stream Projections (scaled): {rmse_scaled:.6f}")
 	logger.debug(
@@ -83,14 +83,15 @@ def flush_buffer_to_cloud(
 
 def simulation(
 	stream: np.ndarray,
-	lags_p: int,
-	buffer_size_k: int,
-	divergence_threshold: float,
 	model: MultiOutputRegressor,
 	x_scaler: StandardScaler,
 	y_scaler: StandardScaler,
 ) -> Tuple[CloudData, Dict[str, Any]]:
 	simulation_start = time.time()
+
+	lags_p = sim_config.LAGS_P
+	buffer_size_k = sim_config.BUFFER_SIZE_K
+	divergence_threshold = sim_config.THRESHOLD_D
 
 	buffer = list(stream[:buffer_size_k])
 	cloud_data = CloudData(cloud=[], cloud_indices=[])

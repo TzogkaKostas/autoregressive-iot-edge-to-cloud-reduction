@@ -5,15 +5,15 @@ from sklearn.linear_model import SGDRegressor
 from sklearn.multioutput import MultiOutputRegressor
 from sklearn.preprocessing import StandardScaler
 
-from .config import ETA0, LEARNING_RATE, POWER_T, SEED
+from . import config as sim_config
 
 
 def create_model() -> MultiOutputRegressor:
 	base_model = SGDRegressor(
-		learning_rate=LEARNING_RATE,
-		eta0=ETA0,
-		power_t=POWER_T,
-		random_state=SEED,
+		learning_rate=sim_config.LEARNING_RATE,
+		eta0=sim_config.ETA0,
+		power_t=sim_config.POWER_T,
+		random_state=sim_config.SEED,
 	)
 	return MultiOutputRegressor(base_model)
 
@@ -59,13 +59,9 @@ def fit_initial_model(
 	return model
 
 
-def init_model(
-	stream: np.ndarray,
-	p: int,
-	k: int,
-) -> Tuple[MultiOutputRegressor, StandardScaler, StandardScaler, Dict[str, Any]]:
+def init_model(stream: np.ndarray) -> Tuple[MultiOutputRegressor, StandardScaler, StandardScaler, Dict[str, Any]]:
 	x_scaler = StandardScaler()
 	y_scaler = StandardScaler()
-	model = fit_initial_model(stream, p, k, x_scaler, y_scaler)
+	model = fit_initial_model(stream, sim_config.LAGS_P, sim_config.BUFFER_SIZE_K, x_scaler, y_scaler)
 	model_hparams = get_model_hyperparams(model)
 	return model, x_scaler, y_scaler, model_hparams

@@ -9,40 +9,38 @@ import numpy as np
 import pandas as pd
 
 from . import config as sim_config
-from .config import (
-	CLUSTER_VIZ_DIRNAME,
-	CLOUD_FILENAME,
-	CONFIG_FILENAME,
-	RUN_INFO_FILENAME,
-	SEED,
-	SIMULATIONS_DIR,
-	SUMMARY_FILENAME,
-)
+from .config import load_config_file, parse_args
 from .logging import logger, setup_logging
 from .types import CloudData, DataCol, SimulationRun
 
 
-def create_simulation_dir(p: int, k: int, d: float) -> str:
-	os.makedirs(SIMULATIONS_DIR, exist_ok=True)
+def create_simulation_dir() -> str:
+	os.makedirs(sim_config.SIMULATIONS_DIR, exist_ok=True)
 
 	ts = datetime.now().strftime("%Y_%m_%d_%H%M%S")
-	base_tag = f"p{p}_k{k}_d{int(d)}_seed{SEED}"
+	base_tag = (
+		f"p{sim_config.LAGS_P}_k{sim_config.BUFFER_SIZE_K}_"
+		f"d{int(sim_config.THRESHOLD_D)}_seed{sim_config.SEED}"
+	)
 	run_name = f"{ts}_{base_tag}"
 
-	run_dir = os.path.join(SIMULATIONS_DIR, run_name)
+	run_dir = os.path.join(sim_config.SIMULATIONS_DIR, run_name)
 	os.makedirs(run_dir, exist_ok=True)
-	os.makedirs(os.path.join(run_dir, CLUSTER_VIZ_DIRNAME), exist_ok=True)
+	os.makedirs(os.path.join(run_dir, sim_config.CLUSTER_VIZ_DIRNAME), exist_ok=True)
 
 	sim_config.RUN_DIR = run_dir
 	return run_dir
 
 
-def setup_environment(args: Any) -> str:
-	run_dir = create_simulation_dir(args.p, args.k, args.d)
+def setup_environment() -> str:
+	run_dir = create_simulation_dir()
 
-	setup_logging(run_dir, debug=args.debug)
+	setup_logging(run_dir, debug=getattr(sim_config, "DEBUG", False))
 
-	logger.info(f"Dataset: {args.dataset} | p: {args.p} | d: {args.d} | k: {args.k} | seed: {SEED}")
+	logger.info(
+		f"Dataset: {sim_config.DATASET} | p: {sim_config.LAGS_P} | "
+		f"d: {sim_config.THRESHOLD_D} | k: {sim_config.BUFFER_SIZE_K} | seed: {sim_config.SEED}"
+	)
 	logger.info(f"Simulation directory: {run_dir}")
 	return run_dir
 
@@ -52,13 +50,15 @@ def save_json(path: str, obj: Dict[str, Any]) -> None:
 		json.dump(obj, f, indent=2, default=str)
 
 
-def append_to_summary_csv(row: Dict[str, Any]) -> None:
-	summary_path = os.path.join(SIMULATIONS_DIR, SUMMARY_FILENAME)
+def append_to_summary_csv(row: Dict[str, Any]) -> str:
+	columns = list(row.keys())
+	summary_path = os.path.join(sim_config.SIMULATIONS_DIR, sim_config.SUMMARY_FILENAME)
 	df_row = pd.DataFrame([row])
 	if not os.path.exists(summary_path):
 		df_row.to_csv(summary_path, index=False)
-		return
+		return summary_path
 	df_row.to_csv(summary_path, mode="a", header=False, index=False)
+	return summary_path
 
 
 def get_git_info() -> Dict[str, Any]:
@@ -92,11 +92,32 @@ def load_dataset(path: str) -> Tuple[np.ndarray, List[str], np.ndarray]:
 	return df.to_numpy(), list(df.columns), timestamps
 
 
-def load_stream(dataset_path: str) -> Tuple[np.ndarray, List[str], np.ndarray]:
-	stream, columns, timestamps = load_dataset(dataset_path)
+def load_stream() -> Tuple[np.ndarray, List[str], np.ndarray]:
+	stream, columns, timestamps = load_dataset(sim_config.DATASET)
 
 	logger.info(f"Loaded stream shape: {stream.shape}")
 	return stream, columns, timestamps
+
+
+def load_configuration() -> None:
+	args = parse_args()
+	load_config_file(args.config)
+
+	fast_enabled = args.fast or getattr(sim_config, "FAST", False)
+	dataset_override = sim_config.DATASET_CROPPED if fast_enabled else args.dataset
+	overrides = {
+		"DATASET": dataset_override,
+		"LAGS_P": args.p,
+		"BUFFER_SIZE_K": args.k,
+		"THRESHOLD_D": args.d,
+		"SEED": args.seed,
+		"DEBUG": args.debug,
+		"FAST": fast_enabled,
+	}
+	for key, value in overrides.items():
+		if value is not None:
+			sim_config._CONFIG[key] = value
+			setattr(sim_config, key, value)
 
 
 def save_cloud_to_csv(
@@ -111,7 +132,7 @@ def save_cloud_to_csv(
 
 
 def save_cloud(cloud_data: CloudData) -> None:
-	cloud_path = os.path.join(sim_config.RUN_DIR, CLOUD_FILENAME)
+	cloud_path = os.path.join(sim_config.RUN_DIR, sim_config.CLOUD_FILENAME)
 	save_cloud_to_csv(
 		cloud_data.cloud,
 		cloud_data.columns,
@@ -149,20 +170,20 @@ def save_simulation_run_info(simulation_run: SimulationRun) -> None:
 		},
 		"model_hyperparams": simulation_run.model_hparams,
 		"run_dir": sim_config.RUN_DIR,
-		"cloud_path": os.path.join(sim_config.RUN_DIR, CLOUD_FILENAME),
+		"cloud_path": os.path.join(sim_config.RUN_DIR, sim_config.CLOUD_FILENAME),
 		"viz_info": simulation_run.viz_info,
 		"git": get_git_info(),
 		"command_line": " ".join([sys.executable] + sys.argv),
 	}
 
-	metrics_path = os.path.join(sim_config.RUN_DIR, RUN_INFO_FILENAME)
+	metrics_path = os.path.join(sim_config.RUN_DIR, sim_config.RUN_INFO_FILENAME)
 	save_json(metrics_path, metrics)
 
 	logger.debug(f"Run info saved in {metrics_path}")
 
 
 def save_config() -> None:
-	config_path = os.path.join(sim_config.RUN_DIR, CONFIG_FILENAME)
+	config_path = os.path.join(sim_config.RUN_DIR, sim_config.CONFIG_FILENAME)
 
 	save_json(config_path, sim_config._CONFIG)
 
@@ -171,15 +192,14 @@ def save_config() -> None:
 
 def append_to_summary(simulation_run: SimulationRun) -> None:
 	summary_row = {
-		"p": simulation_run.args.p,
-		"buffer_k": simulation_run.args.k,
-		"threshold_d": simulation_run.args.d,
-		"seed": SEED,
+		"p": sim_config.LAGS_P,
+		"buffer_k": sim_config.BUFFER_SIZE_K,
+		"threshold_d": sim_config.THRESHOLD_D,
+		"seed": sim_config.SEED,
 		"ARI": simulation_run.metrics.get("ari", np.nan),
 		"clustering_k": simulation_run.metrics.get("selected_k", np.nan),
-		"dataset": simulation_run.args.dataset,
+		"dataset": sim_config.DATASET,
 	}
 
-	append_to_summary_csv(summary_row)
-
-	logger.debug(f"Appended results to {os.path.join(SIMULATIONS_DIR, SUMMARY_FILENAME)}")
+	summary_path = append_to_summary_csv(summary_row)
+	logger.debug(f"Appended results to {summary_path}")

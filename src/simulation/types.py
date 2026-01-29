@@ -57,7 +57,6 @@ class CloudData:
 
 @dataclass
 class SimulationRun:
-	args: Any
 	stream: np.ndarray
 	cloud_data: CloudData
 	sim_stats: Dict[str, Any]

@@ -1,7 +1,7 @@
 from . import config as sim_config
-from .config import CLUSTER_K, enable_reproducibility, parse_args
 from .io import (
 	append_to_summary,
+	load_configuration,
 	load_stream,
 	save_cloud,
 	save_clustering_plots,
@@ -16,14 +16,21 @@ from .types import SimulationRun
 from evaluation.evaluation import evaluate_simulation
 
 
-def run_simulation(
-	args,
-) -> SimulationRun:
-	setup_environment(args)
-	stream, columns, timestamps = load_stream(args.dataset)
-	model, x_scaler, y_scaler, model_hparams = init_model(stream, args.p, args.k)
+def enable_reproducibility() -> None:
+	import os
+	import random
+	import numpy as np
 
-	cloud_data, simulation_stats = simulation(stream, args.p, args.k, args.d, model, x_scaler, y_scaler)
+	random.seed(sim_config.SEED)
+	np.random.seed(sim_config.SEED)
+	os.environ["PYTHONHASHSEED"] = str(sim_config.SEED)
+
+
+def run_simulation() -> SimulationRun:
+	stream, columns, timestamps = load_stream()
+	model, x_scaler, y_scaler, model_hparams = init_model(stream)
+
+	cloud_data, simulation_stats = simulation(stream, model, x_scaler, y_scaler)
 
 	cloud_data.columns = columns
 	cloud_data.timestamps = timestamps[cloud_data.cloud_indices]
@@ -40,7 +47,7 @@ def run_simulation(
 	logger.info(f"Maximum RMSE of projections (scaled): {simulation_stats['max_rmse_scaled']:.6f}")
 	logger.info("")
 
-	return SimulationRun(args, stream, cloud_data, simulation_stats, model_hparams, x_scaler, y_scaler)
+	return SimulationRun(stream, cloud_data, simulation_stats, model_hparams, x_scaler, y_scaler)
 
 
 def save_results(simulation_run: SimulationRun) -> None:
@@ -59,11 +66,13 @@ def save_results(simulation_run: SimulationRun) -> None:
 
 
 def main() -> None:
-	args = parse_args()
+	load_configuration()
 
 	enable_reproducibility()
 
-	simulation_run = run_simulation(args)
+	setup_environment()
+
+	simulation_run = run_simulation()
 
 	simulation_run.metrics = evaluate_simulation(simulation_run.stream, simulation_run.cloud_data.cloud)
 

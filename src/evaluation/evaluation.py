@@ -6,22 +6,15 @@ from sklearn.metrics import silhouette_score
 from sklearn.metrics.cluster import adjusted_rand_score, normalized_mutual_info_score
 from sklearn.preprocessing import StandardScaler
 
-from simulation.config import (
-	CLUSTER_K,
-	CLUSTERING_SCALING_EVAL,
-	EVAL_K_MAX,
-	EVAL_K_MIN,
-	N_INIT,
-	SEED,
-)
+from simulation import config as sim_config
 from simulation.logging import logger
 
 
 def pick_best_k_by_silhouette(stream: np.ndarray) -> Tuple[int, float]:
 	selected_k = None
 	score = -1.0
-	for k in range(EVAL_K_MIN, EVAL_K_MAX + 1):
-		km = KMeans(n_clusters=k, n_init=N_INIT, random_state=SEED)
+	for k in range(sim_config.EVAL_K_MIN, sim_config.EVAL_K_MAX + 1):
+		km = KMeans(n_clusters=k, n_init=sim_config.N_INIT, random_state=sim_config.SEED)
 		labels = km.fit_predict(stream)
 		if len(np.unique(labels)) < 2:
 			continue
@@ -37,14 +30,14 @@ def pick_best_k_by_silhouette(stream: np.ndarray) -> Tuple[int, float]:
 def evaluate_simulation(stream: np.ndarray, cloud: np.ndarray) -> Dict[str, Any]:
 	logger.info("==================== SIMULATION EVALUATION ====================")
 
-	if CLUSTERING_SCALING_EVAL:
+	if sim_config.CLUSTERING_SCALING_EVAL:
 		logger.info("Data scaling: on")
 		scaler = StandardScaler()
 		scaler.fit(stream)
 		stream = scaler.transform(stream)
 		cloud = scaler.transform(cloud)
 
-	selected_k, score = CLUSTER_K, -1
+	selected_k, score = sim_config.CLUSTER_K, -1
 
 	if selected_k == -1:
 		selected_k, score = pick_best_k_by_silhouette(stream)
@@ -52,10 +45,10 @@ def evaluate_simulation(stream: np.ndarray, cloud: np.ndarray) -> Dict[str, Any]
 
 	logger.info(f"Using K={selected_k} for clustering")
 
-	km_stream = KMeans(n_clusters=selected_k, n_init=N_INIT, random_state=SEED)
+	km_stream = KMeans(n_clusters=selected_k, n_init=sim_config.N_INIT, random_state=sim_config.SEED)
 	labels_stream = km_stream.fit_predict(stream)
 
-	km_cloud = KMeans(n_clusters=selected_k, n_init=N_INIT, random_state=SEED)
+	km_cloud = KMeans(n_clusters=selected_k, n_init=sim_config.N_INIT, random_state=sim_config.SEED)
 	km_cloud.fit(cloud)
 	labels_stream_from_cloud = km_cloud.predict(stream)
 

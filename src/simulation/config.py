@@ -1,15 +1,19 @@
 import argparse
 import json
 from pathlib import Path
-from typing import Optional
+from typing import Any
 
-CONFIG_PATH = Path("config.json")
+CONFIG_PATH_DEFAULT = "config/config.json"
+_CONFIG: dict[str, Any] = {}
 
-with CONFIG_PATH.open("r", encoding="utf-8") as f:
-	_CONFIG = json.load(f)
 
-for key, value in _CONFIG.items():
-	globals()[key] = value
+def load_config_file(path: str | Path) -> dict[str, Any]:
+	config = json.loads(Path(path).read_text(encoding="utf-8"))
+	global _CONFIG
+	_CONFIG = config
+	for key, value in config.items():
+		globals()[key] = value
+	return config
 
 
 def parse_args() -> argparse.Namespace:
@@ -17,62 +21,50 @@ def parse_args() -> argparse.Namespace:
 
 	parser.add_argument(
 		"--config",
-		default=str(CONFIG_PATH),
-		help="Path to config.json.",
+		default=CONFIG_PATH_DEFAULT,
+		help=f"Path to config.json (default: {CONFIG_PATH_DEFAULT}).",
 	)
 	parser.add_argument(
 		"--dataset",
-		default=DATASET,
+		help="Override dataset path (default: DATASET in config.json).",
 	)
 	parser.add_argument(
 		"--fast",
 		action="store_true",
-		help="Use the cropped dataset for faster runs.",
+		help="Use DATASET_CROPPED from config.json.",
 	)
-
 	parser.add_argument(
 		"-p",
 		"--lags_p",
 		dest="p",
 		type=int,
-		default=P_DEFAULT,
+		help="Override LAGS_P (model lags).",
 	)
-
 	parser.add_argument(
 		"-k",
 		"--buffer_size_k",
 		dest="k",
 		type=int,
-		default=K_DEFAULT,
+		help="Override BUFFER_SIZE_K (buffer size).",
 	)
-
 	parser.add_argument(
 		"-d",
 		"--threshold_d",
 		dest="d",
 		type=float,
-		default=D_DEFAULT,
+		help="Override THRESHOLD_D (divergence threshold).",
+	)
+	parser.add_argument(
+		"--seed",
+		type=int,
+		help="Override SEED for reproducibility.",
 	)
 
 	parser.add_argument(
 		"--debug",
-		action="store_true",
-		help="Enable debug logging.",
+		action=argparse.BooleanOptionalAction,
+		default=None,
+		help="Override DEBUG.",
 	)
 
-	args = parser.parse_args()
-	if args.fast:
-		args.dataset = DATASET_CROPPED
-	return args
-
-
-def enable_reproducibility(seed: Optional[int] = None) -> None:
-	import os
-	import random
-	import numpy as np
-
-	if seed is None:
-		seed = SEED
-	random.seed(seed)
-	np.random.seed(seed)
-	os.environ["PYTHONHASHSEED"] = str(seed)
+	return parser.parse_args()

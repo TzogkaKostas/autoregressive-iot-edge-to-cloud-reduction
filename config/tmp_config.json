@@ -1,7 +1,7 @@
 {
-  "P_DEFAULT": 5,
-  "K_DEFAULT": 40,
-  "D_DEFAULT": 2.0,
+  "LAGS_P": 5,
+  "BUFFER_SIZE_K": 40,
+  "THRESHOLD_D": 2.0,
   "SEED": 42,
   "LEARNING_RATE": "invscaling",
   "ETA0": 0.001,
@@ -40,6 +40,8 @@
     "TOTALACCUMULATEDDISTANCE"
   ],
   "RUN_DIR": null,
+  "FAST": true,
+  "DEBUG": false,
   "SIMULATIONS_DIR": "../msc_thesis_experiments/experiments",
   "RUN_LOG_FILENAME": "run.log",
   "CLOUD_FILENAME": "cloud.csv",

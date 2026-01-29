@@ -1,0 +1,32 @@
+defaults:
+  - _self_
+
+LAGS_P: null
+BUFFER_SIZE_K: null
+THRESHOLD_D: null
+SEED: null
+LEARNING_RATE: null
+ETA0: null
+CLUSTER_K: null
+CLUSTERING_SCALING_EVAL: null
+DEBUG: null
+FAST: null
+
+hydra:
+  sweeper:
+    params:
+      LAGS_P: 3,5
+      FAST: true
+
+# hydra:
+#   sweeper:
+#     params:
+#       LAGS_P: 3,5,7
+#       BUFFER_SIZE_K: 20,40,80
+#       THRESHOLD_D: 1.0,2.0,3.0
+#       DEBUG: true
+#       SEED: 42,43,44
+#       LEARNING_RATE: invscaling,adaptive
+#       ETA0: 0.0005,0.001,0.01
+#       CLUSTER_K: 3,4,5
+#       CLUSTERING_SCALING_EVAL: false,true
