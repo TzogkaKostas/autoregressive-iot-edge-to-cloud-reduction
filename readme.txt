@@ -150,13 +150,13 @@ is evaluation correct?
 ######################################################
 - read paper to find evaluation
 - we can't fit using p vectors and predict using the whole buffer
+- store results in google colab for stathes? create a reporting tool.
 
 - later try different model hyperparams
 - paramter for scaling or not in simulation
 - maybe RobustScaler
 - maybe stationarization?
 
-- store results in google colab for stathes? create a reporting tool.
 - maybe some wrappers in simulation for loop
 - fix start + i in flush_buffer_to_cloud
 - pylinting
