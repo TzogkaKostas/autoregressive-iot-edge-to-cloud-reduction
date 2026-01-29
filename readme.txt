@@ -148,23 +148,24 @@ is evaluation correct?
 
 
 ######################################################
-- refactor run_dir date. date/hour/ like hydra
-- create run_experiments.sh file.
 - read paper to find evaluation
-- paramter for scaling or not in simulation
 - we can't fit using p vectors and predict using the whole buffer
-- store results in google colab for stathes? create a reporting tool.
-- later try different model hyperparams
 
+- later try different model hyperparams
+- paramter for scaling or not in simulation
 - maybe RobustScaler
+- maybe stationarization?
+
+- store results in google colab for stathes? create a reporting tool.
 - maybe some wrappers in simulation for loop
 - fix start + i in flush_buffer_to_cloud
 - pylinting
-- maybe stationarization?
 - check if linewidths is really needed
 - docker, venv etc
 - readme
 
+- refactor run_dir date. date/hour/ like hydra
+# - create run_experiments.sh file.
 # - store results in git-lfs?
 # - do some data analysis in order to find range of StandardScaler
 # - review contents of metrics.json, config.json etc 
