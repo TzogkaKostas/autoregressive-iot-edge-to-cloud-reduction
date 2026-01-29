@@ -40,7 +40,7 @@
     "TOTALACCUMULATEDDISTANCE"
   ],
   "RUN_DIR": null,
-  "SIMULATIONS_DIR": "experiments",
+  "SIMULATIONS_DIR": "../msc_thesis_experiments/experiments",
   "RUN_LOG_FILENAME": "run.log",
   "CLOUD_FILENAME": "cloud.csv",
   "RUN_INFO_FILENAME": "run_info.json",
