@@ -6,7 +6,7 @@ from .io import (
 	save_cloud,
 	save_clustering_plots,
 	save_config,
-	save_metrics,
+	save_simulation_run_info,
 	setup_environment,
 )
 from .logging import logger
@@ -49,9 +49,9 @@ def save_results(simulation_run: SimulationRun) -> None:
 
 	simulation_run.viz_info = save_clustering_plots(simulation_run)
 
-	save_metrics(simulation_run)
+	save_simulation_run_info(simulation_run)
 
-	save_config(simulation_run)
+	save_config()
 
 	append_to_summary(simulation_run)
 

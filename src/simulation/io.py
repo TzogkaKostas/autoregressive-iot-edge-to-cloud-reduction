@@ -19,7 +19,7 @@ from .config import (
 	SUMMARY_FILENAME,
 )
 from .logging import logger, setup_logging
-from .types import CloudData, DataCol
+from .types import CloudData, DataCol, SimulationRun
 
 
 def create_simulation_dir(p: int, k: int, d: float) -> str:
@@ -121,7 +121,7 @@ def save_cloud(cloud_data: CloudData) -> None:
 	logger.debug(f"Cloud saved in {cloud_path}")
 
 
-def save_clustering_plots(simulation_run: Any) -> Dict[str, Any]:
+def save_clustering_plots(simulation_run: SimulationRun) -> Dict[str, Any]:
 	from visualization.clustering import create_clustering_plots
 
 	plot_paths = create_clustering_plots(simulation_run.stream, simulation_run.cloud_data.cloud)
@@ -132,23 +132,24 @@ def save_clustering_plots(simulation_run: Any) -> Dict[str, Any]:
 	}
 
 
-def save_metrics(simulation_run: Any) -> None:
+def save_simulation_run_info(simulation_run: SimulationRun) -> None:
 	metrics: Dict[str, Any] = {
-		"simulation_duration_sec": float(simulation_run.sim_stats["simulation_duration"]),
-		"sim_stats": simulation_run.sim_stats,
-		"selected_k": simulation_run.metrics.get("selected_k"),
-		"ARI": simulation_run.metrics.get("ari"),
-		"NMI": simulation_run.metrics.get("nmi"),
-		"n_stream": simulation_run.metrics.get("n_stream"),
-		"n_cloud": simulation_run.metrics.get("n_cloud"),
-		"stored_fraction": simulation_run.metrics.get("stored_fraction"),
-		"stream_props": simulation_run.metrics.get("stream_props"),
-		"cloud_props": simulation_run.metrics.get("cloud_props"),
-		"cloud_cluster_coverage": simulation_run.metrics.get("cloud_cluster_coverage"),
-		"silhouette_score": simulation_run.metrics.get("silhouette_score"),
-		"run_dir": sim_config.RUN_DIR,
-		"cloud_csv": os.path.join(sim_config.RUN_DIR, CLOUD_FILENAME),
+		"simulation_stats": simulation_run.sim_stats,
+		"evaluation": {
+			"selected_k": simulation_run.metrics.get("selected_k"),
+			"ARI": simulation_run.metrics.get("ari"),
+			"NMI": simulation_run.metrics.get("nmi"),
+			"n_stream": simulation_run.metrics.get("n_stream"),
+			"n_cloud": simulation_run.metrics.get("n_cloud"),
+			"stored_fraction": simulation_run.metrics.get("stored_fraction"),
+			"stream_props": simulation_run.metrics.get("stream_props"),
+			"cloud_props": simulation_run.metrics.get("cloud_props"),
+			"cloud_cluster_coverage": simulation_run.metrics.get("cloud_cluster_coverage"),
+			"silhouette_score": simulation_run.metrics.get("silhouette_score"),
+		},
 		"model_hyperparams": simulation_run.model_hparams,
+		"run_dir": sim_config.RUN_DIR,
+		"cloud_path": os.path.join(sim_config.RUN_DIR, CLOUD_FILENAME),
 		"viz_info": simulation_run.viz_info,
 		"git": get_git_info(),
 		"command_line": " ".join([sys.executable] + sys.argv),
@@ -160,31 +161,15 @@ def save_metrics(simulation_run: Any) -> None:
 	logger.debug(f"Run info saved in {metrics_path}")
 
 
-def save_config(simulation_run: Any) -> Dict[str, Any]:
-	args_dict = vars(simulation_run.args).copy()
-
-	config: Dict[str, Any] = {}
-
-	config["buffer_size_k"] = args_dict.pop("k", None)
-	config["lags_p"] = args_dict.pop("p", None)
-	config["threshold_d"] = args_dict.pop("d", None)
-	config["dataset"] = args_dict.pop("dataset", None)
-	config["seed"] = sim_config.SEED
-	config["used_columns"] = sim_config.SIMULATION_USED_COLUMNS
-	for key, value in args_dict.items():
-		config[key] = value
-
+def save_config() -> None:
 	config_path = os.path.join(sim_config.RUN_DIR, CONFIG_FILENAME)
-	save_json(config_path, config, sort_keys=False)
 
-	simulation_run.config = config
+	save_json(config_path, sim_config._CONFIG)
 
 	logger.debug(f"Config saved in {config_path}")
 
-	return config
 
-
-def append_to_summary(simulation_run: Any) -> None:
+def append_to_summary(simulation_run: SimulationRun) -> None:
 	git_info = get_git_info()
 	summary_row = {
 		"run_dir": sim_config.RUN_DIR,

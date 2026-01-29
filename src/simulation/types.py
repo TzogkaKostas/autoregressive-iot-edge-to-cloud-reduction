@@ -66,4 +66,3 @@ class SimulationRun:
 	y_scaler: StandardScaler
 	metrics: Optional[Dict[str, Any]] = None
 	viz_info: Optional[Dict[str, Any]] = None
-	config: Optional[Dict[str, Any]] = None
