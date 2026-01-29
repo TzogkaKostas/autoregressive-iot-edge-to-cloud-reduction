@@ -47,9 +47,9 @@ def setup_environment(args: Any) -> str:
 	return run_dir
 
 
-def save_json(path: str, obj: Dict[str, Any], sort_keys: bool = True) -> None:
+def save_json(path: str, obj: Dict[str, Any]) -> None:
 	with open(path, "w", encoding="utf-8") as f:
-		json.dump(obj, f, indent=2, sort_keys=sort_keys, default=str)
+		json.dump(obj, f, indent=2, default=str)
 
 
 def append_to_summary_csv(row: Dict[str, Any]) -> None:
@@ -156,7 +156,7 @@ def save_simulation_run_info(simulation_run: SimulationRun) -> None:
 	}
 
 	metrics_path = os.path.join(sim_config.RUN_DIR, RUN_INFO_FILENAME)
-	save_json(metrics_path, metrics, sort_keys=False)
+	save_json(metrics_path, metrics)
 
 	logger.debug(f"Run info saved in {metrics_path}")
 
@@ -170,29 +170,14 @@ def save_config() -> None:
 
 
 def append_to_summary(simulation_run: SimulationRun) -> None:
-	git_info = get_git_info()
 	summary_row = {
-		"run_dir": sim_config.RUN_DIR,
-		"dataset": simulation_run.args.dataset,
 		"p": simulation_run.args.p,
 		"buffer_k": simulation_run.args.k,
 		"threshold_d": simulation_run.args.d,
 		"seed": SEED,
-		"n_stream": simulation_run.metrics.get("n_stream", np.nan),
-		"n_cloud": simulation_run.metrics.get("n_cloud", np.nan),
-		"stored_fraction": simulation_run.metrics.get("stored_fraction", np.nan),
-		"selected_k": simulation_run.metrics.get("selected_k", np.nan),
-		"silhouette_score": simulation_run.metrics.get("silhouette_score", np.nan),
-		"ari": simulation_run.metrics.get("ari", np.nan),
-		"nmi": simulation_run.metrics.get("nmi", np.nan),
-		"cloud_cluster_coverage": simulation_run.metrics.get("cloud_cluster_coverage", np.nan),
-		"num_divergence_checks": simulation_run.sim_stats.get("num_divergence_checks", np.nan),
-		"num_divergences": simulation_run.sim_stats.get("num_divergences", np.nan),
-		"avg_rmse_scaled": simulation_run.sim_stats.get("avg_rmse_scaled", np.nan),
-		"max_rmse_scaled": simulation_run.sim_stats.get("max_rmse_scaled", np.nan),
-		"simulation_duration_sec": simulation_run.metrics.get("simulation_duration_sec", np.nan),
-		"git_branch": git_info.get("git_branch", None),
-		"git_commit_sha": git_info.get("git_commit_sha", None),
+		"ARI": simulation_run.metrics.get("ari", np.nan),
+		"clustering_k": simulation_run.metrics.get("selected_k", np.nan),
+		"dataset": simulation_run.args.dataset,
 	}
 
 	append_to_summary_csv(summary_row)
