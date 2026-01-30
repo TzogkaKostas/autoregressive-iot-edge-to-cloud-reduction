@@ -148,6 +148,8 @@ is evaluation correct?
 
 
 ######################################################
+- update notebook to show that less features are used
+- experiments with different used columns
 - read paper to find evaluation
 - we can't fit using p vectors and predict using the whole buffer
 - store results in google colab for stathes? create a reporting tool.
@@ -164,7 +166,10 @@ is evaluation correct?
 - docker, venv etc
 - readme
 
-- refactor run_dir date. date/hour/ like hydra
+# - use non-capilizated words in config.json
+# add n_stream and n_cloud in plots
+# - parallel jobs in hydra
+# - refactor run_dir date. date/hour/ like hydra
 # - create run_experiments.sh file.
 # - store results in git-lfs?
 # - do some data analysis in order to find range of StandardScaler
