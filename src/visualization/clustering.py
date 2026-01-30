@@ -105,7 +105,11 @@ def plot_stream_cloud_clusters_comparison(
 		sim_config.VIZ_CLOUD_LINEWIDTHS,
 	)
 
-	ax.set_title(f"Stream and Cloud Clusters in PCA-{pca_dims}D | K={k}")
+	n_stream = Z_stream.shape[0]
+	n_cloud = Z_cloud.shape[0]
+	ax.set_title(
+		f"Stream and Cloud Clusters in PCA-{pca_dims}D | K={k} | n_stream={n_stream}, n_cloud={n_cloud}"
+	)
 	set_axes_labels(ax, pca_dims)
 	ax.grid(True)
 	ax.legend(loc="best", fontsize=9, frameon=True)
@@ -134,7 +138,8 @@ def plot_cloud_clusters(
 		sim_config.VIZ_CLOUD_LINEWIDTHS,
 	)
 
-	ax.set_title(f"Cloud clusters in PCA-{pca_dims}D | K={k}")
+	n_cloud = Z_cloud.shape[0]
+	ax.set_title(f"Cloud clusters in PCA-{pca_dims}D | K={k} | n_cloud={n_cloud}")
 	set_axes_labels(ax, pca_dims)
 	ax.grid(True)
 	ax.legend(loc="best", fontsize=9, frameon=True)
