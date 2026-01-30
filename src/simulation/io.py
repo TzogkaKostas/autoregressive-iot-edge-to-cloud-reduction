@@ -193,7 +193,7 @@ def save_config() -> None:
 
 def append_to_summary(simulation_run: SimulationRun) -> None:
 	summary_row = {
-		"p": sim_config.LAGS_P,
+		"lags_p": sim_config.LAGS_P,
 		"buffer_k": sim_config.BUFFER_SIZE_K,
 		"threshold_d": sim_config.THRESHOLD_D,
 		"seed": sim_config.SEED,
