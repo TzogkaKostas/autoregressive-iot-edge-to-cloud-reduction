@@ -116,14 +116,7 @@ def simulation(
 
 		if len(buffer) >= buffer_size_k:
 			diverged, rmse, projection = check_projection_divergence(
-				model,
-				buffer,
-				lags_p,
-				input_scaled,
-				divergence_threshold,
-				x_scaler,
-				y_scaler,
-			)
+				model, buffer, lags_p, input_scaled, divergence_threshold, x_scaler, y_scaler)
 
 			num_divergence_checks += 1
 			rmse_sum += rmse

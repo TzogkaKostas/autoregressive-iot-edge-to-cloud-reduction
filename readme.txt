@@ -148,24 +148,24 @@ is evaluation correct?
 
 
 ######################################################
-- update notebook to show that less features are used
-- experiments with different used columns
-- read paper to find evaluation
 - we can't fit using p vectors and predict using the whole buffer
-- store results in google colab for stathes? create a reporting tool.
 
 - later try different model hyperparams
-- paramter for scaling or not in simulation
 - maybe RobustScaler
 - maybe stationarization?
 
 - maybe some wrappers in simulation for loop
-- fix start + i in flush_buffer_to_cloud
+- refactor start + i in flush_buffer_to_cloud
+- read paper to find evaluation
 - pylinting
 - check if linewidths is really needed
 - docker, venv etc
 - readme
 
+# - update notebook to show that less features are used
+# - experiments with different used columns
+# - store results in google colab for stathes? create a reporting tool.
+# - paramter for scaling or not in simulation
 # - use non-capilizated words in config.json
 # add n_stream and n_cloud in plots
 # - parallel jobs in hydra
