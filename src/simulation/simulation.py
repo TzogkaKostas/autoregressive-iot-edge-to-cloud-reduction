@@ -10,6 +10,17 @@ from . import config as sim_config
 from .logging import logger
 from .types import CloudData
 
+DIVERGENCE_METRIC_FNS = {
+	"mae": {
+		"error": lambda stream_proj, buffer_proj: float(np.mean(np.abs(stream_proj - buffer_proj))),
+		"per_var": lambda target, pred: np.mean(np.abs(target - pred), axis=0),
+	},
+	"rmse": {
+		"error": lambda stream_proj, buffer_proj: float(np.sqrt(np.mean((stream_proj - buffer_proj) ** 2))),
+		"per_var": lambda target, pred: np.sqrt(np.mean((target - pred) ** 2, axis=0)),
+	},
+}
+
 
 def random_draw(i: int, k: int) -> bool:
 	j = random.randint(0, i)
@@ -32,21 +43,31 @@ def print_debug_info(
 	prediction: np.ndarray,
 	target: np.ndarray,
 	diverged: bool,
-	rmse_scaled: float,
+	error: float,
 ) -> None:
 	num_dims = min(sim_config.DEBUG_DIMS_DEFAULT, target.shape[0])
-	rmse_per_var = np.sqrt(np.mean((target - prediction) ** 2, axis=0))
-	logger.debug(f"t={t} | RSME of buffer and stream Projections (scaled): {rmse_scaled:.6f}")
+	metric = sim_config.DIVERGENCE_METRIC
+	error_per_var = DIVERGENCE_METRIC_FNS[metric]["per_var"](target, prediction)
+
+	logger.debug(f"t={t} | {metric} of buffer and stream projections (scaled): {error:.6f}")
 	logger.debug(
 		f"t={t} | Projection vs True vector (only first {num_dims} dimensions):\n"
 		f"  Projection[:{num_dims}]: {np.round(prediction[0][:num_dims], 6)}\n"
 		f"  True[:{num_dims}]: {np.round(target[:num_dims], 6)}\n"
-		f"  RMSE per variable[:{num_dims}]: {np.round(rmse_per_var[:num_dims], 6)}"
+		f"  {metric} per variable[:{num_dims}]: {np.round(error_per_var[:num_dims], 6)}"
 	)
 	if diverged:
 		logger.info(f"t={t} | Projection divergence detected{3*'\n'}")
 	else:
 		logger.debug(f"t={t} | No divergence detected{3*'\n'}")
+
+
+def compute_error(
+	stream_projection_scaled: np.ndarray,
+	buffer_projection_scaled: np.ndarray,
+	metric: str,
+) -> float:
+	return DIVERGENCE_METRIC_FNS[metric]["error"](stream_projection_scaled, buffer_projection_scaled)
 
 
 def check_projection_divergence(
@@ -64,10 +85,14 @@ def check_projection_divergence(
 	buffer_projection_scaled = model.predict(buffer_input_scaled)
 	stream_projection_scaled = model.predict(stream_input_scaled)
 
-	rmse = np.sqrt(np.mean((stream_projection_scaled - buffer_projection_scaled) ** 2))
+	error = compute_error(
+		stream_projection_scaled,
+		buffer_projection_scaled,
+		sim_config.DIVERGENCE_METRIC,
+	)
 
 	buffer_projection = y_scaler.inverse_transform(buffer_projection_scaled)
-	return rmse > threshold, rmse, buffer_projection
+	return error > threshold, error, buffer_projection
 
 
 def flush_buffer_to_cloud(
@@ -98,8 +123,8 @@ def simulation(
 
 	num_divergence_checks = 0
 	num_divergences = 0
-	rmse_sum = 0.0
-	max_rmse_scaled = 0.0
+	error_sum = 0.0
+	error_max = 0.0
 
 	for t in range(lags_p + buffer_size_k, len(stream)):
 		input = stream[t - lags_p : t].flatten().reshape(1, -1)
@@ -115,15 +140,15 @@ def simulation(
 		target_scaled = y_scaler.transform(target)
 
 		if len(buffer) >= buffer_size_k:
-			diverged, rmse, projection = check_projection_divergence(
+			diverged, error, projection = check_projection_divergence(
 				model, buffer, lags_p, input_scaled, divergence_threshold, x_scaler, y_scaler)
 
 			num_divergence_checks += 1
-			rmse_sum += rmse
-			if rmse > max_rmse_scaled:
-				max_rmse_scaled = rmse
+			error_sum += error
+			if error > error_max:
+				error_max = error
 
-			print_debug_info(t, projection, target.ravel(), diverged, rmse)
+			print_debug_info(t, projection, target.ravel(), diverged, error)
 
 			if diverged:
 				num_divergences += 1
@@ -134,14 +159,14 @@ def simulation(
 	flush_buffer_to_cloud(buffer, len(stream) - len(buffer), cloud_data)
 
 	simulation_duration = round(time.time() - simulation_start, 3)
-	avg_rmse_scaled = rmse_sum / num_divergence_checks
+	error_avg = error_sum / num_divergence_checks
 
 	simulation_stats = {
 		"simulation_duration": simulation_duration,
 		"num_divergence_checks": num_divergence_checks,
 		"num_divergences": num_divergences,
-		"avg_rmse_scaled": avg_rmse_scaled,
-		"max_rmse_scaled": max_rmse_scaled,
+		"error_avg": error_avg,
+		"error_max": error_max,
 	}
 
 	cloud_data.finalize()

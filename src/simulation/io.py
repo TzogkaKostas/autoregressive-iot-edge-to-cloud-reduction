@@ -36,7 +36,7 @@ def create_simulation_dir() -> str:
 def setup_environment() -> str:
 	run_dir = create_simulation_dir()
 
-	setup_logging(run_dir, debug=getattr(sim_config, "DEBUG", False))
+	setup_logging(run_dir, debug=sim_config.DEBUG)
 
 	logger.info(
 		f"Dataset: {sim_config.DATASET} | p: {sim_config.LAGS_P} | "
@@ -109,7 +109,7 @@ def load_configuration() -> None:
 	args = parse_args()
 	load_config_file(args.config)
 
-	fast_enabled = args.fast or getattr(sim_config, "FAST", False)
+	fast_enabled = args.fast or sim_config.FAST
 	dataset_override = sim_config.DATASET_CROPPED if fast_enabled else args.dataset
 	overrides = {
 		"DATASET": dataset_override,
@@ -202,6 +202,8 @@ def append_to_summary(simulation_run: SimulationRun) -> None:
 		"buffer_k": sim_config.BUFFER_SIZE_K,
 		"threshold_d": sim_config.THRESHOLD_D,
 		"seed": sim_config.SEED,
+		"learning_rate": sim_config.LEARNING_RATE,
+		"eta0": sim_config.ETA0,
 		"clustering_k": simulation_run.metrics.get("selected_k", np.nan),
 		"ARI": simulation_run.metrics.get("ari", np.nan),
 		"n_cloud": simulation_run.cloud_data.cloud.shape[0],

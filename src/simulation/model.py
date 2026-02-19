@@ -14,6 +14,13 @@ def create_model() -> MultiOutputRegressor:
 		eta0=sim_config.ETA0,
 		power_t=sim_config.POWER_T,
 		random_state=sim_config.SEED,
+		loss=sim_config.LOSS,
+		epsilon=sim_config.EPSILON,
+		penalty=sim_config.PENALTY,
+		alpha=sim_config.ALPHA,
+		l1_ratio=sim_config.L1_RATIO,
+		average=sim_config.AVERAGE,
+		fit_intercept=sim_config.FIT_INTERCEPT,
 	)
 	return MultiOutputRegressor(base_model)
 

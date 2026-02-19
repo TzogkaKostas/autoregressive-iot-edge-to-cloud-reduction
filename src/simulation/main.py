@@ -43,8 +43,8 @@ def run_simulation() -> SimulationRun:
 	logger.info(f"Data points stored in Cloud: {cloud_data.cloud.shape[0]}")
 	logger.info(f"Number of checks for projection divergence: {simulation_stats['num_divergence_checks']}")
 	logger.info(f"Number of projection divergences: {simulation_stats['num_divergences']}")
-	logger.info(f"Average RMSE of projections (scaled): {simulation_stats['avg_rmse_scaled']:.6f}")
-	logger.info(f"Maximum RMSE of projections (scaled): {simulation_stats['max_rmse_scaled']:.6f}")
+	logger.info(f"Average {sim_config.DIVERGENCE_METRIC} of projections (scaled): {simulation_stats['error_avg']:.6f}")
+	logger.info(f"Maximum {sim_config.DIVERGENCE_METRIC} of projections (scaled): {simulation_stats['error_max']:.6f}")
 	logger.info("")
 
 	return SimulationRun(stream, cloud_data, simulation_stats, model_hparams, x_scaler, y_scaler)
