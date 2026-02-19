@@ -150,18 +150,21 @@ is evaluation correct?
 ######################################################
 - we can't fit using p vectors and predict using the whole buffer
 
+- try batches instead of partial_fit with 1 datapoint
+- add more possible sgd hyperparams
+- divergence metric (rmse, mae etc)
 - later try different model hyperparams
-- maybe RobustScaler
 - maybe stationarization?
 
 - maybe some wrappers in simulation for loop
 - refactor start + i in flush_buffer_to_cloud
-- read paper to find evaluation
 - pylinting
 - check if linewidths is really needed
 - docker, venv etc
 - readme
+- read paper to find evaluation
 
+# - X - maybe RobustScaler. -> does not support partial_fit
 # - update notebook to show that less features are used
 # - experiments with different used columns
 # - store results in google colab for stathes? create a reporting tool.
