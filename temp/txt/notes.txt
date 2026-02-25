@@ -1,3 +1,62 @@
+######################################################
+- we can't fit using p vectors and predict using the whole buffer
+
+- scaling, otherwise bad results
+- randomness affecsts
+- very few points
+- pca 2d, k=4 for kmeans
+- too good ARI
+- using hydra for experiments
+- ARI is good even if only 1 point per cluster
+######################################################
+
+
+######################################################
+- try batches instead of partial_fit with 1 datapoint
+- add more possible sgd hyperparams
+- divergence metric (rmse, mae etc)
+
+- parameter for scaling or not in simulation
+- later try different model hyperparams
+- maybe stationarization?
+
+- maybe some wrappers in simulation for loop
+- refactor start + i in flush_buffer_to_cloud
+- pylinting
+- check if linewidths is really needed
+- docker, venv etc
+- readme
+- read paper to find evaluation
+
+# update notebook to show that less features are used
+# experiments with different used columns
+# store results in google colab for stathes? create a reporting tool.
+# - X - maybe RobustScaler. -> does not support partial_fit
+# - update notebook to show that less features are used
+# - experiments with different used columns
+# - store results in google colab for stathes? create a reporting tool.
+# - paramter for scaling or not in simulation
+# - use non-capilizated words in config.json
+# add n_stream and n_cloud in plots
+# - parallel jobs in hydra
+# - refactor run_dir date. date/hour/ like hydra
+# - create run_experiments.sh file.
+# - store results in git-lfs?
+# - do some data analysis in order to find range of StandardScaler
+# - review contents of metrics.json, config.json etc 
+# - how does scaling work? where does it scale the data?
+# - rename t to time
+# - rename d, p, k?
+# - review model.py
+# - remove if selected_k <= 1: from save_results
+# - split summary logs 3 parts. first must be 'simulation ended'
+# - be able to use only some columns
+# - what is NMI?
+######################################################
+
+
+-------------------------------------------------------------------------------
+
 1. .txt for every variable. 
     timestamp and its value.
     summary at start of the file. mean, variance, min, max etc
@@ -31,11 +90,6 @@
 
 
 1. when divergence fails, we have an epoch end -> model must be reset.
-
-
-
-
-
 
 -------------------------------------------------------------------------------
 
@@ -137,52 +191,4 @@ is evaluation correct?
 
 ######################################################
 - skip-n
-######################################################
-
-
-
-
-
-
-
-
-
-######################################################
-- we can't fit using p vectors and predict using the whole buffer
-
-- try batches instead of partial_fit with 1 datapoint
-- add more possible sgd hyperparams
-- divergence metric (rmse, mae etc)
-- later try different model hyperparams
-- maybe stationarization?
-
-- maybe some wrappers in simulation for loop
-- refactor start + i in flush_buffer_to_cloud
-- pylinting
-- check if linewidths is really needed
-- docker, venv etc
-- readme
-- read paper to find evaluation
-
-# - X - maybe RobustScaler. -> does not support partial_fit
-# - update notebook to show that less features are used
-# - experiments with different used columns
-# - store results in google colab for stathes? create a reporting tool.
-# - paramter for scaling or not in simulation
-# - use non-capilizated words in config.json
-# add n_stream and n_cloud in plots
-# - parallel jobs in hydra
-# - refactor run_dir date. date/hour/ like hydra
-# - create run_experiments.sh file.
-# - store results in git-lfs?
-# - do some data analysis in order to find range of StandardScaler
-# - review contents of metrics.json, config.json etc 
-# - how does scaling work? where does it scale the data?
-# - rename t to time
-# - rename d, p, k?
-# - review model.py
-# - remove if selected_k <= 1: from save_results
-# - split summary logs 3 parts. first must be 'simulation ended'
-# - be able to use only some columns
-# - what is NMI?
 ######################################################
