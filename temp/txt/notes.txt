@@ -4,11 +4,10 @@ important results/notes for reporting:
 - we can't fit using p vectors and predict using the whole buffer
 
 - scaling, otherwise bad results
-- randomness affecsts
-- very few points
+- randomness affects results
+- very few points in cloud
 - pca 2d, k=4 for kmeans
 - too good ARI
-- using hydra for experiments
 - ARI is good even if only 1 point per cluster
 ######################################################
 
@@ -19,13 +18,13 @@ important results/notes for reporting:
     - divergence metric (rmse, mae etc)
 
 - try batches instead of partial_fit with 1 datapoint
-- parameter for scaling or not in simulation
 - maybe stationarization?
 
 - pylinting
 - readme
 - make the simulation more realistic. get points one by one by calling a GET/READ value, flush to cloud etc.
 
+# - parameter for scaling or not in simulation
 # - refactor start + i in flush_buffer_to_cloud
 # - add more possible sgd hyperparams
 # - check if linewidths is really needed
