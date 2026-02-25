@@ -38,9 +38,9 @@ def get_initial_data(
 	X_init = []
 	Y_init = []
 
-	for i in range(0, k):
-		X_init.append(stream[i : i + p].flatten())
-		Y_init.append(stream[i + p])
+	for i in range(p, k):
+		X_init.append(stream[i - p : i].flatten())
+		Y_init.append(stream[i])
 
 	return np.array(X_init), np.array(Y_init)
 
@@ -53,8 +53,8 @@ def fit_initial_model(
 	y_scaler: StandardScaler,
 ) -> MultiOutputRegressor:
 	model = create_model()
-	initial_k = min(buffer_size_k, max(1, len(stream) - p))
-	X_init, Y_init = get_initial_data(stream, p, initial_k)
+
+	X_init, Y_init = get_initial_data(stream, p, buffer_size_k)
 
 	x_scaler.partial_fit(X_init)
 	y_scaler.partial_fit(Y_init)

@@ -38,6 +38,11 @@ def setup_environment() -> str:
 
 	setup_logging(run_dir, debug=sim_config.DEBUG)
 
+	if sim_config.BUFFER_SIZE_K <= sim_config.LAGS_P:
+		raise ValueError(
+			f"BUFFER_SIZE_K must be > LAGS_P (k={sim_config.BUFFER_SIZE_K}, p={sim_config.LAGS_P})"
+		)
+
 	logger.info(
 		f"Dataset: {sim_config.DATASET} | p: {sim_config.LAGS_P} | "
 		f"d: {sim_config.THRESHOLD_D} | k: {sim_config.BUFFER_SIZE_K} | seed: {sim_config.SEED}"
@@ -52,7 +57,6 @@ def save_json(path: str, obj: Dict[str, Any]) -> None:
 
 
 def append_to_summary_csv(row: Dict[str, Any]) -> str:
-	columns = list(row.keys())
 	summary_path = os.path.join(sim_config.SIMULATIONS_DIR, sim_config.SUMMARY_FILENAME)
 	df_row = pd.DataFrame([row])
 	if not os.path.exists(summary_path):

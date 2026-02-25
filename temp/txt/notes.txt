@@ -1,4 +1,6 @@
 ######################################################
+important results/notes for reporting:
+
 - we can't fit using p vectors and predict using the whole buffer
 
 - scaling, otherwise bad results
@@ -20,11 +22,11 @@
 - parameter for scaling or not in simulation
 - maybe stationarization?
 
-- refactor start + i in flush_buffer_to_cloud
 - pylinting
 - readme
 - make the simulation more realistic. get points one by one by calling a GET/READ value, flush to cloud etc.
 
+# - refactor start + i in flush_buffer_to_cloud
 # - add more possible sgd hyperparams
 # - check if linewidths is really needed
 # - read paper to find evaluation

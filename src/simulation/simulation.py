@@ -99,7 +99,7 @@ def simulation(
 
 	stats = Stats()
 
-	for t in range(lags_p + buffer_size_k, len(stream)):
+	for t in range(buffer_size_k, len(stream)):
 		input = stream[t - lags_p : t].flatten().reshape(1, -1)
 		target = stream[t].reshape(1, -1)
 
