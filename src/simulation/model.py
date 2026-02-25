@@ -1,4 +1,4 @@
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, Protocol, Tuple
 
 import numpy as np
 from sklearn.linear_model import SGDRegressor
@@ -6,6 +6,23 @@ from sklearn.multioutput import MultiOutputRegressor
 from sklearn.preprocessing import StandardScaler
 
 from . import config as sim_config
+
+
+class Scaler(Protocol):
+	def partial_fit(self, X: np.ndarray, y: np.ndarray | None = None) -> "Scaler": ...
+	def transform(self, X: np.ndarray) -> np.ndarray: ...
+	def inverse_transform(self, X: np.ndarray) -> np.ndarray: ...
+
+
+class IdentityScaler:
+	def partial_fit(self, X: np.ndarray, y: np.ndarray | None = None) -> "IdentityScaler":
+		return self
+
+	def transform(self, X: np.ndarray) -> np.ndarray:
+		return X
+
+	def inverse_transform(self, X: np.ndarray) -> np.ndarray:
+		return X
 
 
 def create_model() -> MultiOutputRegressor:
@@ -48,8 +65,8 @@ def get_initial_data(
 
 def fit_initial_model(
 	stream: np.ndarray,
-	x_scaler: StandardScaler,
-	y_scaler: StandardScaler,
+	x_scaler: Scaler,
+	y_scaler: Scaler,
 ) -> MultiOutputRegressor:
 	model = create_model()
 
@@ -65,9 +82,13 @@ def fit_initial_model(
 	return model
 
 
-def init_model(stream: np.ndarray) -> Tuple[MultiOutputRegressor, StandardScaler, StandardScaler, Dict[str, Any]]:
-	x_scaler = StandardScaler()
-	y_scaler = StandardScaler()
+def init_model(stream: np.ndarray) -> Tuple[MultiOutputRegressor, Scaler, Scaler, Dict[str, Any]]:
+	if sim_config.SCALING:
+		x_scaler = StandardScaler()
+		y_scaler = StandardScaler()
+	else:
+		x_scaler = IdentityScaler()
+		y_scaler = IdentityScaler()
 	model = fit_initial_model(stream, x_scaler, y_scaler)
 	model_hparams = get_model_hyperparams(model)
 	return model, x_scaler, y_scaler, model_hparams

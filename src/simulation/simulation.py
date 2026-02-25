@@ -4,11 +4,11 @@ from typing import Any, Dict, Tuple
 
 import numpy as np
 from sklearn.multioutput import MultiOutputRegressor
-from sklearn.preprocessing import StandardScaler
 
 from . import config as sim_config
 from .logging import logger
 from .types import Buffer, CloudData, Stats
+from .model import Scaler
 
 DIVERGENCE_METRIC_FNS = {
 	"mae": {
@@ -64,8 +64,8 @@ def check_projection_divergence(
 	buffer: Buffer,
 	lags_p: int,
 	stream_input_scaled: np.ndarray,
-	x_scaler: StandardScaler,
-	y_scaler: StandardScaler,
+	x_scaler: Scaler,
+	y_scaler: Scaler,
 ) -> Tuple[bool, float, np.ndarray]:
 	buffer_input = np.array(buffer.last_n_values(lags_p)).flatten().reshape(1, -1)
 	buffer_input_scaled = x_scaler.transform(buffer_input)
@@ -86,8 +86,8 @@ def check_projection_divergence(
 def simulation(
 	stream: np.ndarray,
 	model: MultiOutputRegressor,
-	x_scaler: StandardScaler,
-	y_scaler: StandardScaler,
+	x_scaler: Scaler,
+	y_scaler: Scaler,
 ) -> Tuple[CloudData, Dict[str, Any]]:
 	simulation_start = time.time()
 

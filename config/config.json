@@ -13,6 +13,7 @@
   "L1_RATIO": 0.15,
   "AVERAGE": false,
   "FIT_INTERCEPT": true,
+  "SCALING": true,
   "DIVERGENCE_METRIC": "rmse",
   "DATASET": "input_data/DATASET_CMA_CGM_NERVAL_5min.csv",
   "DATASET_CROPPED": "input_data/DATASET_CMA_CGM_NERVAL_5min_cropped.csv",

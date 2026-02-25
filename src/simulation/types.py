@@ -4,7 +4,7 @@ from enum import StrEnum
 from typing import Any, Dict, Optional
 
 import numpy as np
-from sklearn.preprocessing import StandardScaler
+from .model import Scaler
 
 from . import config as sim_config
 
@@ -129,7 +129,7 @@ class SimulationRun:
 	cloud_data: CloudData
 	sim_stats: Dict[str, Any]
 	model_hparams: Dict[str, Any]
-	x_scaler: StandardScaler
-	y_scaler: StandardScaler
+	x_scaler: Scaler
+	y_scaler: Scaler
 	metrics: Optional[Dict[str, Any]] = None
 	viz_info: Optional[Dict[str, Any]] = None
