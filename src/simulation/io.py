@@ -87,8 +87,8 @@ def get_git_info() -> Dict[str, Any]:
 		}
 
 
-def load_dataset(path: str) -> Tuple[np.ndarray, List[str], np.ndarray]:
-	df = pd.read_csv(path)
+def load_dataset() -> Tuple[np.ndarray, List[str], np.ndarray]:
+	df = pd.read_csv(sim_config.DATASET)
 	df.columns = df.columns.str.strip()
 	used_columns = [
 		col.value if isinstance(col, DataCol) else col for col in sim_config.SIMULATION_USED_COLUMNS
@@ -103,7 +103,7 @@ def load_dataset(path: str) -> Tuple[np.ndarray, List[str], np.ndarray]:
 
 
 def load_stream() -> Tuple[np.ndarray, List[str], np.ndarray]:
-	stream, columns, timestamps = load_dataset(sim_config.DATASET)
+	stream, columns, timestamps = load_dataset()
 
 	logger.info(f"Loaded stream shape: {stream.shape}")
 	return stream, columns, timestamps
