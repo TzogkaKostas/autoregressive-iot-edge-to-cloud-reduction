@@ -45,7 +45,8 @@ def setup_environment() -> str:
 
 	logger.info(
 		f"Dataset: {sim_config.DATASET} | p: {sim_config.LAGS_P} | "
-		f"d: {sim_config.THRESHOLD_D} | k: {sim_config.BUFFER_SIZE_K} | seed: {sim_config.SEED}"
+		f"d: {sim_config.THRESHOLD_D} | k: {sim_config.BUFFER_SIZE_K} | seed: {sim_config.SEED} | "
+		f"scaling: {sim_config.SCALING} | metric: {sim_config.DIVERGENCE_METRIC}"
 	)
 	logger.info(f"Simulation directory: {run_dir}")
 	return run_dir

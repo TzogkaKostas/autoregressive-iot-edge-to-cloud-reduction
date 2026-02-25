@@ -38,7 +38,7 @@ def log_debug_info(
 	metric = sim_config.DIVERGENCE_METRIC
 	error_per_var = DIVERGENCE_METRIC_FNS[metric]["per_var"](target, prediction)
 
-	logger.debug(f"t={t} | {metric} of buffer and stream projections (scaled): {error:.6f}")
+	logger.debug(f"t={t} | {metric} of buffer and stream projections (scaling:{sim_config.SCALING}): {error:.6f}")
 	logger.debug(
 		f"t={t} | Projection vs True vector (only first {num_dims} dimensions):\n"
 		f"  Projection[:{num_dims}]: {np.round(prediction[0][:num_dims], 6)}\n"

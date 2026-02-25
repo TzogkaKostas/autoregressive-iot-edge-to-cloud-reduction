@@ -93,6 +93,13 @@ List installed packages:
   uv venv --python 3.12
   uv sync --dev
 
+9)
+-------------------------------------
+python3 run_simulation.py --debug
+or
+python3 run_experiments.py -m
+
+
 Notes
 -----
 - .venv/ is local to this project and should typically be in .gitignore.
