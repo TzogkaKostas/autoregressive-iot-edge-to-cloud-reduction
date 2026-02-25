@@ -1,6 +1,6 @@
 import random
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Tuple
 
 import numpy as np
 from sklearn.multioutput import MultiOutputRegressor
@@ -8,7 +8,7 @@ from sklearn.preprocessing import StandardScaler
 
 from . import config as sim_config
 from .logging import logger
-from .types import CloudData
+from .types import Buffer, CloudData, Stats
 
 DIVERGENCE_METRIC_FNS = {
 	"mae": {
@@ -27,18 +27,7 @@ def random_draw(i: int, k: int) -> bool:
 	return j <= k
 
 
-def update_buffer(
-	buffer: List[np.ndarray],
-	target: np.ndarray,
-	buffer_size_k: int,
-) -> None:
-	if len(buffer) == buffer_size_k:
-		logger.debug(f"Pop buffer(0)")
-		buffer.pop(0)
-	buffer.append(target)
-
-
-def print_debug_info(
+def log_debug_info(
 	t: int,
 	prediction: np.ndarray,
 	target: np.ndarray,
@@ -72,14 +61,13 @@ def compute_error(
 
 def check_projection_divergence(
 	model: MultiOutputRegressor,
-	buffer: List[np.ndarray],
+	buffer: Buffer,
 	lags_p: int,
 	stream_input_scaled: np.ndarray,
-	threshold: float,
 	x_scaler: StandardScaler,
 	y_scaler: StandardScaler,
 ) -> Tuple[bool, float, np.ndarray]:
-	buffer_input = np.array(buffer[-lags_p:]).flatten().reshape(1, -1)
+	buffer_input = np.array(buffer.last_n_values(lags_p)).flatten().reshape(1, -1)
 	buffer_input_scaled = x_scaler.transform(buffer_input)
 
 	buffer_projection_scaled = model.predict(buffer_input_scaled)
@@ -92,18 +80,7 @@ def check_projection_divergence(
 	)
 
 	buffer_projection = y_scaler.inverse_transform(buffer_projection_scaled)
-	return error > threshold, error, buffer_projection
-
-
-def flush_buffer_to_cloud(
-	buffer: List[np.ndarray],
-	start_index: int,
-	cloud_data: CloudData,
-) -> None:
-	for i, x in enumerate(buffer):
-		cloud_data.cloud.append(x)
-		cloud_data.cloud_indices.append(start_index + i)
-	buffer.clear()
+	return error > sim_config.THRESHOLD_D, error, buffer_projection
 
 
 def simulation(
@@ -116,22 +93,18 @@ def simulation(
 
 	lags_p = sim_config.LAGS_P
 	buffer_size_k = sim_config.BUFFER_SIZE_K
-	divergence_threshold = sim_config.THRESHOLD_D
 
-	buffer = list(stream[:buffer_size_k])
+	buffer = Buffer(stream)
 	cloud_data = CloudData(cloud=[], cloud_indices=[])
 
-	num_divergence_checks = 0
-	num_divergences = 0
-	error_sum = 0.0
-	error_max = 0.0
+	stats = Stats()
 
 	for t in range(lags_p + buffer_size_k, len(stream)):
 		input = stream[t - lags_p : t].flatten().reshape(1, -1)
 		target = stream[t].reshape(1, -1)
 
 		if random_draw(t, buffer_size_k):
-			update_buffer(buffer, target.ravel(), buffer_size_k)
+			buffer.update_buffer(t, target.ravel())
 
 		x_scaler.partial_fit(input)
 		y_scaler.partial_fit(target)
@@ -141,33 +114,18 @@ def simulation(
 
 		if len(buffer) >= buffer_size_k:
 			diverged, error, projection = check_projection_divergence(
-				model, buffer, lags_p, input_scaled, divergence_threshold, x_scaler, y_scaler)
-
-			num_divergence_checks += 1
-			error_sum += error
-			if error > error_max:
-				error_max = error
-
-			print_debug_info(t, projection, target.ravel(), diverged, error)
+				model, buffer, lags_p, input_scaled, x_scaler, y_scaler)
 
 			if diverged:
-				num_divergences += 1
-				flush_buffer_to_cloud(buffer, t - len(buffer), cloud_data)
+				cloud_data.flush_buffer(buffer)
+
+			stats.update_stats(error, diverged)
+
+			log_debug_info(t, projection, target.ravel(), diverged, error)
 
 		model.partial_fit(input_scaled, target_scaled)
 
-	flush_buffer_to_cloud(buffer, len(stream) - len(buffer), cloud_data)
+	cloud_data.flush_buffer(buffer, finalize_cloud=True)
+	simulation_stats = stats.finalize(simulation_start)
 
-	simulation_duration = round(time.time() - simulation_start, 3)
-	error_avg = error_sum / num_divergence_checks
-
-	simulation_stats = {
-		"simulation_duration": simulation_duration,
-		"num_divergence_checks": num_divergence_checks,
-		"num_divergences": num_divergences,
-		"error_avg": error_avg,
-		"error_max": error_max,
-	}
-
-	cloud_data.finalize()
 	return cloud_data, simulation_stats

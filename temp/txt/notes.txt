@@ -12,32 +12,34 @@
 
 
 ######################################################
-- try batches instead of partial_fit with 1 datapoint
-- add more possible sgd hyperparams
-- divergence metric (rmse, mae etc)
+- experiments:
+    - run experiments with different model hyperparams
+    - divergence metric (rmse, mae etc)
 
+- try batches instead of partial_fit with 1 datapoint
 - parameter for scaling or not in simulation
-- later try different model hyperparams
 - maybe stationarization?
 
-- maybe some wrappers in simulation for loop
 - refactor start + i in flush_buffer_to_cloud
 - pylinting
-- check if linewidths is really needed
-- docker, venv etc
 - readme
-- read paper to find evaluation
+- make the simulation more realistic. get points one by one by calling a GET/READ value, flush to cloud etc.
 
-# update notebook to show that less features are used
-# experiments with different used columns
-# store results in google colab for stathes? create a reporting tool.
+# - add more possible sgd hyperparams
+# - check if linewidths is really needed
+# - read paper to find evaluation
+# - docker, venv etc -> uv is enough
+# - maybe some wrappers in simulation for loop
+# - update notebook to show that less features are used
+# - experiments with different used columns
+# - store results in google colab for stathes? create a reporting tool.
 # - X - maybe RobustScaler. -> does not support partial_fit
 # - update notebook to show that less features are used
 # - experiments with different used columns
 # - store results in google colab for stathes? create a reporting tool.
 # - paramter for scaling or not in simulation
 # - use non-capilizated words in config.json
-# add n_stream and n_cloud in plots
+# - add n_stream and n_cloud in plots
 # - parallel jobs in hydra
 # - refactor run_dir date. date/hour/ like hydra
 # - create run_experiments.sh file.
