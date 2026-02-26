@@ -12,6 +12,8 @@ CLUSTERING_SCALING_EVAL: null
 DEBUG: true
 FAST: null
 SIMULATION_USED_COLUMNS: null
+SCALING: null
+DIVERGENCE_METRIC: null
 
 hydra:
   run:
@@ -23,6 +25,7 @@ hydra:
   sweeper:
     params:
       LAGS_P: 4
-      BUFFER_SIZE_K: 20
+      BUFFER_SIZE_K: 40
       SEED: 42
-      CLUSTER_K: 2,3,4,5,6
+      CLUSTER_K: 4
+      SCALING: true, false

@@ -14,6 +14,11 @@ dependencies = [
   "statsmodels>=0.14.1",
 ]
 
+[project.optional-dependencies]
+dev = [
+  "ruff",
+]
+
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"

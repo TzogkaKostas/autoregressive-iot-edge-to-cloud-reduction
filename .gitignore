@@ -2,3 +2,4 @@ __pycache__
 config/tmp_config.json
 multirun.yaml
 run_experiments.log
+.venv/
