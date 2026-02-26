@@ -1,6 +1,6 @@
 # MSc Thesis Simulation
 
-Reducing Multivariate IoT Data for Cloud Storage using Autoregression − M.Sc. Thesis Fall 2025
+Edge-to-Cloud Reduction of Multivariate IoT Streams via Autoregression
 
 - Implement an edge-to-cloud reduction scheme for multivariate IoT streams, buffering data at the edge and flushing
   to the cloud only when divergence is detected using autoregression (sklearn SGDRegressor) and CUSUM.

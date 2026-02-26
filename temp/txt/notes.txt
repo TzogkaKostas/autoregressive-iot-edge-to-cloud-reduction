@@ -17,6 +17,13 @@ important results/notes for reporting:
     - run experiments with different model hyperparams
     - divergence metric (rmse, mae etc)
 
+rename repo name
+update readme  
+    title
+    description
+    config.json explain
+    command to install and run
+
 - try batches instead of partial_fit with 1 datapoint
 - maybe stationarization?
 
