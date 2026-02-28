@@ -50,7 +50,7 @@
   ],
   "RUN_DIR": null,
   "FAST": false,
-  "DEBUG": false,
+  "DEBUG": true,
   "SIMULATIONS_DIR": "../msc_thesis_experiments/experiments",
   "RUN_LOG_FILENAME": "run.log",
   "CLOUD_FILENAME": "cloud.csv",

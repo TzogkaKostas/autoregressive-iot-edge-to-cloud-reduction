@@ -25,6 +25,7 @@ important results/notes for reporting:
 - setup ruff, pylinting
 - is run_exper needed? or can be merged to run_sim
 - make the simulation more realistic. get points one by one by calling a GET/READ value, flush to cloud etc.
+- clean temp
 
 # - update readme  
 # - rename repo name

@@ -9,11 +9,11 @@ LEARNING_RATE: null
 ETA0: null
 CLUSTER_K: null
 CLUSTERING_SCALING_EVAL: null
-DEBUG: true
 FAST: null
 SIMULATION_USED_COLUMNS: null
 SCALING: null
 DIVERGENCE_METRIC: null
+DEBUG: true
 
 hydra:
   run:
@@ -31,4 +31,3 @@ hydra:
       LEARNING_RATE: invscaling,adaptive
       ETA0: 0.0005,0.001,0.01
       CLUSTER_K: 3,4,5
-      DEBUG: true
