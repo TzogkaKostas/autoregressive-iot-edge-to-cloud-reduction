@@ -17,20 +17,26 @@ important results/notes for reporting:
     - run experiments with different model hyperparams
     - divergence metric (rmse, mae etc)
 
-rename repo name
-update readme  
-    title
-    description
-    config.json explain
-    command to install and run
 
+- find complexity 
 - try batches instead of partial_fit with 1 datapoint
 - maybe stationarization?
 
-- pylinting
-- readme
+- setup ruff, pylinting
+- is run_exper needed? or can be merged to run_sim
 - make the simulation more realistic. get points one by one by calling a GET/READ value, flush to cloud etc.
 
+# - update readme  
+# - rename repo name
+    # add a paragraph under run sim like in run expe. same structure
+    # config.json explain
+    # command to install and run simulation and experiments
+    # explain better how to run sim/exp
+    # add egg folder in gitignore
+    # refactor .toml->title
+# - readme
+# - readme: title
+# - readme: description
 # - parameter for scaling or not in simulation
 # - refactor start + i in flush_buffer_to_cloud
 # - add more possible sgd hyperparams

@@ -1,7 +1,7 @@
 [project]
-name = "msc-thesis-simulation"
+name = "autoregressive-iot-edge-to-cloud-reduction"
 version = "0.1.0"
-description = "MSc thesis."
+description = "This repository contains a simulation of an edge-to-cloud reduction scheme for multivariate IoT streams. A buffer at the edge maintains synopses of the stream. An autoregressive model is used to detect divergence between the stream and the buffer. When the divergence exceeds a threshold, the buffer is flushed to the cloud."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

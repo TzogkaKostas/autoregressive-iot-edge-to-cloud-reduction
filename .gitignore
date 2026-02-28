@@ -3,3 +3,4 @@ config/tmp_config.json
 multirun.yaml
 run_experiments.log
 .venv/
+autoregressive_iot_edge_to_cloud_reduction.egg-info
