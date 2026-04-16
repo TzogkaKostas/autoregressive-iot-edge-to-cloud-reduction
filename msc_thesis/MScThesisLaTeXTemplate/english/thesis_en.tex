@@ -48,7 +48,7 @@
     unicode=true,                     % non-Latin characters in bookmarks
     pdffitwindow=true,                % page fit to window when opened
     pdfnewwindow=true,                % links in new window
-    pdfkeywords={edge computing, IoT, autoregression, online learning, clustering},  % list of keywords
+    pdfkeywords={edge computing, IoT, vector autoregression, VAR, online learning, clustering},  % list of keywords
     colorlinks=true,                  % false: boxed links; true: colored links
     linkcolor=black,                  % color of internal links
     citecolor=black,                  % color of links to bibliography
@@ -66,6 +66,16 @@
 \usepackage{lscape}
 \usepackage{subcaption}
 \usepackage{listings}
+\lstdefinestyle{pseudocode}{
+    basicstyle=\ttfamily\small,
+    numbers=left,
+    numberstyle=\tiny,
+    frame=single,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    tabsize=2
+}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%% User-specific configuration %%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -166,9 +176,11 @@
 \keywordsGr{λίστα, λέξεων-κλειδιών}
 
 \abstractEn{%
-    This thesis presents an online edge-to-cloud reduction framework for multivariate IoT streams.
-    An edge buffer maintains representative data points, while an autoregressive multi-output model compares stream and buffer projections.
-    When the projection divergence exceeds a configurable threshold, buffered data are flushed to the cloud.
+    This thesis presents an online edge-to-cloud reduction mechanism for multivariate IoT streams.
+    A bounded buffer at the edge maintains a compact synopsis of the stream instead of forwarding every observed data point.
+    An online Vector Autoregression (VAR) mechanism predicts the next vector from both the recent stream context and the recent buffer context.
+    The VAR mechanism is implemented as a multi-output SGD model so that it can be updated incrementally during stream processing.
+    As long as the divergence between the two projected next-step vectors stays below a configurable threshold, the buffer is treated as a valid synopsis; when the threshold is exceeded, the buffer is flushed to the cloud and a new epoch begins.
     The implementation includes reproducible experiment management, clustering-based evaluation (ARI/NMI), and PCA visual diagnostics.
     Experiments on a 29-variable vessel dataset show that high structural similarity can be preserved with very small cloud subsets, while revealing sensitivity to lag order, thresholding, random seeds, and feature selection.
     The results highlight both the potential and the limitations of clustering-only validation for communication-efficient stream reduction.
@@ -178,7 +190,7 @@
 % Subject area and keywords in English
 %
 \subjectAreaEn{Edge Computing and Multivariate IoT Stream Reduction}
-\keywordsEn{edge computing, IoT streams, autoregression, online learning, clustering}
+\keywordsEn{edge computing, IoT streams, Vector Autoregression, VAR, online learning, clustering}
 
 %
 % Inscription page (insc)
@@ -218,38 +230,200 @@
 
 \section{Problem statement and motivation}
 
-Modern IoT deployments continuously generate high-volume multivariate streams, while edge devices have strict bandwidth and compute constraints.
-Sending every observation to the cloud is costly, especially when the objective is to preserve global behavior rather than every individual point.
-This thesis studies an edge-to-cloud reduction mechanism where the edge keeps a buffer of representative points and transmits data to the cloud only when model-based divergence indicates that the local synopsis no longer reflects the live stream.
+Modern IoT infrastructures consist of connected physical objects equipped with sensing, processing, software, and communication capabilities.
+These devices exchange data with other devices and remote services over the Internet or private networks, producing continuous measurements and status updates from the physical environment.
+In many deployments, this produces large data streams that are ultimately intended for cloud platforms or CDN storage layers.
+As the volume of generated data increases, sending all raw observations becomes expensive because it consumes bandwidth, requires storage capacity, increases processing load on central services, and creates scalability pressure across the edge-to-cloud data path.
+
+The central goal is therefore to find a way to reduce big data into small data before cloud or CDN storage, while preserving its usability and interpretability.
+This reduction should take place close to the data source, such as on IoT edge devices or CDN edge servers, and must remain computationally feasible under the resource constraints of edge infrastructure.
 
 \section{Thesis objective}
 
-The objective is to implement and evaluate an online, autoregression-based pipeline for reducing cloud traffic in multivariate IoT time series while preserving structural similarity between full-stream and cloud-only data.
-The implementation is fully reproducible and configurable through JSON/Hydra-based experiments.
+The objective of the thesis is to design, implement, and evaluate an online edge-to-cloud reduction mechanism for multivariate IoT time series.
+The mechanism is designed to reduce the amount of data stored in the cloud while preserving the structural characteristics of the original full stream in the reduced cloud data.
+
+The thesis follows the idea that, instead of forwarding every data point, the edge can maintain a compact synopsis of the stream.
+An autoregressive model is then used to compare the next-step projection derived from the live stream with the next-step projection derived from the buffer.
+If their divergence stays below the threshold, the buffer is kept as the active synopsis of the stream.
+If their divergence exceeds a threshold, the edge flushes the buffer to the cloud and a new epoch begins.
+
+To implement this idea, the main design choice is to use an online Vector Autoregression (VAR) mechanism as the decision criterion for buffer flushing.
+The VAR model is trained online with SGD, which allows its parameters to be updated incrementally as stream data arrive.
+This avoids repeated full-history fitting and keeps the method computationally feasible for edge execution.
+The VAR formulation is also aligned with the multivariate nature of the data, where each stream data point contains several variables.
+
+The evaluation of the thesis focuses on the trade-off introduced by this mechanism.
+It examines how much data is finally stored in the cloud, whether the reduced cloud data preserves the structure of the original stream, and how this behavior changes under different mechanism configurations.
+This connects the reduction objective with the practical question of whether meaningful analysis can still be performed after the cloud receives only flushed buffer contents.
+
+\section{High-level approach overview}
+
+The proposed system follows an edge/cloud architecture.
+The edge receives multivariate stream data points sequentially and maintains a bounded buffer that acts as the current synopsis.
+The buffer is not sent to the cloud periodically.
+Instead, buffer flushing is event-driven: the edge sends the buffer to the cloud only when the autoregressive projection of the buffer no longer matches the autoregressive projection of the live stream.
+
+Each flush closes the current epoch.
+After the flush, the cloud has received another synopsis batch, while the edge starts accumulating a new buffer for the next epoch.
+Over a complete run, the cloud dataset is therefore the concatenation of all flushed buffers, not the full original stream.
+The effectiveness of the mechanism is judged by comparing this reduced cloud dataset with the original stream.
+
+The approach is intentionally designed around bounded edge memory, sequential processing, and event-driven buffer flushing.
+It operates on multivariate vectors and uses divergence between online SGD-trained VAR projections as the signal for deciding when the current synopsis is no longer adequate.
+Detailed background for this design is presented in Chapter 2, methodology in Chapter 4, and implementation details in Chapter 5.
 
 \section{Main contributions}
 
 \begin{itemize}
-    \item Design and implementation of an end-to-end edge simulation with online learning, divergence checks, and event-driven buffer flushing.
+    \item Formulation of edge-side synopsis maintenance for multivariate IoT vector streams.
+    \item Definition of an online VAR-projection divergence criterion for event-driven buffer flushing.
+    \item Design and implementation of an end-to-end edge-side reduction mechanism with online learning, projection checks, epoch boundaries, and event-driven buffer flushing.
     \item Integration of reproducibility mechanisms (seed control, run metadata, Git snapshot, per-run artifacts).
+    \item Definition of an experiment protocol where each experiment consists of multiple independent executions of the implemented mechanism under different parameter settings.
     \item Quantitative evaluation with clustering-based metrics (ARI, NMI, cluster coverage, storage ratio) and visual diagnostics (PCA cluster plots).
     \item Broad sensitivity analysis over lag order, buffer size, divergence threshold, learning-rate schedules, random seeds, and feature subsets.
 \end{itemize}
 
+\section{Thesis roadmap}
+
+The thesis is organized as follows:
+\begin{itemize}
+    \item Chapter 2 presents foundational background on IoT edge systems, edge/cloud reduction architecture, time-series modeling, GD/SGD optimization, and online training.
+    \item Chapter 3 reviews related work and positions the thesis contribution.
+    \item Chapter 4 formalizes the methodology and algorithmic design.
+    \item Chapter 5 documents the Python implementation and reproducibility workflow.
+    \item Chapter 6 reports exploratory data analysis and stationarity diagnostics.
+    \item Chapter 7 defines the experimental setup, dataset usage, and metrics.
+    \item Chapter 8 introduces the evaluation framework and reporting artifacts.
+    \item Chapter 9 presents selected quantitative results, sensitivity outcomes, interpretation of the main findings, and validity/practical discussion.
+    \item Chapter 10 concludes and outlines future work.
+\end{itemize}
+
 \chapter{BACKGROUND} \label{background}
+
+\section{IoT systems and edge computing context}
+
+The Internet of Things (IoT) refers to distributed sensing and actuation infrastructures where physical assets continuously generate telemetry and status signals.
+In many domains, streams are produced at high frequency and across many variables, creating sustained pressure on network links, storage systems, and cloud-side analytics services.
+
+Edge computing addresses this pressure by moving part of the computation near the data source.
+Instead of forwarding all raw observations, an edge node can perform filtering, summarization, and event detection, then transmit only selected information to cloud storage or downstream services.
+This architectural shift is especially relevant when latency, bandwidth, and cloud cost are all first-order constraints.
 
 \section{Edge-to-cloud reduction model}
 
 The implemented architecture follows a standard edge/cloud split:
 \begin{itemize}
-    \item The \textbf{edge} observes the multivariate stream, updates a fixed-size buffer, and runs online forecasting.
-    \item The \textbf{cloud} receives only flushed buffer batches, not the full stream.
+    \item the \textbf{edge} observes the multivariate stream, updates a fixed-size buffer, and runs online forecasting,
+    \item the \textbf{cloud} receives only flushed buffer batches, not the full stream.
 \end{itemize}
 
-The mechanism is event-driven: cloud uploads occur only when divergence exceeds a threshold.
+The mechanism is event-driven: cloud uploads occur only when the next-step projection induced by the stream and the next-step projection induced by the synopsis diverge beyond a threshold.
 This converts continuous transmission into sparse, informative synchronization events.
+Conceptually, this aligns with edge-computing strategies that transform high-rate streams into compact synopses before they are stored in central cloud/CDN systems\cite{bib:safaridis2025}.
+The operational benefit is twofold: lower transmission/storage load and tighter control of when cloud-side analysis should be re-synchronized with edge observations.
 
-\section{Online autoregressive forecasting}
+An additional conceptual tool used in prior reduction schemes is the notion of \emph{epochs}, i.e., temporal segments between synchronization events.
+Although the present implementation does not explicitly materialize epochs as separate objects, each divergence-triggered flush effectively induces an epoch boundary in the stream.
+This interpretation is useful for analyzing stability, trigger frequency, and compression behavior over time.
+
+\section{Reservoir sampling and Algorithm R}
+
+When stream length is large or unknown in advance, a common strategy for bounded-memory representativeness is reservoir sampling.
+Algorithm R (Vitter)\cite{bib:vitter1985} maintains a sample of fixed size \(k\) while scanning the stream once:
+\begin{itemize}
+    \item initialize the reservoir with the first \(k\) items,
+    \item for each subsequent item at position \(i\), draw a random index \(j\) uniformly,
+    \item keep the new item only if the draw falls inside the reservoir range.
+\end{itemize}
+In its canonical form, Algorithm R performs random replacement inside the reservoir and yields an unbiased inclusion probability over seen items.
+
+The present thesis uses the same stochastic-admission principle through \texttt{random\_draw} in the online processing loop.
+If an incoming point is admitted, the edge buffer updates under fixed capacity.
+Operationally, this creates an Algorithm-R-inspired representative update mechanism that avoids deterministic periodic uploads while preserving bounded memory at the edge.
+
+\section{Time-series characteristics in IoT data}
+
+IoT telemetry is inherently temporal and often multivariate.
+Typical properties include autocorrelation, non-stationarity, seasonality, trend, abrupt shifts, and variable-specific noise patterns.
+In practical deployments, different variables may drift at different rates, making global fixed-threshold periodic policies difficult to tune.
+
+For this reason, stream-reduction methods must be evaluated not only by compression rate but also by the extent to which temporal structure and inter-variable relationships are preserved after reduction.
+This requirement motivates the use of model-aware synchronization criteria and structure-oriented evaluation metrics.
+
+\section{Vector Autoregression (VAR) fundamentals}
+
+Autoregression models the current observation as a function of past observations.
+Vector Autoregression (VAR) extends this idea to multivariate time series: each time step is represented by a vector \(\mathbf{x}_t\), and the model predicts the next vector from lagged versions of all variables.
+The lag order \(p\) controls how far back the model observes.
+Larger \(p\) may capture richer temporal dynamics but increases input dimensionality and can reduce robustness when noise or regime changes are strong.
+
+In a classical VAR(\(p\)) model, the current vector is expressed as:
+\[
+\mathbf{x}_t=\mathbf{c}+A_1\mathbf{x}_{t-1}+A_2\mathbf{x}_{t-2}+\cdots+A_p\mathbf{x}_{t-p}+\mathbf{e}_t,
+\]
+where \(A_i\) are coefficient matrices that capture temporal and cross-variable dependencies, \(\mathbf{c}\) is an intercept vector, and \(\mathbf{e}_t\) is an error vector.
+In this thesis, VAR is not used primarily for long-horizon forecasting.
+Its main role is to create a shared predictive space where stream-context and buffer-context behavior can be compared online via divergence metrics.
+Because standard VAR implementations are commonly batch-oriented, the implemented mechanism uses SGD-trained multi-output linear models to approximate the VAR mapping incrementally.
+
+\section{Lag order and temporal memory}
+
+A \emph{lag} is a delayed version of a signal.
+For example, \(x_{t-1}\) is the previous value, \(x_{t-2}\) is two steps back, and so on.
+In multivariate streams, lagged inputs are created for each variable and concatenated into a single feature vector.
+
+The lag order \(p\) defines the temporal memory of the model:
+\begin{itemize}
+    \item small \(p\) captures short-term dynamics with lower complexity,
+    \item large \(p\) can capture longer dependencies but increases input dimensionality and sensitivity to noise.
+\end{itemize}
+For \(m\) variables, the VAR input size grows as \(m \times p\), which directly affects online update cost.
+Thus, \(p\) is not only a statistical parameter but also a systems parameter in edge settings.
+
+In this thesis, \(p\) is treated as a first-class control variable because it influences both representation quality and resource behavior.
+It also interacts with buffer capacity \(k\): higher \(p\) requires more recent history to form valid lag windows before prediction and divergence checks.
+
+\section{Gradient descent}
+
+Gradient Descent (GD) is an iterative optimization method used to fit model parameters by minimizing a loss function.
+Given a model with parameters \(\theta\), a dataset of \(N\) training examples, and a loss function \(\ell\), the empirical objective can be written as:
+\[
+J(\theta)=\frac{1}{N}\sum_{i=1}^{N}\ell\!\left(f_{\theta}(\mathbf{x}_i),\mathbf{y}_i\right).
+\]
+GD updates the parameters in the opposite direction of the gradient of the objective:
+\[
+\theta^{(r+1)}=\theta^{(r)}-\eta\nabla_{\theta}J\!\left(\theta^{(r)}\right),
+\]
+where \(r\) denotes the optimization iteration and \(\eta\) is the learning rate.
+The gradient is computed with respect to the full training dataset, which can provide stable updates but requires access to all data during each optimization step.
+This is suitable for offline batch training, but it becomes expensive when data arrive continuously and the full history cannot be repeatedly revisited.
+
+\section{Stochastic gradient descent}
+
+Stochastic Gradient Descent (SGD) modifies GD by updating the parameters using one training example, or a small mini-batch, at a time.
+For a single incoming example \((\mathbf{x}_t,\mathbf{y}_t)\), the update is:
+\[
+\theta_{t+1}=\theta_t-\eta_t\nabla_{\theta}\ell\!\left(f_{\theta_t}(\mathbf{x}_t),\mathbf{y}_t\right),
+\]
+where \(\eta_t\) is the learning rate at time \(t\).
+Because each update uses only a small amount of data, SGD is computationally lightweight and can start improving the model before the full dataset is available.
+Its updates are noisier than full GD updates, but this trade-off is often acceptable in streaming systems where low latency and bounded memory are more important than exact batch optimization.
+Learning-rate schedules, such as \texttt{invscaling} or \texttt{adaptive}, control how aggressively the parameters change over time and therefore influence model stability.
+
+\section{Online training in streaming settings}
+
+Online training updates a model incrementally as new data arrive.
+Instead of fitting once on a complete static dataset, the model receives a sequence of examples and adapts after each step or after small batches.
+This paradigm is appropriate for IoT and edge-stream settings because the stream may be long, the full history may be unavailable or too expensive to store, and the underlying process may change over time.
+
+In this thesis, online training is implemented through SGD using \texttt{SGDRegressor} and \texttt{partial\_fit}.
+At each time step, lagged observations form the input vector, the next observation forms the target vector, and the model parameters are updated incrementally.
+This enables the VAR mechanism to adapt while the stream is being processed, without retraining from scratch after every new observation.
+The same online principle is also used for scaling when enabled, through incremental updates of the input and output scalers.
+
+\section{Online VAR forecasting}
 
 Let \(\mathbf{x}_t \in \mathbb{R}^m\) be the multivariate observation at time \(t\).
 For lag order \(p\), the model input is:
@@ -258,110 +432,595 @@ For lag order \(p\), the model input is:
 \]
 flattened before regression.
 The target is \(\mathbf{x}_t\).
-The implementation uses \texttt{MultiOutputRegressor(SGDRegressor)} with \texttt{partial\_fit}, enabling fully online training.
+The online VAR implementation uses \texttt{MultiOutputRegressor(SGDRegressor)} with \texttt{partial\_fit}, enabling fully online training.
+This choice prioritizes incremental adaptation, low computational overhead, and reproducibility in long-running streams.
+Unlike batch retraining, \texttt{partial\_fit} updates the model at each step and allows the predictive state to follow gradual concept drift without reprocessing the full history.
+At runtime, this same online VAR model is queried twice at each eligible step: once using the lagged stream vector and once using the lagged synopsis vector.
+The reduction decision is then based on the distance between these two next-step predictions rather than on a direct raw-space comparison between stream points and buffered points.
+
+The model is intentionally simple and linear.
+The thesis does not claim linear VAR is universally optimal; instead, it uses it as a transparent and efficient baseline for studying the synchronization logic itself.
+This separation is important: improvements in model class can be explored later without changing the overall edge-to-cloud control architecture.
 
 \section{Divergence criterion}
 
-At each eligible step, the model predicts:
+At each eligible step, the same online VAR model receives two different lagged inputs:
 \begin{itemize}
-    \item a \emph{stream projection} from the latest stream window,
-    \item a \emph{buffer projection} from the latest buffer window.
+    \item the latest \emph{stream lag vector}, formed from the most recent \(p\) observations of the live stream,
+    \item the latest \emph{buffer lag vector}, formed from the most recent \(p\) observations currently stored in the edge synopsis.
 \end{itemize}
-Divergence is computed on scaled projections via RMSE or MAE:
+The model then produces two next-step projections:
+\[
+\hat{\mathbf{x}}^{(s)}_t=f_{\theta}\!\left(\mathbf{z}^{(s)}_t\right),
+\qquad
+\hat{\mathbf{x}}^{(b)}_t=f_{\theta}\!\left(\mathbf{z}^{(b)}_t\right),
+\]
+where \(\mathbf{z}^{(s)}_t\) and \(\mathbf{z}^{(b)}_t\) are the stream and buffer lag vectors, respectively.
+Divergence is computed on these scaled projections via RMSE or MAE:
 \[
 e_t=\mathrm{RMSE}\left(\hat{\mathbf{x}}^{(s)}_t,\hat{\mathbf{x}}^{(b)}_t\right)
-\quad \text{or} \quad
+\quad \mathrm{or} \quad
 e_t=\mathrm{MAE}\left(\hat{\mathbf{x}}^{(s)}_t,\hat{\mathbf{x}}^{(b)}_t\right).
 \]
-If \(e_t > d\) (threshold \(d\)), the full edge buffer is flushed to the cloud.
+As long as the divergence between the two projected next-step vectors stays below the threshold, the current buffer is treated as a faithful synopsis of the stream.
+If \(e_t > d\) (threshold \(d\)), the stream and synopsis are considered to have diverged, and the full edge buffer is flushed to the cloud.
 
-\section{Dataset characteristics and stationarity}
-
-The default dataset contains \(m=29\) vessel-related variables sampled every 5 minutes.
-Exploratory diagnostics in the repository include:
-\begin{itemize}
-    \item per-variable statistics and rolling moments,
-    \item first/second differences,
-    \item autoregressive residual profiles,
-    \item ADF/KPSS stationarity checks.
-\end{itemize}
-Joint ADF/KPSS analysis shows that only a small subset of variables is clearly stationary, while many exhibit trend or seasonal effects.
-This motivates adaptive online modeling and careful feature-subset experimentation.
+In statistics-driven stream-reduction literature, divergence is often defined through differences between running stream statistics and synopsis statistics (e.g., mean/standard deviation or coefficient-of-variation gaps), with constant-time updates supported by online estimators such as Welford's method\cite{bib:welford1962,bib:safaridis2025}.
+In contrast, this thesis adopts a \emph{predictive} divergence signal.
+Instead of comparing raw summary moments only, it compares model outputs conditioned on stream and buffer contexts.
+This allows the trigger mechanism to react to context-dependent differences that may not be visible in simple first/second-order summaries.
 
 \chapter{RELATED WORK} \label{related_work}
+
+\section{Change detection and CUSUM perspective}
+
+Change detection is closely related to synchronization logic in edge-to-cloud stream systems.
+CUSUM-style methods\cite{bib:page1954} are classical sequential techniques that accumulate evidence of distributional change and trigger alarms when cumulative deviation exceeds a decision boundary.
+They are widely used when early detection of shifts is critical.
+
+The divergence mechanism in this thesis can be interpreted as a model-driven trigger with similar intent: identify moments when edge synopsis and live stream are no longer aligned.
+Although a full CUSUM detector is not integrated in the current implementation, CUSUM provides an important conceptual baseline and a concrete extension path for future adaptive trigger design.
 
 \section{Stream summarization and clustering-oriented validation}
 
 The project evaluates representativeness with clustering consistency between full stream and cloud-only data.
+Reservoir-sampling-based summarization\cite{bib:vitter1985} provides an important baseline in this area due to simplicity, unbiased sampling behavior, and low memory cost.
+The recent edge synopsis approach in\cite{bib:safaridis2025} demonstrates this direction with strong compression and distributional similarity in univariate settings.
+The present thesis builds on the same reduction philosophy but evaluates a multivariate, model-triggered alternative.
+
 K-means is used as the main clustering baseline due to simplicity and scalability\cite{bib:k_means_clustering_algorithm}.
 Alternative density- and hierarchy-based approaches such as DBSCAN\cite{bib:dbscan}, OPTICS\cite{bib:optical_clustering}, and HDBSCAN\cite{bib:McInnes2017} provide relevant context for future extensions, especially when cluster shape assumptions differ from spherical partitions.
 
 \section{Positioning of this work}
 
-Compared to offline compression or batch retraining pipelines, this implementation focuses on:
+Compared to offline compression or batch retraining workflows, this implementation focuses on:
 \begin{itemize}
     \item online updates (\texttt{partial\_fit}) without full retraining,
     \item threshold-driven synchronization between edge and cloud,
     \item reproducible experiment sweeps across model and system parameters.
 \end{itemize}
-Hence, the work is positioned at the intersection of online time-series learning and communication-efficient edge analytics.
+Relative to prior edge synopsis work\cite{bib:safaridis2025}, the contribution here is positioned along three axes:
+\begin{itemize}
+    \item \textbf{data scope:} from primarily univariate monitoring to multivariate stream modeling,
+    \item \textbf{trigger logic:} from statistic-divergence triggers to model-projection divergence triggers,
+    \item \textbf{evaluation lens:} from histogram-distribution similarity to clustering-consistency and sensitivity analysis.
+\end{itemize}
+Hence, the work is positioned at the intersection of online time-series learning, stream summarization, and communication-efficient edge analytics.
 
-\chapter{IMPLEMENTATION} \label{implementation}
+\chapter{METHODOLOGY} \label{methodology}
 
-\section{Repository structure and execution flow}
+\section{Problem formulation}
+
+Let \(\mathcal{S}=\{\mathbf{x}_t\}_{t=1}^T\) be the full stream and \(\mathcal{C}\subseteq\mathcal{S}\) the subset transmitted to cloud storage.
+The objective is to minimize storage and transmission volume:
+\[
+\min \frac{|\mathcal{C}|}{|\mathcal{S}|},
+\]
+while preserving structural similarity between stream-level and cloud-level behavior according to clustering-based metrics.
+
+\section{System variables and control parameters}
+
+The mechanism is governed by three core controls:
+\begin{itemize}
+    \item lag order \(p\): temporal context for VAR prediction,
+    \item buffer size \(k\): number of representative edge points retained,
+    \item divergence threshold \(d\): event trigger for cloud synchronization.
+\end{itemize}
+The method requires the feasibility constraint \(k>p\), so the buffer always contains enough points to form lagged windows.
+At time \(t\), two lagged vectors are formed:
+\begin{itemize}
+    \item a \emph{stream vector} containing the most recent \(p\) observations of the live stream,
+    \item a \emph{buffer/synopsis vector} containing the most recent \(p\) observations currently retained at the edge.
+\end{itemize}
+The same online SGD-trained VAR model is applied to both vectors in order to predict their next values.
+These two predicted vectors, or projections, are then compared.
+If their divergence stays below threshold \(d\), the buffer is assumed to be a good representation of the stream; if it exceeds \(d\), a synchronization event is triggered.
+
+\section{Edge buffer update and synchronization policy}
+
+The edge maintains a fixed-size buffer and updates it online with probabilistic replacement.
+The synchronization decision is therefore predictive rather than purely descriptive: it is based on the disagreement between the next-step projection of the live stream and the next-step projection of the current synopsis.
+When this projection divergence exceeds \(d\), the complete current buffer is flushed to cloud storage as a synchronization event.
+Conceptually, this means that the synopsis is kept at the edge for as long as it continues to predict stream behavior in a similar way to the live stream itself.
+This policy transforms continuous upload into sparse event-driven upload while still reacting to local distribution changes.
+From a methodological perspective, the stream can therefore be partitioned into \emph{epochs}, where each epoch denotes the interval between two consecutive synchronization events.
+An epoch begins immediately after a flush (or at stream initialization) and ends when the next divergence-triggered flush occurs.
+This abstraction is useful because it turns the reduction mechanism into a sequence of locally stable periods separated by explicit re-synchronization points.
+
+\section{Conceptual algorithmic workflow}
+
+The method operates through the following high-level stages:
+\begin{enumerate}
+    \item Initialize the edge buffer with the first \(k\) observations.
+    \item Build an initial predictive state from lagged windows of length \(p\).
+    \item For each subsequent time step:
+    \begin{itemize}
+        \item update the buffer using stochastic admission under fixed capacity,
+        \item form a lagged stream vector and a lagged buffer/synopsis vector,
+        \item use the same online VAR model to predict the next vector from each input,
+        \item compare the two projected next-step vectors and compute divergence \(e_t\),
+        \item if \(e_t>d\), terminate the current epoch, synchronize the buffer to cloud, and begin a new epoch,
+        \item update the VAR model with the newest observation.
+    \end{itemize}
+    \item At the end of the stream, synchronize any remaining buffer contents.
+    \item Evaluate representativeness and compression on the resulting cloud subset.
+\end{enumerate}
+
+The following pseudocode summarizes one complete execution of the mechanism at the methodological level:
+
+\begin{lstlisting}[style=pseudocode,caption={High-level edge-to-cloud reduction procedure for one run},label={lst:reduction_procedure}]
+ALGORITHM EdgeToCloudReduction(S, p, k, d)
+INPUT:
+  S: multivariate stream
+  p: lag order
+  k: edge-buffer capacity
+  d: divergence threshold
+OUTPUT:
+  C: cloud-transmitted subset
+  run statistics
+
+1  Initialize edge buffer B with the first k observations of S
+2  Initialize cloud subset C <- empty
+3  Initialize epoch counter r <- 1
+4  Initialize the online VAR model from available lagged history
+5  FOR each new observation x_t in the remaining stream DO
+6      Update B using bounded stochastic admission
+7      IF valid stream and buffer lag windows exist THEN
+8          Build lagged stream vector z_s and lagged buffer vector z_b
+9          Predict next stream vector xhat_s <- f_theta(z_s)
+10         Predict next buffer vector xhat_b <- f_theta(z_b)
+11         Compute divergence e_t between xhat_s and xhat_b
+12         IF e_t <= d THEN
+13             Treat B as a valid synopsis of the stream
+14         ELSE
+15             Synchronize the current buffer B to C
+16             Record a divergence event and close epoch r
+17             Start a new epoch r <- r + 1
+18         END IF
+19     END IF
+20     Update the online model with the newest lagged input-output pair
+21 END FOR
+22 Synchronize any remaining buffer contents to C
+23 Return C together with synchronization and evaluation statistics
+\end{lstlisting}
+
+The full software realization, runtime mechanics, and artifact generation are described in Chapter~\ref{implementation}.
+
+\section{Evaluation protocol and validity considerations}
+
+Methodologically, each run is evaluated by comparing the full stream \(\mathcal{S}\) with the transmitted subset \(\mathcal{C}\).
+The evaluation is designed around three complementary dimensions:
+\begin{itemize}
+    \item \textbf{representation quality:} whether structure in \(\mathcal{S}\) is preserved in \(\mathcal{C}\),
+    \item \textbf{compression effectiveness:} how small \(\mathcal{C}\) is relative to \(\mathcal{S}\),
+    \item \textbf{operational behavior:} how frequently divergence checks and synchronizations occur, and therefore how long or short the induced epochs are.
+\end{itemize}
+
+The methodological objective is joint interpretation, not single-metric optimization.
+In particular, high clustering agreement alone is not treated as sufficient evidence of fidelity if it is not accompanied by plausible compression and trigger behavior.
+Epoch behavior is part of this interpretation: very short epochs may indicate over-sensitive synchronization, while very long epochs may suggest missed behavioral changes.
+
+The full operational protocol, including clustering procedure, metric computation flow, and evaluation pseudocode, is presented in Chapter~\ref{evaluation_framework}.
+
+\chapter{PYTHON IMPLEMENTATION} \label{implementation}
+
+\section{Codebase organization}
 
 The implementation is organized as follows:
 \begin{itemize}
-    \item \texttt{run\_simulation.py}: single-run entry point.
+    \item single-run entry script: starts one execution from a concrete configuration.
     \item \texttt{run\_experiments.py}: Hydra multirun launcher.
-    \item \texttt{src/simulation}: configuration, I/O, model, simulation loop, logging.
+    \item runtime source package: configuration, I/O, model, online processing loop, logging.
     \item \texttt{src/evaluation}: clustering-based evaluation and metrics.
     \item \texttt{src/visualization}: PCA-based stream/cloud cluster plots.
     \item \texttt{src/data\_analysis}: stationarity tests and variable-level statistics/plots.
 \end{itemize}
 
-\section{Configuration and reproducibility}
+\section{Runtime execution flow}
 
-The default configuration (\texttt{config/config.json}) exposes key controls:
-lag order \(p\), buffer size \(k\), threshold \(d\), seed, learning-rate schedule, initial learning rate \(\eta_0\), scaling toggle, metric type, and clustering/evaluation options.
-Hydra sweeps (\texttt{config/sweep.yaml}) support automatic multirun experimentation.
-Reproducibility is ensured by synchronizing Python, NumPy, and hash seeds and by storing Git metadata per run.
-
-\section{Core simulation algorithm}
-
-The implemented loop can be summarized in five stages:
+Single-run execution starts from the repository's single-run entry script and delegates to the runtime orchestration module.
+The runtime sequence is:
 \begin{enumerate}
-    \item Initialize buffer with the first \(k\) stream points.
-    \item Train the initial online autoregressive model using windows of length \(p\).
-    \item For each new time step:
-    \begin{itemize}
-        \item update buffer probabilistically (\texttt{random\_draw}),
-        \item update scalers (\texttt{partial\_fit}) and transform inputs/targets,
-        \item compare stream and buffer projections,
-        \item flush buffer when \(e_t>d\),
-        \item update model via \texttt{partial\_fit}.
-    \end{itemize}
-    \item Flush any remaining buffer data at the end.
-    \item Evaluate and save results.
+    \item load and apply configuration with optional CLI overrides,
+    \item seed all random generators for reproducibility,
+    \item create run directory and configure logging,
+    \item load dataset and initialize model/scalers,
+    \item execute the online processing loop and produce cloud data,
+    \item evaluate clustering consistency,
+    \item save artifacts and append run summary.
 \end{enumerate}
+The system also supports command-line overrides (e.g., \texttt{-p}, \texttt{-k}, \texttt{-d}, \texttt{--seed}, \texttt{--dataset}, \texttt{--fast}, \texttt{--debug}) on top of the base JSON configuration.
 
-\section{Saved artifacts}
+\section{Hydra framework integration}
 
-Each run creates a timestamped folder containing:
-\texttt{cloud.csv}, \texttt{run\_info.json}, \texttt{config.json}, \texttt{run.log}, and clustering plots.
-A cross-run \texttt{summary.csv} accumulates the most important metrics.
+Experiment orchestration is built on the Hydra framework through \texttt{run\_experiments.py}.
+The script is decorated with \texttt{@hydra.main(config\_path="config", config\_name="sweep")} and reads \texttt{config/sweep.yaml} as the sweep specification.
+Hydra then materializes parameter combinations from \texttt{hydra.sweeper.params} and executes one run per configuration when invoked with multirun mode (\texttt{-m}).
 
-\chapter{EXPERIMENTS} \label{experiments}
+In this implementation, Hydra-generated values are converted to a plain dictionary (\texttt{OmegaConf.to\_container}), merged with the baseline \texttt{config/config.json}, and written to \texttt{config/tmp\_config.json}.
+Each multirun point then calls the single-run entry script with \texttt{config/tmp\_config.json}.
+This design keeps a single source of truth for default settings while allowing declarative, reproducible sweep definitions.
 
-\section{Experimental setup}
+The \texttt{hydra.run.dir}, \texttt{hydra.sweep.dir}, and \texttt{hydra.output\_subdir} settings in \texttt{sweep.yaml} are configured to avoid nested Hydra output folders.
+As a result, experiment outputs remain aligned with the repository's custom run-directory structure and downstream aggregation scripts.
 
-Unless otherwise stated, experiments use the repository dataset with \(n_{\mathrm{stream}}=21144\) points.
-Evaluation uses the clustering consistency protocol implemented in \texttt{src/evaluation/evaluation.py}, with primary focus on:
+\section{VAR model, scaling, and divergence implementation}
+
+The predictive core is an online VAR-style model implemented as \texttt{MultiOutputRegressor(SGDRegressor)} with online updates via \texttt{partial\_fit}.
+When scaling is enabled, \texttt{StandardScaler} instances for inputs and targets are also updated online using \texttt{partial\_fit}; otherwise identity scaling is used.
+For each eligible step, the current stream lag vector and the latest buffer lag vector are both scaled and passed through the same model.
+This yields two next-step projections, one for the live stream context and one for the synopsis context.
+Divergence is then computed as RMSE or MAE between these two projections in scaled space, and the projections are inverse-transformed only for interpretability/logging.
+If the divergence exceeds the configured threshold, the current buffer is flushed to the cloud and the corresponding epoch is terminated.
+
+\section{Library constraints and model-selection rationale}
+
+During prototyping, multiple Python time-series libraries were tested (see exploratory scripts under \texttt{temp/algorithms/}).
+The target requirement was specific: VAR-style multivariate autoregressive inputs (lagged vectors), multivariate outputs, and strictly online updates without full retraining.
+
+\subsection{Observed limitations in tested alternatives}
+
 \begin{itemize}
-    \item \textbf{ARI/NMI} between stream clustering and cloud-induced clustering,
-    \item \textbf{storage volume} (\(n_{\mathrm{cloud}}\), stored fraction),
-    \item \textbf{divergence dynamics} (number of checks and divergences).
+    \item \textbf{statsmodels VAR/VARMAX} (\texttt{var\_example.py}, \texttt{varmax\_example.py}): suitable for multivariate forecasting in batch mode, but not aligned with per-sample online updates; practical use requires fitting/re-fitting over accumulated history rather than lightweight incremental \texttt{partial\_fit}-style updates.
+    \item \textbf{Darts VARIMA} (\texttt{darts\_example.py}): useful high-level interface, but the tested workflow remained train-then-predict (batch) and required dimensionality restrictions in practice (the prototype explicitly capped variables), which conflicts with the intended always-online edge loop.
+    \item \textbf{River linear models} (\texttt{river\_example.py}): supports online learning, but the tested setup required one scalar model per output variable and explicit manual coordination for vector prediction, adding complexity for multi-output VAR-style prediction.
+    \item \textbf{Robust scaling path} (notes in \texttt{temp/txt/notes.txt}): \texttt{RobustScaler} was considered but does not provide \texttt{partial\_fit}, so it does not naturally match the fully incremental processing workflow.
 \end{itemize}
+
+\subsection{Why multiple SGD regressors were selected}
+
+The final choice was \texttt{MultiOutputRegressor(SGDRegressor)}, i.e., one SGD regressor per output dimension under a common wrapper.
+This implements an online approximation of a VAR mapping: all lagged variables are used as inputs, and the next full multivariate vector is predicted as output.
+This choice was adopted because it simultaneously satisfies the project constraints:
+\begin{itemize}
+    \item accepts flattened lagged multivariate inputs and predicts full output vectors at each step,
+    \item supports true online parameter updates through \texttt{partial\_fit},
+    \item integrates cleanly with incremental input/output scaling via \texttt{StandardScaler.partial\_fit},
+    \item keeps per-step compute and memory costs low enough for edge-side execution,
+    \item remains transparent and reproducible for sensitivity analysis over \(p\), \(k\), \(d\), learning-rate schedule, and seed.
+\end{itemize}
+
+Methodologically, this is equivalent to training multiple online linear VAR equations in parallel, one per target variable, while sharing the same lagged feature construction and synchronization policy.
+This balance between online capability, multivariate handling, and implementation simplicity is the main reason it was retained as the thesis baseline.
+
+\section{Experiment automation and thesis integration}
+
+Hydra multiruns are triggered by \texttt{run\_experiments.py} using sweeps from \texttt{config/sweep.yaml}.
+Per-run outputs are aggregated into \texttt{summary.csv}.
+The script \texttt{scripts/generate\_thesis\_results.py} consumes experiment outputs and automatically produces thesis-ready tables and figures under \texttt{english/generated} and \texttt{english/figures/generated}.
+
+\section{Reproducibility and saved artifacts}
+
+The default configuration (\texttt{config/config.json}) exposes key controls: \(p\), \(k\), \(d\), seed, learning-rate schedule, \(\eta_0\), scaling, divergence metric, and clustering/evaluation settings.
+Each run is stored in a timestamped directory with a parameterized tag (including \(p\), \(k\), \(d\), selected feature count, and seed).
+Each run stores \texttt{cloud.csv}, \texttt{run\_info.json}, \texttt{config.json}, \texttt{run.log}, clustering plots, command-line invocation, and Git metadata (branch, commit SHA, commit message).
+Cloud exports preserve original timestamps for transmitted points.
+At experiment level, \texttt{summary.csv} provides a compact cross-run index for statistical analysis and reporting.
+
+\chapter{EXPLORATORY DATA ANALYSIS} \label{exploratory_data_analysis}
+
+\section{Purpose of the analysis stage}
+
+Before large-scale experimentation, an exploratory data analysis (EDA) stage was executed to characterize the statistical behavior of each variable and to identify potential sources of instability for online modeling.
+This stage is implemented in the \texttt{src/data\_analysis} directory and produces reusable artifacts under \texttt{data\_analysis/}.
+
+The role of this stage is methodological rather than cosmetic:
+\begin{itemize}
+    \item identify non-stationarity patterns (trend, seasonality, volatility),
+    \item inspect variable distributions and temporal variability,
+    \item support evidence-based feature-subset design for sensitivity experiments.
+\end{itemize}
+
+\section{Per-variable statistics and transformations}
+
+The script \texttt{src/data\_analysis/statistics.py} computes variable-wise descriptive summaries and transformed series artifacts.
+For each variable, it exports:
+\begin{itemize}
+    \item raw-value summaries (count, mean, variance, quantiles, skewness, kurtosis, missing ratio),
+    \item first and second differences,
+    \item rolling mean and rolling variance with window size 288 (one day at 5-minute sampling),
+    \item autoregressive residual series using an \texttt{AutoReg} model.
+\end{itemize}
+Outputs are organized per variable under \texttt{data\_analysis/stats\_per\_variable/}, enabling traceable inspection of temporal behavior and stability indicators.
+
+\section{Visualization workflow}
+
+The script \texttt{src/data\_analysis/visualization.py} generates per-variable temporal plots for both full-stream and cloud-side views (depending on input path configuration).
+Each plot combines raw values with rolling-moment overlays, helping reveal slow drift, variance bursts, and operational regime changes.
+
+Generated figures are stored in directories such as \texttt{data\_analysis/plots\_per\_variable/} and \texttt{data\_analysis/plots\_per\_variable\_in\_cloud/}.
+These visual diagnostics were used to qualitatively verify patterns suggested by numerical tests.
+
+\section{Representative EDA plots}
+
+To make the data-analysis stage explicit in this chapter, representative variable plots are included below.
+They are produced directly by the analysis scripts and illustrate raw behavior with rolling statistics overlays.
+
+\IfFileExists{../../../data_analysis/plots_per_variable/20_SPEEDKNOTS.png}{
+\begin{figure}[ht]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../../../data_analysis/plots_per_variable/20_SPEEDKNOTS.png}
+        \caption{SPEEDKNOTS}
+    \end{subfigure}
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../../../data_analysis/plots_per_variable/6_MEPOWER.png}
+        \caption{MEPOWER}
+    \end{subfigure}
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../../../data_analysis/plots_per_variable/4_DEPTH.png}
+        \caption{DEPTH}
+    \end{subfigure}
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../../../data_analysis/plots_per_variable/11_WINDSPEED.png}
+        \caption{WINDSPEED}
+    \end{subfigure}
+    \caption{Representative full-stream EDA plots for selected variables.}
+    \label{fig:eda_full_stream_examples}
+\end{figure}
+}{}
+
+\IfFileExists{../../../data_analysis/plots_per_variable_in_cloud/20_SPEEDKNOTS.png}{
+\begin{figure}[ht]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../../../data_analysis/plots_per_variable_in_cloud/20_SPEEDKNOTS.png}
+        \caption{SPEEDKNOTS (cloud subset)}
+    \end{subfigure}
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../../../data_analysis/plots_per_variable_in_cloud/6_MEPOWER.png}
+        \caption{MEPOWER (cloud subset)}
+    \end{subfigure}
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../../../data_analysis/plots_per_variable_in_cloud/4_DEPTH.png}
+        \caption{DEPTH (cloud subset)}
+    \end{subfigure}
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../../../data_analysis/plots_per_variable_in_cloud/11_WINDSPEED.png}
+        \caption{WINDSPEED (cloud subset)}
+    \end{subfigure}
+    \caption{Representative cloud-side EDA plots for the same variables.}
+    \label{fig:eda_cloud_examples}
+\end{figure}
+}{}
+
+\IfFileExists{../../../data_analysis/plots_per_variable/20_SPEEDKNOTS.png}{
+\begin{figure}[ht]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../../../data_analysis/plots_per_variable/20_SPEEDKNOTS.png}
+        \caption{Full stream}
+    \end{subfigure}
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{../../../data_analysis/plots_per_variable_in_cloud/20_SPEEDKNOTS.png}
+        \caption{Cloud subset}
+    \end{subfigure}
+    \caption{Visual comparison for SPEEDKNOTS between full-stream and cloud-side views.}
+    \label{fig:eda_full_vs_cloud_speedknots}
+\end{figure}
+}{}
+
+\section{Stationarity testing procedure}
+
+The script \texttt{src/data\_analysis/adf\_kpss\_test.py} applies joint ADF/KPSS testing per variable and stores results in \texttt{data\_analysis/stationary\_tests/adf\_kpss\_results.txt}.
+Beyond binary stationarity labels, the workflow includes heuristic cause diagnosis:
+\begin{itemize}
+    \item trend indication via slope and KPSS with trend component,
+    \item seasonality indication via autocorrelation at lag 288 and seasonal differencing checks.
+\end{itemize}
+
+The combined evidence is used to tag variables as stationary, non-stationary, or inconclusive, with additional labels such as trend/drift, seasonality, or mixed behavior.
+
+\section{How EDA informed experiment design}
+
+EDA outputs directly informed experiment planning in three ways:
+\begin{itemize}
+    \item feature-subset experiments were created from stationarity-driven variable rankings,
+    \item threshold and lag sensitivity were interpreted against observed temporal variability profiles,
+    \item residual and rolling-variance diagnostics were used to contextualize unstable runs and seed sensitivity.
+\end{itemize}
+
+Hence, the EDA chapter bridges raw dataset characteristics and the quantitative outcomes reported in the subsequent results chapter.
+
+\chapter{EXPERIMENTAL SETUP} \label{experimental_setup}
+
+\section{Dataset and stationarity diagnostics}
+
+Unless otherwise stated, experiments use the repository dataset with \(n_{\mathrm{stream}}=21144\) points and \(m=29\) vessel-related variables sampled every 5 minutes.
+Stationarity diagnostics and variable-level exploratory analysis are presented separately in Chapter~\ref{exploratory_data_analysis} and are used to motivate feature-subset experiments in addition to full-feature runs.
+
+\section{Single simulation run protocol}
+
+The fundamental experimental unit in this thesis is a \emph{single simulation run}.
+A single run executes the complete edge-to-cloud reduction mechanism once under one fixed configuration:
+\begin{itemize}
+    \item one selected dataset and feature set,
+    \item one parameter tuple (e.g., \(p\), \(k\), \(d\), learning settings),
+    \item one random seed.
+\end{itemize}
+
+Operationally, a single run performs online buffering, divergence-triggered synchronization, and post-run evaluation, then stores run-level artifacts and metrics.
+These run-level outputs are the atomic records used for all later aggregation and sensitivity analysis.
+
+\section{Hydra multirun orchestration}
+
+Hydra is used to scale from one run to many runs in a reproducible way.
+In this thesis, Hydra does not change the simulation logic itself; it orchestrates repeated execution of the same simulation entry point under different parameter values.
+
+Given sweep definitions in \texttt{config/sweep.yaml}, Hydra generates a set of configurations and launches one independent simulation run per configuration.
+Therefore:
+\begin{itemize}
+    \item \textbf{single-run mode} answers ``what happens for this exact setting?'',
+    \item \textbf{Hydra multirun mode} answers ``how does behavior change across settings?''.
+\end{itemize}
+
+This distinction is central to the methodology: conclusions are drawn from populations of runs, not from isolated single-run outcomes.
+
+\section{Hyperparameter space and run design}
+
+In this thesis, an \emph{experiment} denotes a collection of multiple independent runs of the implemented simulation.
+Each run executes the full simulation procedure once under one specific parameter configuration, while Hydra sweeps provide the mechanism for generating and executing these configurations systematically.
+
+The default sweep explores:
+\begin{itemize}
+    \item \(p \in \{1,2,3,4,5,10,15,20,40\}\),
+    \item \(k \in \{5,10,20,40,80,100\}\),
+    \item \(d \in \{0.1,0.5,1.0,1.5,2.0,2.5,3.0\}\),
+\end{itemize}
+with optional sweeps over seed, learning-rate schedule, \(\eta_0\), clustering \(K\), evaluation scaling, selected feature subsets, and divergence metric.
+The sweep space is declared in \texttt{config/sweep.yaml} under \texttt{hydra.sweeper.params}, enabling reproducible and shareable experiment grids without code changes.
+This design supports both operating-point discovery (quality vs storage trade-off) and sensitivity analysis under controlled configuration changes.
+
+\section{Evaluation metrics}
+
+Evaluation uses clustering consistency between full-stream and cloud-induced labels, with primary focus on:
+\begin{itemize}
+    \item \textbf{ARI/NMI} for structural similarity,
+    \item \textbf{storage volume} (\(n_{\mathrm{cloud}}\), stored fraction),
+    \item \textbf{divergence dynamics} (number of checks and divergences),
+    \item \textbf{cluster distribution diagnostics} (stream/cloud cluster proportions and cloud cluster coverage).
+\end{itemize}
+
+\chapter{EVALUATION FRAMEWORK} \label{evaluation_framework}
+
+\section{Evaluation objectives}
+
+Evaluation is treated as a core component of this thesis, not as a post-hoc appendix.
+The objective is to assess whether cloud-reduced data preserve meaningful structure from the full stream while delivering substantial transmission/storage reduction.
+Accordingly, each run is evaluated jointly on:
+\begin{itemize}
+    \item representation quality (cluster-structure agreement),
+    \item compression effectiveness (stored fraction and cloud size),
+    \item trigger behavior (divergence checks and divergence events).
+\end{itemize}
+
+\section{Reference protocol and clustering procedure}
+
+The evaluation protocol in \texttt{src/evaluation/evaluation.py} uses the full stream as reference and the flushed cloud subset as the reduced view.
+For each run:
+\begin{itemize}
+    \item optional standardization is applied using stream-fitted scaling parameters,
+    \item clustering cardinality \(K\) is either fixed (\texttt{CLUSTER\_K}) or selected by silhouette search on the stream (\texttt{CLUSTER\_K=-1}),
+    \item a K-means model fitted on the full stream yields reference labels,
+    \item a second K-means model fitted on cloud points induces labels over the full stream,
+    \item ARI/NMI compare induced labels against reference labels.
+\end{itemize}
+This setup evaluates structural consistency between full-data and cloud-derived partitions under a common \(K\)-means family.
+
+\section{Evaluation procedure pseudocode}
+
+\begin{lstlisting}[style=pseudocode,caption={Evaluation procedure for one run},label={lst:evaluation_procedure}]
+ALGORITHM EvaluateReduction(S, C, K_mode, K_values)
+INPUT:
+  S: full stream data
+  C: cloud-transmitted subset
+  K_mode: fixed or auto
+  K_values: candidate cluster sizes (used when K_mode = auto)
+OUTPUT:
+  evaluation report with quality, compression, and trigger metrics
+
+1  IF size(C) = 0 THEN
+2      RETURN degenerate report (no representativeness can be computed)
+3  END IF
+4  Optionally standardize data using parameters estimated from S
+5  IF K_mode = fixed THEN
+6      K <- predefined value
+7  ELSE
+8      K <- argmax silhouette score on S over K_values
+9  END IF
+10 Fit reference clustering model on S using K clusters
+11 Fit reduced-data clustering model on C using K clusters
+12 y_ref <- labels of S from reference model
+13 y_red <- labels of S induced by reduced-data model
+14 Compute ARI(y_ref, y_red) and NMI(y_ref, y_red)
+15 Compute stored fraction and cloud size
+16 Compute divergence statistics and cluster coverage
+17 RETURN complete evaluation report
+\end{lstlisting}
+
+\section{Primary metrics}
+
+The key metrics are:
+\begin{itemize}
+    \item \textbf{ARI} and \textbf{NMI}: clustering-structure agreement between reference and cloud-induced labels,
+    \item \textbf{stored fraction}: \(n_{\mathrm{cloud}} / n_{\mathrm{stream}}\),
+    \item \textbf{cloud cluster coverage}: fraction of reference clusters represented in cloud points,
+    \item \textbf{divergence checks/events}: operational behavior of the synchronization trigger.
+\end{itemize}
+Interpreting metrics jointly is essential: strong ARI/NMI with extremely small cloud size is promising, but does not alone guarantee pointwise fidelity.
+
+\section{Evaluation limitations}
+
+The framework is strong for structural validation but has known scope limits:
+\begin{itemize}
+    \item clustering agreement does not measure reconstruction error directly,
+    \item evaluation is currently centered on K-means partitions,
+    \item robustness across seeds and datasets requires broader multi-run coverage.
+\end{itemize}
+These limitations motivate the extensions proposed in Chapter~\ref{conclusion}.
+
+\chapter{RESULTS} \label{results}
+
+\section{Auto-generated result tables}
+
+The script \texttt{scripts/generate\_thesis\_results.py} converts run artifacts (\texttt{summary.csv}, \texttt{run\_info.json}) into thesis-ready result tables and figures.
+This keeps reporting synchronized with experiment outputs and avoids manual transcription errors.
+
+\begin{table}[ht]
+    \centering
+    \caption{Operating-point profiles generated from experiment outputs.}
+    \label{tbl:eval_operating_points}
+    \footnotesize
+    \begin{tabular}{p{0.19\textwidth}p{0.32\textwidth}rrrrrr}
+        \hline
+        Profile & Setting & ARI & NMI & Stored frac. & \(n_{\mathrm{cloud}}\) & Checks & Div. \\
+        \hline
+        \input{generated/operating_points_rows.tex}
+    \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+    \centering
+    \caption{Top aggregated settings from experiment outputs.}
+    \label{tbl:eval_aggregate}
+    \footnotesize
+    \begin{tabular}{p{0.42\textwidth}rrccc}
+        \hline
+        Setting & Runs & Seeds & ARI mean & NMI mean & Stored frac. mean \\
+        \hline
+        \input{generated/aggregate_results_rows.tex}
+    \end{tabular}
+\end{table}
 
 \section{Representative quantitative results}
 
@@ -383,29 +1042,135 @@ Evaluation uses the clustering consistency protocol implemented in \texttt{src/e
     \end{tabular}
 \end{table}
 
-\section{Observed patterns}
+\section{Experiment-result plots}
 
+The following plots are generated automatically from experiment artifacts by \texttt{scripts/generate\_thesis\_results.py}.
+They summarize the quality-compression frontier and sensitivity behavior across runs.
+
+\IfFileExists{figures/generated/pareto_tradeoff.png}{
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.92\textwidth]{generated/pareto_tradeoff.png}
+    \caption{Quality-compression Pareto trade-off across runs.}
+    \label{fig:results_pareto}
+\end{figure}
+}{}
+
+\IfFileExists{figures/generated/parameter_profiles.png}{
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.97\textwidth]{generated/parameter_profiles.png}
+    \caption{Grouped mean behavior of the mechanism across lag order \(p\), buffer size \(k\), and threshold \(d\).}
+    \label{fig:results_parameter_profiles}
+\end{figure}
+}{}
+
+\IfFileExists{figures/generated/sensitivity_heatmaps.png}{
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.95\textwidth]{generated/sensitivity_heatmaps.png}
+    \caption{Sensitivity heatmaps over selected hyperparameters.}
+    \label{fig:results_sensitivity}
+\end{figure}
+}{}
+
+\IfFileExists{figures/generated/threshold_sweep.png}{
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.92\textwidth]{generated/threshold_sweep.png}
+    \caption{Threshold sweep profile for fixed non-threshold settings.}
+    \label{fig:results_threshold_sweep}
+\end{figure}
+}{}
+
+\IfFileExists{figures/generated/seed_robustness.png}{
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.92\textwidth]{generated/seed_robustness.png}
+    \caption{ARI variation across repeated runs with different random seeds under identical non-seed settings.}
+    \label{fig:results_seed_robustness}
+\end{figure}
+}{}
+
+\section{Sensitivity analyses and observed patterns}
+
+The sensitivity analysis is reported at two complementary levels.
+Figure~\ref{fig:results_parameter_profiles} shows grouped mean behavior across all runs for the three main mechanism controls \(p\), \(k\), and \(d\), while Figure~\ref{fig:results_threshold_sweep} shows the threshold trajectory for one fixed experimental profile.
+Figure~\ref{fig:results_seed_robustness} isolates the effect of randomness by comparing repeated runs that differ only in the seed parameter.
+
+\subsection{Lag Order p}
+
+The lag order controls how much temporal history is exposed to the VAR model.
+Across grouped means, small-to-moderate values of \(p\) preserve stronger clustering agreement than very large lag orders, while also keeping the stored fraction lower.
+As \(p\) becomes large, the model input grows and the mechanism tends to transmit more data without a corresponding improvement in representativeness.
+This indicates that, in the present online setting, longer temporal memory does not automatically produce better synchronization decisions.
+
+\subsection{Buffer Size k}
+
+The buffer size governs how much local context is retained at the edge between synchronization events.
+Very small buffers favor aggressive compression, but they can also reduce structural fidelity because the edge synopsis becomes too sparse.
+Intermediate values of \(k\) provide a better compromise between compression and clustering agreement, whereas very large buffers increase cloud volume without consistently improving ARI.
+Methodologically, this confirms that \(k\) should be treated as a trade-off parameter rather than a monotonic ``bigger is better'' control.
+
+\subsection{Threshold d}
+
+The divergence threshold directly controls epoch length and synchronization frequency.
+Low values of \(d\) produce short epochs, early flushes, and many divergence events, which tends to hurt the overall quality/compression balance.
+As \(d\) increases, divergence events become less frequent and the stored fraction usually decreases, although the number of divergence checks may rise because the system continues comparing stream and buffer projections for longer before a flush is triggered.
+The grouped results and the fixed-profile threshold sweep together show that mid-range threshold values are generally more stable than very small thresholds.
+
+\subsection{Randomness and seed effects}
+
+Randomness enters the mechanism through stochastic buffer admission and therefore affects which observations are retained at the edge.
+This effect is not negligible.
+The repeated-seed analysis in Figure~\ref{fig:results_seed_robustness} shows that identical non-seed settings can yield markedly different ARI values across runs.
+For the most repeated configurations in the current experiment set, ARI spans from approximately \(0.09\) to \(1.00\), demonstrating that single-run conclusions can be misleading when stochastic edge updates are present.
+For this reason, sensitivity analysis in this thesis is based on populations of runs rather than isolated executions.
+
+\section{Interpretation of the Main Findings}
+
+The empirical findings support three main conclusions.
+First, the method can preserve clustering structure with very low cloud volume in specific operating regions, but this does not hold uniformly across all settings.
+Second, sensitivity is substantial: lag order, threshold, and random seed materially affect both divergence frequency and final ARI/NMI outcomes.
+Third, clustering agreement is useful for structural comparison, but by itself it is not sufficient to guarantee pointwise fidelity or downstream-task equivalence.
+
+\section{Interpretation and validity threats}
+
+The results indicate that model-projection divergence is a viable online synchronization signal for communication-efficient edge operation.
+At the same time, several validity threats must be considered:
 \begin{itemize}
-    \item \textbf{Best fixed clustering size:} for \(K \in \{2,3,4,5,6\}\), ARI peaks at \(K=4\) (0.942), while alternatives are lower (0.446, 0.542, 0.602, 0.784).
-    \item \textbf{High seed sensitivity:} under identical baseline system settings (\(p=4,k=20,d=2.0\)), ARI varies substantially across seeds (roughly 0.214 to 0.534 for non-42 seeds).
-    \item \textbf{Threshold trade-off:} low \(d\) triggers early/frequent flush behavior and lower ARI; high \(d\) increases check counts and typically stabilizes ARI.
-    \item \textbf{Feature selection impact:} subsets derived from stationarity diagnostics can strongly affect both quality and storage ratio.
-    \item \textbf{Metric caution:} very high ARI can coexist with very small \(n_{\mathrm{cloud}}\), indicating that cluster agreement alone is not a full proxy for reconstruction fidelity.
+    \item \textbf{metric threat:} ARI/NMI capture partition similarity, not reconstruction fidelity;
+    \item \textbf{dataset threat:} conclusions are derived from a single vessel telemetry dataset and may not transfer unchanged to other domains;
+    \item \textbf{model-class threat:} the predictive core is a linear SGD-trained VAR model, which may underfit nonlinear dynamics;
+    \item \textbf{stochasticity threat:} random buffer replacement introduces seed-dependent behavior.
 \end{itemize}
+Therefore, the reported operating points should be interpreted as evidence of feasibility under the current assumptions, not as universally optimal settings.
+
+\section{Practical implications for edge deployment}
+
+From a systems perspective, the method is attractive because it keeps edge memory bounded, supports online adaptation, and triggers cloud synchronization only when needed.
+In practice, deployment would require:
+\begin{itemize}
+    \item domain-specific threshold calibration,
+    \item monitoring of trigger rates under changing regimes,
+    \item fallback safeguards for prolonged no-trigger intervals,
+    \item complementary quality checks beyond clustering.
+\end{itemize}
+These constraints are consistent with real edge operations, where communication budgets and model reliability must be jointly managed.
 
 \chapter{CONCLUSION AND FUTURE WORK} \label{conclusion}
 
 \section{Conclusion}
 
-This thesis implemented a complete online edge-to-cloud reduction framework for multivariate IoT streams.
-The system combines autoregressive online learning, divergence-triggered synchronization, and clustering-based representativeness checks.
+This thesis implemented a complete online edge-to-cloud reduction mechanism for multivariate IoT streams.
+The system combines online VAR learning, projection-based comparison between stream and synopsis contexts, divergence-triggered synchronization, and clustering-based representativeness checks.
 Experiments confirm that communication can be drastically reduced while preserving useful structural information, but also reveal non-trivial sensitivity to hyperparameters, seeds, and feature subsets.
 
 \section{Future work}
 
 \begin{itemize}
     \item Introduce adaptive thresholding and explicit drift detectors (e.g., CUSUM-style mechanisms) to reduce manual tuning.
-    \item Extend models beyond linear SGD autoregression (e.g., richer multivariate online models).
+    \item Extend models beyond linear SGD-trained VAR (e.g., richer multivariate online models).
     \item Add fidelity metrics beyond ARI/NMI, including direct reconstruction error and downstream-task impact.
     \item Quantify end-to-end latency and bandwidth costs under realistic edge/cloud deployment constraints.
     \item Study mini-batch update schemes and robust scaling/normalization variants for improved stability.
@@ -421,6 +1186,8 @@ Experiments confirm that communication can be drastically reduced while preservi
         \toprule
         IoT & Internet of Things \\
         AR  & Autoregression \\
+        VAR & Vector Autoregression \\
+        GD & Gradient Descent \\
         SGD & Stochastic Gradient Descent \\
         RMSE & Root Mean Squared Error \\
         MAE & Mean Absolute Error \\

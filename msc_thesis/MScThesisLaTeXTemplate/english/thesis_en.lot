@@ -5,6 +5,15 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {3.1}{\ignorespaces A sample event log, sorted by timestamp}}{40}{table.caption.10}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {9.1}{\ignorespaces Operating-point profiles generated from experiment outputs.}}{57}{table.caption.11}%
+\contentsline {table}{\numberline {9.2}{\ignorespaces Top aggregated settings from experiment outputs.}}{57}{table.caption.12}%
+\contentsline {table}{\numberline {9.3}{\ignorespaces Representative run outcomes (\(n_{\mathrm {stream}}=21144\)).}}{58}{table.caption.13}%
+\addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
