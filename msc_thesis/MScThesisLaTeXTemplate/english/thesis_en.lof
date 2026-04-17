@@ -8,17 +8,17 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {6.1}{\ignorespaces Representative full-stream EDA plots for selected variables.}}{48}{figure.caption.8}%
-\contentsline {figure}{\numberline {6.2}{\ignorespaces Representative cloud-side EDA plots for the same variables.}}{49}{figure.caption.9}%
-\contentsline {figure}{\numberline {6.3}{\ignorespaces Visual comparison for SPEEDKNOTS between full-stream and cloud-side views.}}{49}{figure.caption.10}%
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Selected full-stream EDA plots with rolling statistics.}}{48}{figure.caption.8}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces Selected reduced-cloud EDA plots for the same variables.}}{49}{figure.caption.9}%
+\contentsline {figure}{\numberline {6.3}{\ignorespaces Visual comparison for SPEEDKNOTS between the full stream and one reduced cloud dataset.}}{50}{figure.caption.10}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {9.1}{\ignorespaces Quality-compression Pareto trade-off across runs.}}{58}{figure.caption.14}%
-\contentsline {figure}{\numberline {9.2}{\ignorespaces Grouped mean behavior of the mechanism across lag order \(p\), buffer size \(k\), and threshold \(d\).}}{59}{figure.caption.15}%
-\contentsline {figure}{\numberline {9.3}{\ignorespaces Sensitivity heatmaps over selected hyperparameters.}}{60}{figure.caption.16}%
-\contentsline {figure}{\numberline {9.4}{\ignorespaces Threshold sweep profile for fixed non-threshold settings.}}{60}{figure.caption.17}%
-\contentsline {figure}{\numberline {9.5}{\ignorespaces ARI variation across repeated runs with different random seeds under identical non-seed settings.}}{61}{figure.caption.18}%
+\contentsline {figure}{\numberline {9.1}{\ignorespaces ARI versus stored fraction across runs.}}{61}{figure.caption.16}%
+\contentsline {figure}{\numberline {9.2}{\ignorespaces Grouped mean behavior across lag order \(p\), buffer size \(k\), and threshold \(d\).}}{62}{figure.caption.17}%
+\contentsline {figure}{\numberline {9.3}{\ignorespaces Sensitivity heatmaps over selected hyperparameters.}}{63}{figure.caption.18}%
+\contentsline {figure}{\numberline {9.4}{\ignorespaces Threshold sweep profile for fixed non-threshold settings.}}{63}{figure.caption.19}%
+\contentsline {figure}{\numberline {9.5}{\ignorespaces ARI variation across repeated runs with different random seeds under identical non-seed settings.}}{64}{figure.caption.20}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }

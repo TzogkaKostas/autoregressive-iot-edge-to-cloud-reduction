@@ -9,11 +9,13 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
+\contentsline {table}{\numberline {7.1}{\ignorespaces Feature-subset options used for \texttt {SIMULATION\_USED\_COLUMNS}.}}{52}{table.caption.11}%
+\contentsline {table}{\numberline {7.2}{\ignorespaces Important configuration parameters kept at default values.}}{52}{table.caption.12}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {9.1}{\ignorespaces Operating-point profiles generated from experiment outputs.}}{57}{table.caption.11}%
-\contentsline {table}{\numberline {9.2}{\ignorespaces Top aggregated settings from experiment outputs.}}{57}{table.caption.12}%
-\contentsline {table}{\numberline {9.3}{\ignorespaces Representative run outcomes (\(n_{\mathrm {stream}}=21144\)).}}{58}{table.caption.13}%
+\contentsline {table}{\numberline {9.1}{\ignorespaces Operating-point profiles computed from experiment outputs.}}{59}{table.caption.13}%
+\contentsline {table}{\numberline {9.2}{\ignorespaces Top aggregated settings computed from experiment outputs.}}{59}{table.caption.14}%
+\contentsline {table}{\numberline {9.3}{\ignorespaces Selected run outcomes (\(n_{\mathrm {stream}}=21144\)).}}{60}{table.caption.15}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
