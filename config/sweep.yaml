@@ -24,10 +24,6 @@ hydra:
   output_subdir: null
   sweeper:
     params:
-      LAGS_P: 3,5,7
-      BUFFER_SIZE_K: 20,40,80
-      THRESHOLD_D: 1.0,2.0,3.0
-      SEED: 42,143,345
       LEARNING_RATE: invscaling,adaptive
       ETA0: 0.0005,0.001,0.01
-      CLUSTER_K: 3,4,5
+      SEED: 47,123,1151,2,253,1022,1543534,9382183,1293923,123213213
