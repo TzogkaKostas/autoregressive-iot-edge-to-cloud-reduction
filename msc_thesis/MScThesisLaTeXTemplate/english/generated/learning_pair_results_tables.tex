@@ -1,0 +1,56 @@
+% Derived learning-rate/eta0 result tables
+% Rows are learning-rate schedules and columns are eta0 values.
+\begin{center}
+\scriptsize
+\begin{longtable}{@{}lrrr@{}}
+\caption{Average number of divergences by \texttt{LEARNING\_RATE} and \(\eta_0\).}\label{tbl:learning_eta0_divergences}\\
+\hline
+\texttt{LEARNING\_RATE} / \(\eta_0\) & \(0.0005\) & \(0.001\) & \(0.01\) \\
+\hline
+\endfirsthead
+\hline
+\texttt{LEARNING\_RATE} / \(\eta_0\) & \(0.0005\) & \(0.001\) & \(0.01\) \\
+\hline
+\endhead
+\texttt{adaptive} & 6.0 & 6.0 & 7.0 \\
+\texttt{invscaling} & 6.0 & 6.0 & 6.0 \\
+\hline
+\end{longtable}
+\end{center}
+
+\begin{center}
+\scriptsize
+\begin{longtable}{@{}lrrr@{}}
+\caption{Average compression rate by \texttt{LEARNING\_RATE} and \(\eta_0\).}\label{tbl:learning_eta0_compression}\\
+\hline
+\texttt{LEARNING\_RATE} / \(\eta_0\) & \(0.0005\) & \(0.001\) & \(0.01\) \\
+\hline
+\endfirsthead
+\hline
+\texttt{LEARNING\_RATE} / \(\eta_0\) & \(0.0005\) & \(0.001\) & \(0.01\) \\
+\hline
+\endhead
+\texttt{adaptive} & 0.988 & 0.988 & 0.987 \\
+\texttt{invscaling} & 0.988 & 0.988 & 0.988 \\
+\hline
+\end{longtable}
+\end{center}
+
+\begin{center}
+\scriptsize
+\begin{longtable}{@{}lrrr@{}}
+\caption{Average ARI by \texttt{LEARNING\_RATE} and \(\eta_0\).}\label{tbl:learning_eta0_ari}\\
+\hline
+\texttt{LEARNING\_RATE} / \(\eta_0\) & \(0.0005\) & \(0.001\) & \(0.01\) \\
+\hline
+\endfirsthead
+\hline
+\texttt{LEARNING\_RATE} / \(\eta_0\) & \(0.0005\) & \(0.001\) & \(0.01\) \\
+\hline
+\endhead
+\texttt{adaptive} & 0.522 & 0.522 & 0.614 \\
+\texttt{invscaling} & 0.963 & 0.964 & 0.522 \\
+\hline
+\end{longtable}
+\end{center}
+

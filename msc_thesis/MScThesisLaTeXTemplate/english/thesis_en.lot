@@ -10,17 +10,24 @@
 \addvspace {10\p@ }
 \contentsline {table}{\numberline {6.1}{\ignorespaces Summary of ADF/KPSS stationarity test results.}}{49}{table.caption.10}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {7.1}{\ignorespaces Feature-subset options used for \texttt {SIMULATION\_USED\_COLUMNS}.}}{52}{table.caption.11}%
+\contentsline {table}{\numberline {7.1}{\ignorespaces Feature-subset options used for \texttt {SIMULATION\_USED\_COLUMNS}.}}{53}{table.caption.11}%
 \contentsline {table}{\numberline {7.2}{\ignorespaces Important configuration parameters kept at default values.}}{53}{table.caption.12}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {9.1}{\ignorespaces Best-similarity and best-compression configurations.}}{57}{table.caption.13}%
-\contentsline {table}{\numberline {9.2}{\ignorespaces Selected outcomes from the \((p,k,d)\) sweep (one best run per distinct \((p,k,d)\)).}}{58}{table.caption.15}%
-\contentsline {table}{\numberline {9.3}{\ignorespaces Selected outcomes from the learning-rate and \(\eta _0\) sweep (one best run per distinct learning configuration).}}{60}{table.caption.18}%
-\contentsline {table}{\numberline {9.4}{\ignorespaces Best observed run per clustering cardinality \(K\).}}{61}{table.caption.19}%
-\contentsline {table}{\numberline {9.5}{\ignorespaces Seed-sweep results under one fixed non-seed profile with ten seeds.}}{64}{table.caption.25}%
-\contentsline {table}{\numberline {9.6}{\ignorespaces Best observed run per selected feature-subset profile.}}{65}{table.caption.26}%
-\contentsline {table}{\numberline {9.7}{\ignorespaces Meaning of feature-profile codes used in the column-profile sweep.}}{65}{table.caption.27}%
+\contentsline {table}{\numberline {9.1}{\ignorespaces Average ARI by \(d\) and \(k\).}}{57}{table.9.1}%
+\contentsline {table}{\numberline {9.2}{\ignorespaces Average compression rate by \(d\) and \(k\).}}{58}{table.9.2}%
+\contentsline {table}{\numberline {9.3}{\ignorespaces Average number of divergences by \(d\) and \(k\).}}{58}{table.9.3}%
+\contentsline {table}{\numberline {9.4}{\ignorespaces Average ARI by \(p\) and \(k\).}}{58}{table.9.4}%
+\contentsline {table}{\numberline {9.5}{\ignorespaces Average compression rate by \(p\) and \(k\).}}{59}{table.9.5}%
+\contentsline {table}{\numberline {9.6}{\ignorespaces Average number of divergences by \(p\) and \(k\).}}{59}{table.9.6}%
+\contentsline {table}{\numberline {9.7}{\ignorespaces Average ARI by \(p\) and \(d\).}}{59}{table.9.7}%
+\contentsline {table}{\numberline {9.8}{\ignorespaces Average compression rate by \(p\) and \(d\).}}{60}{table.9.8}%
+\contentsline {table}{\numberline {9.9}{\ignorespaces Average number of divergences by \(p\) and \(d\).}}{60}{table.9.9}%
+\contentsline {table}{\numberline {9.10}{\ignorespaces Average number of divergences by \texttt {LEARNING\_RATE} and \(\eta _0\).}}{61}{table.9.10}%
+\contentsline {table}{\numberline {9.11}{\ignorespaces Average compression rate by \texttt {LEARNING\_RATE} and \(\eta _0\).}}{61}{table.9.11}%
+\contentsline {table}{\numberline {9.12}{\ignorespaces Average ARI by \texttt {LEARNING\_RATE} and \(\eta _0\).}}{61}{table.9.12}%
+\contentsline {table}{\numberline {9.13}{\ignorespaces Cluster-count sweep under a fixed non-\(K\) configuration.}}{61}{table.caption.13}%
+\contentsline {table}{\numberline {9.14}{\ignorespaces Feature-subset sweep under a fixed configuration.}}{63}{table.caption.15}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }

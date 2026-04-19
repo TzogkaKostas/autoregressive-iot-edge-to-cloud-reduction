@@ -64,6 +64,7 @@
 \usepackage{lscape}
 \usepackage{subcaption}
 \usepackage{float}
+\usepackage{longtable}
 \usepackage{listings}
 \lstdefinestyle{pseudocode}{
     basicstyle=\ttfamily\small,
@@ -183,7 +184,7 @@
     Standard scaling is applied to the autoregressive inputs and targets before iterative training, prediction, and divergence computation, because the variables have substantially different numerical ranges.
     As long as the divergence between the two projected next-step vectors stays below a configurable threshold, the buffer is treated as a valid synopsis; when the threshold is exceeded, the buffer is flushed to the cloud and a new epoch begins.
     The implementation includes reproducible experiment management, clustering-based evaluation with ARI as the primary metric, and visual diagnostics for interpreting the retained data.
-    Experiments on a 29-variable vessel dataset show that high similarity can be preserved with very small reduced cloud datasets, while revealing sensitivity to lag order, thresholding, random seeds, and feature selection.
+    Experiments on a 29-variable vessel dataset show that high similarity can be preserved with very small reduced cloud datasets, while revealing sensitivity to lag order, thresholding, learning configuration, and feature selection.
     The results highlight both the potential and the limitations of clustering-only validation for communication-efficient stream reduction.
 }
 
@@ -234,7 +235,7 @@
 Modern IoT infrastructures consist of connected physical objects equipped with sensing, processing, software, and communication capabilities.
 These devices exchange data with other devices and remote services over the Internet or private networks, producing continuous measurements and status updates from the physical environment.
 In many deployments, this produces large data streams that are ultimately intended for cloud platforms or CDN storage layers.
-As the volume of generated data increases, forwarding all raw observations becomes expensive because it consumes bandwidth, requires storage capacity, increases processing load on central services, and creates scalability pressure across the edge-to-cloud data path.
+As data volume increases, forwarding all raw observations becomes expensive because it consumes bandwidth, requires storage capacity, increases processing load on central services, and creates scalability pressure across the edge-to-cloud data path.
 
 The central goal is therefore to find a way to reduce big data into small data before cloud or CDN storage, while preserving its usability and interpretability.
 This reduction should take place close to the data source, such as on IoT edge devices or CDN edge servers, and must remain computationally feasible under the resource constraints of edge infrastructure.
@@ -271,8 +272,8 @@ It examines how much data is finally stored in the cloud, whether the reduced cl
     \item Design and implementation of an iterative edge-to-cloud reduction mechanism for multivariate IoT time series, where the edge keeps a buffer synopsis, uses VAR projections to compare the live stream with the synopsis, and defines epochs based on their divergence.
     \item Exploratory data analysis of the input data, including summary statistics, per-variable time-series plots with rolling statistics, autocorrelation-based seasonality checks, and ADF/KPSS stationarity testing to characterize the streams before evaluation.
     \item Development of a configuration-driven execution workflow, using Hydra-based sweeps, that supports both single runs of the mechanism and systematic multi-run experiments.
-    \item Quantitative evaluation with Adjusted Rand Index (ARI) as the primary clustering-agreement metric, complemented by storage ratio, divergence behavior, execution time, and visual diagnostics.
-    \item Broad sensitivity analysis over lag order, buffer size, divergence threshold, learning-rate schedules, random seeds, and feature subsets.
+    \item Quantitative evaluation with Adjusted Rand Index (ARI) as the primary clustering-agreement metric, complemented by cloud storage ratio, divergence behavior, execution time, and visual diagnostics.
+    \item Broad sensitivity analysis over lag order, buffer size, divergence threshold, learning-rate schedules, and feature subsets, with repeated runs used to account for stochastic buffer admission.
 \end{itemize}
 
 \section{Thesis roadmap}
@@ -630,7 +631,7 @@ FUNCTION Diverged($B$, $\tilde{\mathbf{z}}_t\in\mathbb{R}^{mp}$, $p$, $d$, $f_\t
 \section{Implementation overview}
 
 The mechanism was implemented in Python as a configurable execution pipeline for the methodology of Chapter~\ref{methodology}.
-The implementation uses pandas\cite{bib:mckinney2010} for dataset loading and tabular manipulation, scikit-learn\cite{bib:pedregosa2011} for scaling, prediction, clustering, and ARI computation, and Matplotlib\cite{bib:hunter2007} for the generated plots.
+The implementation uses pandas\cite{bib:mckinney2010} for dataset loading and tabular manipulation, scikit-learn\cite{bib:pedregosa2011} for scaling, prediction, clustering, and ARI computation, and Matplotlib\cite{bib:hunter2007} for visual plots.
 The implementation is organized around a run configuration, a data-loading stage, a simulation stage, an evaluation stage, and an output-writing stage.
 The configuration determines which data and parameters are used, the simulation stage executes the reduction mechanism, the evaluation stage computes similarity and storage metrics, and the output stage stores the run information in structured files.
 
@@ -691,19 +692,19 @@ Selected values can also be overridden from the command line, which makes it eas
 
 Multi-run experiments are declared separately in a Hydra sweep file such as \texttt{sweep.yaml}.
 This file specifies which parameters are varied and which values are explored, while Hydra\cite{bib:hydra} expands the sweep into many concrete run configurations.
-Each generated run is executed in isolation and written to its own output directory together with its resolved configuration and result files.
+Each run is executed in isolation and written to its own output directory together with its resolved configuration and result files.
 In this way, the code for the reduction mechanism remains the same in both single-run and multi-run execution; only the configuration source changes.
 
 The implementation therefore separates mechanism logic from experiment control.
 The Python code reads the resolved configuration, loads the dataset, runs the simulation, writes the reduced cloud dataset and run report, and stores the outputs in structured files.
 After a Hydra sweep finishes, the JSON outputs of the individual runs are aggregated into a summary CSV file for comparison across configurations.
-The plots used for visual inspection and result presentation are generated with \texttt{matplotlib.pyplot}.
+The plots used for visual inspection and result presentation are produced with \texttt{matplotlib.pyplot}.
 
 \section{Evaluation implementation}
 
 The evaluation is implemented as a separate post-processing stage that runs after the simulation has produced the reduced cloud dataset.
 It uses scikit-learn \texttt{KMeans} to cluster the full stream and the reduced cloud dataset, and uses \texttt{adjusted\_rand\_score} to compute ARI from the two resulting label vectors.
-The same stage also computes storage and execution statistics such as stream size, cloud size, stored fraction, divergence checks, number of flushes, epoch count, cluster proportions, and execution time.
+The same stage also computes storage and execution statistics such as stream size, cloud size, cloud storage ratio, compression rate, divergence checks, number of flushes, epoch count, and execution time.
 
 Evaluation outputs are written together with the run metadata and resolved configuration in structured JSON files.
 This design keeps the simulation code and the evaluation code logically separate: the simulation produces the retained cloud dataset, while the evaluation module measures how well that retained dataset preserves clustering structure and how much storage it uses.
@@ -846,7 +847,7 @@ Also, instead of launching each simulation manually, the experiment is described
 
 \section{Configuration space}
 
-The reference configuration used as the default comparison point uses lag order \(\texttt{LAGS\_P}\) (\(p=5\)), buffer size \(\texttt{BUFFER\_SIZE\_K}\) (\(k=40\)), divergence threshold \(\texttt{THRESHOLD\_D}\) (\(d=2\)), \(\texttt{SEED}=42\), \(\texttt{LEARNING\_RATE}=\texttt{invscaling}\), \(\eta_0=0.001\), \(\texttt{CLUSTER\_K}=4\), and the full feature profile \texttt{Fall}.
+The reference configuration used as the default comparison point uses lag order \(\texttt{LAGS\_P}\) (\(p=5\)), buffer size \(\texttt{BUFFER\_SIZE\_K}\) (\(k=40\)), divergence threshold \(\texttt{THRESHOLD\_D}\) (\(d=2\)), \(\texttt{SEED}=42\), \(\texttt{LEARNING\_RATE}=\texttt{invscaling}\), \(\eta_0=0.001\), \(\texttt{CLUSTER\_K}=4\), and all dataset variables.
 When a result uses a value different from this reference configuration, the non-default value is stated explicitly in the corresponding table row, figure caption, or accompanying description.
 
 The main experiments explore the core parameters:
@@ -860,7 +861,7 @@ Additional experiments explore the following configuration parameters:
     \item random seed \(\texttt{SEED} \in \{42,143,3451\}\), which controls randomness in the simulation and is used for the random draws in the buffer-admission process,
     \item learning-rate schedule \(\texttt{LEARNING\_RATE} \in \{\texttt{invscaling},\texttt{adaptive}\}\), which controls how the SGD learning rate changes during iterative training,
     \item initial learning rate \(\texttt{ETA0} \in \{0.0005,0.001,0.01\}\), which sets the initial learning-rate value for the SGD update rule,
-    \item clustering cardinality \(\texttt{CLUSTER\_K} \in \{2,3,4,5,6\}\), which defines the number of clusters used by K-means during evaluation,
+    \item number of clusters \(\texttt{CLUSTER\_K} \in \{2,3,4,5,6\}\), which defines how many clusters are used by K-means during evaluation,
     \item selected feature subset \(\texttt{SIMULATION\_USED\_COLUMNS}\), which defines the variables used by the simulation.
 \end{itemize}
 
@@ -919,7 +920,7 @@ The evaluation procedure and the definition of each reported metric are describe
 
 The purpose of the evaluation is to determine whether the reduced cloud dataset remains similar to the stream while using much less storage.
 This is assessed jointly rather than with a single number.
-A useful run should have strong clustering agreement, low stored fraction, reasonable epoch behavior, and acceptable execution time.
+A useful run should have strong clustering agreement, low cloud storage ratio, reasonable epoch behavior, and acceptable execution time.
 
 ARI is the primary similarity metric.
 It is used to quantify clustering agreement between the stream and the reduced cloud dataset.
@@ -945,7 +946,7 @@ INPUT:
   $\mathcal{C}$: reduced cloud dataset
   $K$: number of clusters for K-means
 OUTPUT:
-  ARI, $n_{\mathrm{stream}}$, $n_{\mathrm{cloud}}$, stored_fraction
+  ARI, $n_{\mathrm{stream}}$, $n_{\mathrm{cloud}}$, storage_ratio, compression_rate
 
     $n_{\mathrm{stream}} \leftarrow$ size($\mathcal{S}$)
     $n_{\mathrm{cloud}} \leftarrow$ size($\mathcal{C}$)
@@ -958,9 +959,10 @@ OUTPUT:
 
     ARI $\leftarrow$ ARI($\mathbf{y}_{true}$, $\mathbf{y}_{pred}$)
 
-    stored_fraction $\leftarrow n_{\mathrm{cloud}} / n_{\mathrm{stream}}$
+    storage_ratio $\leftarrow n_{\mathrm{cloud}} / n_{\mathrm{stream}}$
+    compression_rate $\leftarrow 1 -$ storage_ratio
 
-    RETURN ARI, $n_{\mathrm{stream}}$, $n_{\mathrm{cloud}}$, stored_fraction
+    RETURN ARI, $n_{\mathrm{stream}}$, $n_{\mathrm{cloud}}$, storage_ratio, compression_rate
 \end{lstlisting}
 
 \section{Evaluation metrics}
@@ -972,257 +974,121 @@ The reported metrics are:
     \item \textbf{ARI}: main clustering-agreement metric between \(\mathbf{y}_{true}\) and \(\mathbf{y}_{pred}\),
     \item \textbf{stream size}: number of data points in the original stream, denoted by \(n_{\mathrm{stream}}\),
     \item \textbf{cloud size}: number of data points finally stored in the reduced cloud dataset, denoted by \(n_{\mathrm{cloud}}\),
-    \item \textbf{stored fraction}: \(n_{\mathrm{cloud}}/n_{\mathrm{stream}}\),
-    \item \textbf{cluster proportions}: fraction of stream points assigned to each cluster in \(\mathbf{y}_{true}\) and \(\mathbf{y}_{pred}\),
+    \item \textbf{storage ratio}: \(n_{\mathrm{cloud}}/n_{\mathrm{stream}}\),
+    \item \textbf{compression rate}: \(C=1-n_{\mathrm{cloud}}/n_{\mathrm{stream}}\),
     \item \textbf{divergence checks}: number of times the mechanism compared stream and buffer projections,
     \item \textbf{number of flushes}: number of times the buffer was sent to the cloud due to projection divergence,
     \item \textbf{epoch count}: number of processing intervals formed by flushes,
     \item \textbf{execution time}: elapsed time required by the simulation run to process the stream with the reduction mechanism.
 \end{itemize}
 
+
 \chapter{RESULTS} \label{results}
+
+\section{Core Parameter Results and Discussion}
+
+The main results are reported through averaged tables over the three core mechanism parameters: lag order \(p\), buffer size \(k\), and divergence threshold \(d\).
+
+The reported quantities are average ARI, average compression rate, and the average number of divergences.
+The number of divergences counts how often an epoch ends because the VAR projections diverge and the buffer is flushed.
+The compression rate is computed from the cloud storage ratio as
+\[
+    C = 1 - \frac{n_{\mathrm{cloud}}}{n_{\mathrm{stream}}}.
+\]
+ARI is the primary similarity metric for comparing the clustering structure of the stream and the reduced cloud dataset.
+
+\input{generated/paper_style_results_context.tex}
+
+\input{generated/paper_style_results_tables.tex}
+
+\section{Learning-Rate Configuration Results}
+
+This section examines the effect of \texttt{LEARNING\_RATE} and \(\eta_0\) while the remaining mechanism and evaluation parameters are fixed.
+The reported metrics remain ARI, compression rate, and the number of divergences.
 
 \input{generated/results_default_context.tex}
 
-\section{Best similarity and best compression}
+\input{generated/learning_pair_results_context.tex}
 
-This section isolates the two most important configurations found in the experiments.
-The first one maximizes ARI and therefore represents the strongest stream-cloud similarity observed in the sweep.
-The second one minimizes the stored fraction and therefore represents the strongest storage reduction.
-These two configurations are reported together because they show the main trade-off of the mechanism: keeping more points can improve similarity, while stronger reduction can lower the similarity score.
+\input{generated/learning_pair_results_tables.tex}
 
-\begin{table}[H]
-    \centering
-    \caption{Best-similarity and best-compression configurations.}
-    \label{tbl:eval_operating_points}
-    \scriptsize
-    \resizebox{\textwidth}{!}{%
-    \begin{tabular}{@{}p{0.19\textwidth}p{0.23\textwidth}rrrrr@{}}
-        \hline
-        Profile & Configuration & ARI & \shortstack{Stored\\fraction} & \(n_{\mathrm{cloud}}\) & \shortstack{Divergence\\checks} & \shortstack{Buffer\\flushes} \\
-        \hline
-        \input{generated/operating_points_rows.tex}
-    \end{tabular}
-    }
-\end{table}
+The learning-rate results show that the training configuration mainly affects ARI under the selected fixed profile.
+Compression rate and divergence counts remain close across the explored learning-rate values, so the learning-rate choice is interpreted primarily through its effect on similarity.
 
-Table~\ref{tbl:eval_operating_points} shows that the best-similarity configuration reaches perfect ARI while storing less than one percent of the stream.
-The best-compression configuration stores an even smaller fraction, but its ARI is much lower.
-The stored fraction is shown as a percentage of the stream length, so smaller values indicate stronger reduction.
+\section{Evaluation Sensitivity: Number of Clusters \texorpdfstring{\(K\)}{K}}
 
-\IfFileExists{figures/generated/best_similarity_stream_cloud_comparison_pca2d.png}{
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.98\textwidth]{generated/best_similarity_stream_cloud_comparison_pca2d.png}
-    \caption{PCA stream-cloud comparison for the best-similarity configuration.}
-    \label{fig:best_similarity_pca}
-\end{figure}
-}{}
-
-\IfFileExists{figures/generated/best_compression_stream_cloud_comparison_pca2d.png}{
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.98\textwidth]{generated/best_compression_stream_cloud_comparison_pca2d.png}
-    \caption{PCA stream-cloud comparison for the best-compression configuration.}
-    \label{fig:best_compression_pca}
-\end{figure}
-}{}
-
-Figures~\ref{fig:best_similarity_pca} and~\ref{fig:best_compression_pca} give a qualitative view of the same contrast.
-Their configurations are the corresponding rows of Table~\ref{tbl:eval_operating_points}; omitted parameters follow the default reference configuration unless shown otherwise.
-The PCA plots are not the main metric; they support the ARI results by showing how the reduced cloud dataset is positioned relative to the stream in a two-dimensional projection.
-
-\section{Selected p-k-d sweep outcomes}
+The number of clusters \(K\) affects the evaluation procedure, not the reduction mechanism itself.
+Table~\ref{tbl:cluster_k_sweep} summarizes the runs where only the number of K-means clusters changes.
+This table is kept separately because \(K\) changes the clustering evaluation while the reduction-mechanism configuration remains fixed.
 
 \begin{table}[H]
     \centering
-    \caption{Selected outcomes from the \((p,k,d)\) sweep (one best run per distinct \((p,k,d)\)).}
-    \label{tbl:pkd_sweep}
-    \scriptsize
-    \resizebox{\textwidth}{!}{%
-    \begin{tabular}{@{}lrrrrr@{}}
-        \hline
-        Configuration & ARI & \shortstack{Stored\\fraction} & \(n_{\mathrm{cloud}}\) & \shortstack{Divergence\\checks} & \shortstack{Buffer\\flushes} \\
-        \hline
-        \input{generated/pkd_sweep_rows.tex}
-    \end{tabular}
-    }
-\end{table}
-
-Table~\ref{tbl:pkd_sweep} provides representative single-run outcomes across different lag, buffer, and threshold combinations.
-\input{generated/pkd_sweep_context.tex}
-This table is used to inspect concrete configurations rather than grouped averages.
-
-\section{Sensitivity analysis}
-
-\IfFileExists{figures/generated/parameter_profiles.png}{
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.98\textwidth]{generated/parameter_profiles.png}
-    \caption{Run-level ARI and stored fraction across lag order \(p\), buffer size \(k\), and threshold \(d\).}
-    \label{fig:results_parameter_profiles}
-\end{figure}
-}{}
-
-Each point in Figure~\ref{fig:results_parameter_profiles} corresponds to one simulation run, without averaging over configurations.
-The figure is an all-run overview, so points may include the non-default parameter values explored in the sweeps of Chapter~\ref{experimental_setup}.
-
-\subsection{Lag order p}
-
-Lag order controls how much temporal history is provided to the VAR model.
-Across the parameter profiles in Figure~\ref{fig:results_parameter_profiles}, small-to-moderate values of \(p\) tend to give stronger clustering agreement than very large values.
-Large lag orders increase input dimensionality and can reduce stability of iterative training.
-The results therefore show that adding more temporal memory does not automatically improve divergence decisions.
-
-\subsection{Buffer size k}
-
-Buffer size controls how many points the edge synopsis can hold before a flush.
-Figure~\ref{fig:results_parameter_profiles} shows that very small buffers can make the synopsis too sparse, while very large buffers can increase stored volume without consistent ARI gains.
-Intermediate values are more balanced for the current dataset.
-
-\subsection{Threshold d}
-
-The divergence threshold directly controls epoch length and flush frequency.
-Low values of \(d\) make the mechanism sensitive: small projection differences can close an epoch and flush the buffer.
-This can increase stored volume and create many short epochs.
-Higher values of \(d\) allow the buffer to remain active longer, reducing flush frequency, but can also delay necessary updates if the buffer no longer follows the stream.
-Figure~\ref{fig:results_parameter_profiles} shows why \(d\) must be calibrated jointly with \(p\) and \(k\).
-
-\subsection{Learning-rate schedule and \texorpdfstring{\(\eta_0\)}{eta0}}
-
-\begin{table}[H]
-    \centering
-    \caption{Selected outcomes from the learning-rate and \(\eta_0\) sweep under a fixed non-learning configuration.}
-    \label{tbl:learning_sweep}
-    \scriptsize
-    \resizebox{\textwidth}{!}{%
-    \begin{tabular}{@{}lrrrrrr@{}}
-        \hline
-        \texttt{LEARNING\_RATE} & \(\eta_0\) & ARI & \shortstack{Stored\\fraction} & \(n_{\mathrm{cloud}}\) & \shortstack{Divergence\\checks} & \shortstack{Buffer\\flushes} \\
-        \hline
-        \input{generated/learning_sweep_rows.tex}
-    \end{tabular}
-    }
-\end{table}
-
-\input{generated/learning_sweep_context.tex}
-Table~\ref{tbl:learning_sweep} shows that learning configurations materially affect ARI and communication behavior under this fixed non-learning configuration.
-
-\subsection{Cluster cardinality \texorpdfstring{\(K\)}{K}}
-
-\begin{table}[H]
-    \centering
-    \caption{Cluster-cardinality sweep under a fixed non-\(K\) configuration.}
+    \caption{Cluster-count sweep under a fixed non-\(K\) configuration.}
     \label{tbl:cluster_k_sweep}
     \scriptsize
-    \resizebox{\textwidth}{!}{%
-    \begin{tabular}{@{}crrrr@{}}
+    \begin{tabular}{@{}crrr@{}}
         \hline
-        \(K\) & ARI & \shortstack{Stored\\fraction} & \(n_{\mathrm{cloud}}\) & \shortstack{Buffer\\flushes} \\
+        \(K\) & ARI & \shortstack{Compression\\rate} & Divergences \\
         \hline
         \input{generated/cluster_k_sweep_rows.tex}
     \end{tabular}
-    }
 \end{table}
 
 \input{generated/cluster_k_sweep_context.tex}
-Table~\ref{tbl:cluster_k_sweep} summarizes the runs where only the clustering cardinality \(K\) changes.
-The following PCA plots show the corresponding stream-cloud comparison for each \(K\) value at full page width, so the cluster legend remains readable.
 
-\input{generated/cluster_k_pca_figures.tex}
+Figure~\ref{fig:cluster_k_4_stream_cloud_comparison} gives a qualitative view of the same evaluation case for \(K=4\), which is the cluster count with the highest ARI in Table~\ref{tbl:cluster_k_sweep}.
+The plot projects the stream dataset and the reduced cloud dataset onto two principal components.
+It is not used as a replacement for ARI, but it helps visually inspect whether the retained cloud points occupy the same regions as the original stream in the projected space.
 
-The cluster-\(K\) sweep shows that evaluation outcomes depend on the selected \(K\), and PCA separation quality can change across \(K\) configurations.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{generated/cluster_k_4_stream_cloud_comparison_pca2d.png}
+    \caption{Stream-cloud comparison in a two-dimensional PCA projection for \(K=4\).}
+    \label{fig:cluster_k_4_stream_cloud_comparison}
+\end{figure}
 
-\subsection{Random seed}
+\section{Feature Subset Sensitivity}
+
+Table~\ref{tbl:columns_sweep} reports the feature-subset sweep under a fixed configuration.
+This table is kept because variable selection changes the multivariate signal used by both the VAR projection model and the clustering-based evaluation.
 
 \begin{table}[H]
     \centering
-    \caption{Seed-sweep results under one fixed non-seed profile with ten seeds.}
-    \label{tbl:seed_sweep}
-    \scriptsize
-    \resizebox{\textwidth}{!}{%
-    \begin{tabular}{@{}rrrrrr@{}}
-        \hline
-        Seed & ARI & \shortstack{Stored\\fraction} & \(n_{\mathrm{cloud}}\) & \shortstack{Divergence\\checks} & \shortstack{Buffer\\flushes} \\
-        \hline
-        \input{generated/seed_sweep_rows.tex}
-    \end{tabular}
-    }
-\end{table}
-
-Table~\ref{tbl:seed_sweep} confirms that stochastic buffer admission can change the final result under identical non-seed configurations.
-The fixed non-seed profile used for this seed sweep is \(p{=}5\), \(k{=}40\), \(d{=}2.0\), \texttt{LEARNING\_RATE=invscaling}, \(\eta_0{=}0.001\), \(\texttt{CLUSTER\_K}=4\), and the \texttt{Fall} feature profile.
-The ten seed values produce similar stored fractions but noticeably different ARI values, which shows that the random buffer-admission sequence can influence which points are retained and therefore how well the reduced cloud dataset preserves the stream clustering structure.
-
-\subsection{Feature subset \texorpdfstring{\texttt{SIMULATION\_USED\_COLUMNS}}{SIMULATION_USED_COLUMNS}}
-
-\begin{table}[H]
-    \centering
-    \caption{Best observed run per selected feature-subset profile.}
+    \caption{Feature-subset sweep under a fixed configuration.}
     \label{tbl:columns_sweep}
     \scriptsize
-    \resizebox{\textwidth}{!}{%
-    \begin{tabular}{@{}lrrrrr@{}}
+    \begin{tabular}{@{}lrrrr@{}}
         \hline
-        Profile & Variables & ARI & \shortstack{Stored\\fraction} & \(n_{\mathrm{cloud}}\) & \shortstack{Buffer\\flushes} \\
+        Set & Variables & ARI & \shortstack{Compression\\rate} & Divergences \\
         \hline
         \input{generated/columns_sweep_rows.tex}
     \end{tabular}
-    }
 \end{table}
 
 \input{generated/columns_sweep_context.tex}
 
-\begin{table}[H]
-    \centering
-    \caption{Meaning of feature-profile codes used in the column-profile sweep.}
-    \label{tbl:columns_profile_meaning}
-    \scriptsize
-    \resizebox{\textwidth}{!}{%
-    \begin{tabular}{@{}p{0.10\textwidth}p{0.78\textwidth}@{}}
-        \hline
-        Profile & Definition \\
-        \hline
-        \texttt{Fall} & Full feature profile with all selected variables. \\
-        \texttt{F6} & Variables classified as stationary. \\
-        \texttt{F15} & ADF-stationary variables with KPSS seasonality. \\
-        \texttt{F20} & ADF-stationary variables with KPSS trend/drift. \\
-        \texttt{F9} & Variables mainly associated with seasonality. \\
-        \texttt{F14} & Variables mainly associated with trend/drift. \\
-        \texttt{F4} & Four variables with the lowest ADF statistic. \\
-        \texttt{F12} & Twelve variables with the lowest ADF statistic. \\
-        \texttt{F5} & Five variables with the highest KPSS p-value. \\
-        \hline
-    \end{tabular}
-    }
-\end{table}
+The feature-set labels are defined from the EDA and stationarity analysis: \texttt{All} uses all dataset variables, \texttt{F6} contains stationary variables, \texttt{F15} combines ADF-stationary variables with KPSS seasonality, \texttt{F20} combines ADF-stationary variables with KPSS trend/drift, \texttt{F9} focuses on seasonality, \texttt{F14} focuses on trend/drift, \texttt{F4} and \texttt{F12} use variables with the lowest ADF statistic, and \texttt{F5} uses variables with the highest KPSS \(p\)-value.
 
-Table~\ref{tbl:columns_sweep} reports the best run observed for each profile code.
-Table~\ref{tbl:columns_profile_meaning} defines the semantic meaning of each code using the ADF and KPSS diagnostics discussed in Chapter~\ref{exploratory_data_analysis}.
-The column-profile sweep shows that variable selection has strong impact on both similarity and storage, because it changes the signal used by both the VAR projection model and clustering-based evaluation.
+\section{Overall Discussion and Implications}
 
-\section{Overall discussion and implications}
+The averaged result tables show that the mechanism must be evaluated as a trade-off among divergence frequency, compression, and ARI.
+Lower divergence thresholds usually make the mechanism more sensitive, while larger thresholds allow longer epochs before a flush.
+The effect of the buffer size \(k\) and lag order \(p\) is not independent of \(d\), which is why the pairwise tables are more informative than isolated single-parameter summaries.
 
-The results support three main conclusions.
-First, the proposed mechanism can achieve high ARI with very small stored fraction in favorable configurations.
-Second, the mechanism is sensitive to \(p\), \(k\), \(d\), learning configurations, \(K\), seed, and selected variables, so evaluation must be based on sweeps rather than isolated runs.
-Third, ARI-based clustering agreement is useful for measuring structural similarity, but it does not measure pointwise reconstruction fidelity.
-A reduced cloud dataset can preserve clustering behavior without reproducing every local fluctuation of the original stream.
+The learning-rate tables show whether the iterative VAR training configuration changes the same metrics under a fixed non-learning profile.
+The cluster-count table separates mechanism behavior from evaluation behavior, because changing \(K\) changes the ARI calculation but not the reduced cloud dataset.
+The feature-subset table shows that the choice of variables can materially affect both similarity and storage behavior.
 
 Several validity threats should be considered:
 \begin{itemize}
     \item \textbf{metric threat:} ARI captures clustering agreement, not exact reconstruction;
     \item \textbf{dataset threat:} the main evidence comes from one vessel telemetry dataset;
     \item \textbf{model-class threat:} the predictive core is a linear SGD-trained VAR approximation and may underfit nonlinear dynamics;
-    \item \textbf{stochasticity threat:} buffer admission depends on random draws, so seed choice can affect retained points and final metrics;
-    \item \textbf{clustering threat:} K-means assumes compact clusters and depends on initialization and cluster-count selection.
+    \item \textbf{stochasticity threat:} buffer admission depends on random draws, so repeated-seed averages are required for final conclusions;
+    \item \textbf{clustering threat:} K-means assumes compact clusters and depends on the selected number of clusters.
 \end{itemize}
 These threats do not invalidate the results, but they define the scope of the claims.
 The reported configurations should be interpreted as evidence that the mechanism is feasible under the current assumptions, not as universally optimal configurations.
-
-From a systems perspective, the mechanism is attractive because it keeps edge memory bounded, trains incrementally, and sends data to the cloud only when the buffer diverges from the live stream behavior.
-A deployment would still require domain-specific threshold calibration, monitoring of flush frequency, safeguards for prolonged no-flush intervals, and evaluation on additional streams.
-These requirements are expected for any edge-side reduction mechanism that trades storage volume against analytical usefulness.
 
 \chapter{CONCLUSION AND FUTURE WORK} \label{conclusion}
 
@@ -1232,8 +1098,8 @@ This thesis implemented and evaluated an iterative edge-to-cloud reduction mecha
 The mechanism keeps a bounded buffer synopsis at the edge, uses standard-scaled VAR projections to compare recent stream behavior with buffer behavior, and closes epochs when projection divergence exceeds a threshold.
 The final cloud dataset is the concatenation of flushed buffers rather than the full original stream.
 
-The experimental results show that the mechanism can preserve high ARI with a very small stored fraction in favorable configurations.
-They also show that the behavior is sensitive to lag order, buffer size, threshold, feature selection, learning configurations, and random seed.
+The experimental results show that the mechanism can preserve high ARI with a very low cloud storage ratio in favorable configurations.
+They also show that the behavior is sensitive to lag order, buffer size, threshold, feature selection, and learning configurations.
 Therefore, the mechanism should be evaluated as a trade-off between similarity, storage volume, divergence behavior, and reproducibility rather than by compression alone.
 
 \section{Future work}
