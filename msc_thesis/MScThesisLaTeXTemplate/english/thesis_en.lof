@@ -13,11 +13,14 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {9.1}{\ignorespaces ARI versus stored fraction across runs.}}{59}{figure.caption.16}%
-\contentsline {figure}{\numberline {9.2}{\ignorespaces Grouped mean behavior across lag order \(p\), buffer size \(k\), and threshold \(d\).}}{60}{figure.caption.17}%
-\contentsline {figure}{\numberline {9.3}{\ignorespaces Sensitivity heatmaps over selected hyperparameters.}}{61}{figure.caption.18}%
-\contentsline {figure}{\numberline {9.4}{\ignorespaces Threshold sweep profile for fixed non-threshold settings.}}{61}{figure.caption.19}%
-\contentsline {figure}{\numberline {9.5}{\ignorespaces ARI variation across repeated runs with different random seeds under identical non-seed settings.}}{62}{figure.caption.20}%
+\contentsline {figure}{\numberline {9.1}{\ignorespaces PCA stream-cloud comparison plots for the best-similarity and best-compression configurations.}}{57}{figure.caption.14}%
+\contentsline {figure}{\numberline {9.2}{\ignorespaces ARI and stored fraction across lag order \(p\), buffer size \(k\), and threshold \(d\).}}{59}{figure.caption.16}%
+\contentsline {figure}{\numberline {9.3}{\ignorespaces ARI variation across repeated runs with different seeds under one fixed non-seed profile.}}{59}{figure.caption.17}%
+\contentsline {figure}{\numberline {9.4}{\ignorespaces PCA stream-cloud comparison for \(K=2\).}}{61}{figure.caption.20}%
+\contentsline {figure}{\numberline {9.5}{\ignorespaces PCA stream-cloud comparison for \(K=3\).}}{62}{figure.caption.21}%
+\contentsline {figure}{\numberline {9.6}{\ignorespaces PCA stream-cloud comparison for \(K=4\).}}{62}{figure.caption.22}%
+\contentsline {figure}{\numberline {9.7}{\ignorespaces PCA stream-cloud comparison for \(K=5\).}}{63}{figure.caption.23}%
+\contentsline {figure}{\numberline {9.8}{\ignorespaces PCA stream-cloud comparison for \(K=6\).}}{63}{figure.caption.24}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
