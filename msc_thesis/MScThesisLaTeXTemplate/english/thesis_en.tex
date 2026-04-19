@@ -247,19 +247,18 @@ The mechanism is designed to reduce the amount of data stored in the cloud while
 
 The thesis follows the idea that, instead of forwarding every data point, the edge can maintain a compact synopsis of the stream.
 The edge receives multivariate stream data points sequentially and keeps a bounded buffer as the current synopsis.
-The buffer is not sent to the cloud periodically.
-Instead, buffer flushing is event-driven and occurs only when the synopsis no longer follows the live stream with sufficient accuracy.
-An autoregressive model is then used to compare the next-step projection derived from the live stream with the next-step projection derived from the buffer.
-If their divergence stays below the threshold, the buffer is kept as the active synopsis of the stream.
-If their divergence exceeds a threshold, the edge flushes the buffer to the cloud and a new epoch begins.
+Buffer flushing is controlled by a divergence criterion and occurs only when the synopsis is no longer sufficiently similar to the incoming stream.
+An autoregressive model is then used to compare the next-step projection derived from recent stream data points with the next-step projection derived from the buffer.
+When the two projections remain sufficiently similar, the current epoch remains open and the existing buffer continues to serve as the edge synopsis.
+When their divergence exceeds a threshold, the edge flushes the buffer to the cloud and a new epoch begins.
 
 Each flush closes the current epoch.
 After the flush, the cloud has received another synopsis batch, while the edge starts accumulating a new buffer for the next epoch.
 Over time, the cloud dataset is therefore the concatenation of all flushed buffers, not the full original stream.
-The effectiveness of the mechanism is judged by comparing this reduced cloud dataset with the original stream.
+The effectiveness of the mechanism is evaluated by comparing this reduced cloud dataset with the original stream.
 
 To implement this idea, the main design choice is to use an iterative Vector Autoregression (VAR) mechanism as the decision criterion for buffer flushing.
-SGD is used as the training method because it can update the VAR model after each new observation, without waiting for the complete dataset.
+SGD is used as the training method because it can update the VAR model after each new observation, without having the complete dataset.
 This keeps model training lightweight enough for execution at the edge.
 The VAR formulation is also aligned with the multivariate nature of the data, where each stream data point contains several variables.
 
@@ -269,7 +268,7 @@ It examines how much data is finally stored in the cloud, whether the reduced cl
 \section{Main contributions}
 
 \begin{itemize}
-    \item Design and implementation of an iterative edge-to-cloud reduction mechanism for multivariate IoT time series, where the edge keeps a buffer synopsis, uses VAR projections to compare the live stream with the synopsis, and defines epochs based on their divergence.
+    \item Design and implementation of an iterative edge-to-cloud reduction mechanism for multivariate IoT time series, where the edge keeps a buffer synopsis, uses VAR projections to compare the incoming stream with the synopsis, and defines epochs based on their divergence.
     \item Exploratory data analysis of the input data, including summary statistics, per-variable time-series plots with rolling statistics, autocorrelation-based seasonality checks, and ADF/KPSS stationarity testing to characterize the streams before evaluation.
     \item Development of a configuration-driven execution workflow, using Hydra-based sweeps, that supports both single runs of the mechanism and systematic multi-run experiments.
     \item Quantitative evaluation with Adjusted Rand Index (ARI) as the primary clustering-agreement metric, complemented by cloud storage ratio, divergence behavior, execution time, and visual diagnostics.
@@ -282,12 +281,12 @@ The thesis is organized as follows:
 \begin{itemize}
     \item Chapter 2 presents foundational background on IoT edge data reduction, reservoir sampling, time-series modeling, standard scaling, GD/SGD optimization, iterative training, clustering, K-means, and clustering agreement metrics.
     \item Chapter 3 reviews related work and positions the thesis contribution.
-    \item Chapter 4 formalizes the methodology and algorithmic design.
-    \item Chapter 5 documents the Python implementation, configuration workflow, and evaluation code.
+    \item Chapter 4 presents the methodology and algorithmic design.
+    \item Chapter 5 describes the Python implementation, configuration workflow, and evaluation code.
     \item Chapter 6 reports exploratory data analysis and stationarity diagnostics.
     \item Chapter 7 defines the experimental setup, dataset usage, and metrics.
     \item Chapter 8 defines the evaluation procedure and reporting outputs.
-    \item Chapter 9 presents selected quantitative results, sensitivity outcomes, interpretation of the main findings, and validity/practical discussion.
+    \item Chapter 9 presents selected quantitative results, sensitivity outcomes, interpretation of the main findings.
     \item Chapter 10 concludes and outlines future work.
 \end{itemize}
 
@@ -305,10 +304,6 @@ Instead of forwarding every raw data point to a central platform, an edge node c
 This is useful when bandwidth, storage, latency, or energy budgets are limited.
 In an edge-to-cloud architecture, data reduction is therefore not only a storage optimization technique; it is also a way to reduce unnecessary movement of data across the infrastructure.
 
-Data reduction methods for IoT and fog/edge systems include sampling, filtering, compression, aggregation, deduplication, prediction-based forwarding, and event-triggered forwarding.
-The appropriate method depends on the application objective.
-For example, lossless compression prioritizes exact reconstruction, lossy compression accepts bounded distortion, and synopsis-based reduction stores a smaller set of points or summaries that remains useful for later analysis.
-
 \section{Reservoir sampling and Algorithm R}
 
 Reservoir sampling is a family of algorithms for maintaining a fixed-size sample from a stream whose final length may be unknown.
@@ -322,8 +317,6 @@ If the draw selects a reservoir position, the new item replaces one existing res
 The result is a fixed-size sample where each processed item has the same probability of being included in the reservoir.
 
 The importance of Algorithm R is that it combines three properties that are valuable for streams: one-pass processing, bounded memory, and stochastic fairness over the processed prefix of the stream.
-It does not require prior knowledge of the stream length and does not rely on periodic sampling intervals.
-These properties make it a common baseline for edge-side synopsis construction.
 
 \section{Standard scaling for multivariate data}
 
@@ -430,7 +423,6 @@ where \(C_i\) is the \(i\)-th cluster and \(\mathbf{c}_i\) is its centroid.
 The algorithm alternates between assigning points to the nearest centroid and updating each centroid as the mean of its assigned points.
 Fitting a K-means model therefore means learning the \(K\) centroids from a dataset.
 After the centroids have been learned, any observation can be assigned a cluster label by finding the nearest centroid.
-It also favors compact, approximately spherical clusters.
 
 \section{Rand Index and Adjusted Rand Index} \label{sec:ri_ari}
 
@@ -471,7 +463,7 @@ Their discussion positions edge computing as a natural extension of stream-proce
 Systematic work on IoT data reduction also shows that reducing data before cloud storage is a recurring design objective.
 Pioli et al.\cite{bib:pioli2022} review edge-based IoT data-reduction solutions and classify techniques such as filtering, compression, aggregation, and preprocessing.
 Azar et al.\cite{bib:azar2019} study energy-efficient IoT data compression for edge machine-learning workflows, while later work on IoT time-series compression examines how lossy compression can preserve useful downstream classification behavior for univariate and multivariate signals\cite{bib:azar2020}.
-These works differ from the present thesis because they focus mainly on compression or downstream classification accuracy, whereas the present work studies an event-driven synopsis mechanism based on autoregressive projection divergence.
+These works differ from the present thesis because they focus mainly on compression or downstream classification accuracy, whereas the present work studies a divergence-triggered synopsis mechanism based on autoregressive projection divergence.
 
 \section{Reservoir synopses and CUSUM-style divergence decisions}
 
@@ -502,10 +494,9 @@ Third, the evaluation emphasizes clustering agreement and sensitivity over mecha
 
 Let \(\mathcal{S}=\{\mathbf{x}_t\}_{t=1}^T\) be the stream, where each data point \(\mathbf{x}_t \in \mathbb{R}^{m}\) contains \(m\) variables.
 Let \(\mathcal{C}=\{\mathbf{c}_i\}_{i=1}^{T_C}\) be the reduced cloud dataset formed by flushed buffer contents, where each \(\mathbf{c}_i \in \mathbb{R}^{m}\) and \(T_C\leq T\).
-Throughout this chapter, \(m\) denotes the fixed dimension of each data point vector; it is determined by the dataset and is not an argument of the reduction mechanism.
+Throughout this chapter, \(m\) denotes the fixed dimension of each data point vector.
 The quantity \(T_C\) denotes the number of data points finally stored in the reduced cloud dataset.
-Thus, reduction changes the number of stored data points, not their dimensionality: both the stream and the reduced cloud dataset contain \(m\)-dimensional data points.
-The objective is to minimize storage and transmission volume:
+The objective is to minimize cloud storage ratio:
 \[
 \min \rho(\mathcal{C})=\frac{|\mathcal{C}|}{|\mathcal{S}|},
 \]
@@ -528,7 +519,7 @@ Both \(\mathcal{S}\) and \(\mathcal{C}\) consist of vectors in \(\mathbb{R}^{m}\
 
 The algorithm begins by initializing three components: the edge buffer, the standard scalers, and the VAR model.
 The edge buffer is filled with the first \(k\) data points.
-The scalers are fitted on the first available lagged input-target pairs so that both the predictor vectors and the target vectors are placed on comparable scales.
+The scalers are fitted on the first lagged input-target pairs so that both the predictor vectors and the target vectors are placed on comparable scales.
 This standardization step is necessary because the variables may differ substantially in units and ranges.
 Without scaling, variables with larger magnitudes can dominate both SGD training and the divergence measure, leading to poor autoregressive projections and unreliable epoch decisions.
 
@@ -543,7 +534,7 @@ Once the buffer is full, the mechanism performs a divergence check.
 The most recent \(p\) buffered points are concatenated into a second VAR input vector representing the buffer context.
 Both the stream-context vector and the buffer-context vector are scaled using the same input scaler.
 The prediction function of the same trained VAR model is then called twice: once with the scaled stream input and once with the scaled buffer input.
-These two calls return the predicted next-step vectors for the stream and the buffer, and the distance between the predicted vectors is used as the divergence signal.
+These two calls return the predicted next-step vectors for the stream and the buffer.
 If the distance between them exceeds \(d\), the buffer is flushed to \(\mathcal{C}\), the buffer is cleared, and the current epoch ends.
 Otherwise, the current epoch continues.
 
@@ -679,10 +670,9 @@ The input scaler is fitted and updated on lagged vectors, while the target scale
 This is necessary because the variables have very different numerical ranges.
 Without scaling, SGD updates and projection distances are dominated by high-magnitude variables, which leads to poor projections for smaller-scale variables and weak divergence decisions.
 
-At each eligible step, the current stream context and the current buffer context are transformed by the same input scaler and passed through the same VAR model.
+At each step, the current stream context and the current buffer context are transformed by the same input scaler and passed through the same VAR model.
 The implementation computes the distance between the two scaled projections using the configured error metric, either mean absolute error (MAE) or root mean squared error (RMSE).
 If this distance is greater than the configured threshold, the buffer is flushed to the cloud dataset and cleared.
-The model is then updated using the current scaled stream input and scaled target.
 
 \section{Configuration and experiment execution}
 
@@ -704,7 +694,7 @@ The plots used for visual inspection and result presentation are produced with \
 
 The evaluation is implemented as a separate post-processing stage that runs after the simulation has produced the reduced cloud dataset.
 It uses scikit-learn \texttt{KMeans} to cluster the full stream and the reduced cloud dataset, and uses \texttt{adjusted\_rand\_score} to compute ARI from the two resulting label vectors.
-The same stage also computes storage and execution statistics such as stream size, cloud size, cloud storage ratio, compression rate, divergence checks, number of flushes, epoch count, and execution time.
+The same stage also computes storage and execution statistics such as stream size, cloud size, cloud storage ratio, cloud and stream proportions.
 
 Evaluation outputs are written together with the run metadata and resolved configuration in structured JSON files.
 This design keeps the simulation code and the evaluation code logically separate: the simulation produces the retained cloud dataset, while the evaluation module measures how well that retained dataset preserves clustering structure and how much storage it uses.
