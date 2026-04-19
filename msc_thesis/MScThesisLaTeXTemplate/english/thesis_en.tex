@@ -628,7 +628,7 @@ The configuration determines which data and parameters are used, the simulation 
 
 \section{Iterative VAR model, scaling, and divergence}
 
-The predictive core is implemented with scikit-learn as a \texttt{MultiOutputRegressor} wrapper around \texttt{SGDRegressor}.
+The VAR projection model is implemented with scikit-learn as a \texttt{MultiOutputRegressor} wrapper around \texttt{SGDRegressor}.
 This implements a vector-valued model \(f_\theta:\mathbb{R}^{mp}\to\mathbb{R}^{m}\), where the input is the flattened lagged multivariate vector and the output is the next multivariate data point.
 Because \texttt{SGDRegressor} predicts one scalar target, the implementation uses one regressor per output variable.
 All regressors receive the same scaled lagged input vector, each regressor predicts one component of the next target vector, and the \(m\) scalar predictions are combined into one predicted vector.
@@ -702,12 +702,14 @@ This design keeps the simulation code and the evaluation code logically separate
 \section{Alternative libraries considered}
 
 Several Python libraries were considered during prototyping.
-The implementation requirement was specific: multivariate autoregressive inputs, multivariate next-step outputs, standard scaling, and point-by-point model updates without repeatedly fitting a batch model over all previously processed data.
+The implementation requirement was specific: multivariate autoregressive inputs, multivariate next-step outputs, standard scaling, and iterative training updates without repeatedly fitting a batch model over all previously processed data.
 
-Statsmodels\cite{bib:statsmodels} provides mature statistical time-series models, including VAR and VARMAX, but its standard workflow is batch-oriented.
-It is well suited for fitting VAR models on a prepared dataset, but not for lightweight per-point updates in the edge loop required here.
-Darts\cite{bib:darts} provides a high-level time-series forecasting interface and supports multidimensional series, but the tested workflow remained closer to fit-then-predict forecasting than to the strict point-by-point update loop needed by the mechanism.
-River\cite{bib:river} is designed for streaming machine learning, but the tested setup required explicit coordination of separate scalar predictors to produce a full output vector, which increased complexity for VAR-style multivariate prediction.
+Statsmodels\cite{bib:statsmodels} provides statistical time-series models, including VAR and VARMAX, but its standard workflow is batch-oriented.
+It is well suited for fitting VAR models on a prepared dataset, but not for lightweight iterative training.
+Darts\cite{bib:darts} provides a forecasting-oriented time-series framework and supports multidimensional series, but it did not provide the required iterative training procedure for this mechanism.
+Its use would therefore still rely on fitting a model over a prepared dataset before prediction.
+River\cite{bib:river} is built for incremental learning on data streams, but it did not directly support the required multivariate output vector for the autoregressive prediction.
+Its use would therefore require manually coordinating separate scalar predictors for each output variable.
 
 For these reasons, the final implementation follows the multiple-SGD-regressor design described above.
 
@@ -737,36 +739,24 @@ This is exactly the situation in which unscaled linear autoregression can behave
 
 \section{Stream plots}
 
-The selected plots below show four variables that are useful for interpreting the dataset.
-SPEEDKNOTS represents vessel speed and changes with operational state.
-MEPOWER represents engine-power behavior and has a different numerical scale from speed-like variables.
-DEPTH gives a comparatively different physical measurement with its own temporal behavior.
-WINDSPEED represents an environmental variable.
+The selected plots below show two dataset variables with clearly different numerical scales.
+They illustrate the scale heterogeneity observed during EDA..
+The purpose is to show why scaling is important before iterative autoregressive training and divergence comparison.
 
-\IfFileExists{figures/eda/full_stream/20_SPEEDKNOTS.png}{
-\begin{figure}[ht]
+\IfFileExists{figures/eda/full_stream/28_TOTALACCUMULATEDDISTANCE.png}{
+\begin{figure}[H]
     \centering
-    \begin{subfigure}{0.48\textwidth}
+    \begin{subfigure}{0.92\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{eda/full_stream/20_SPEEDKNOTS.png}
-        \caption{SPEEDKNOTS}
+        \includegraphics[width=\textwidth]{eda/full_stream/28_TOTALACCUMULATEDDISTANCE.png}
+        \caption{TOTALACCUMULATEDDISTANCE}
     \end{subfigure}
-    \begin{subfigure}{0.48\textwidth}
+    \begin{subfigure}{0.92\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{eda/full_stream/6_MEPOWER.png}
-        \caption{MEPOWER}
+        \includegraphics[width=\textwidth]{eda/full_stream/8_INCLINOMETERXMAX.png}
+        \caption{INCLINOMETERXMAX}
     \end{subfigure}
-    \begin{subfigure}{0.48\textwidth}
-        \centering
-        \includegraphics[width=\textwidth]{eda/full_stream/4_DEPTH.png}
-        \caption{DEPTH}
-    \end{subfigure}
-    \begin{subfigure}{0.48\textwidth}
-        \centering
-        \includegraphics[width=\textwidth]{eda/full_stream/11_WINDSPEED.png}
-        \caption{WINDSPEED}
-    \end{subfigure}
-    \caption{Selected stream EDA plots with rolling statistics.}
+    \caption{Selected stream EDA plots illustrating different numerical scales.}
     \label{fig:eda_stream_examples}
 \end{figure}
 }{}
@@ -1073,7 +1063,7 @@ Several validity threats should be considered:
 \begin{itemize}
     \item \textbf{metric threat:} ARI captures clustering agreement, not exact reconstruction;
     \item \textbf{dataset threat:} the main evidence comes from one vessel telemetry dataset;
-    \item \textbf{model-class threat:} the predictive core is a linear SGD-trained VAR approximation and may underfit nonlinear dynamics;
+    \item \textbf{model-class threat:} the VAR projection model is a linear SGD-trained approximation and may underfit nonlinear dynamics;
     \item \textbf{stochasticity threat:} buffer admission depends on random draws, so repeated-seed averages are required for final conclusions;
     \item \textbf{clustering threat:} K-means assumes compact clusters and depends on the selected number of clusters.
 \end{itemize}
