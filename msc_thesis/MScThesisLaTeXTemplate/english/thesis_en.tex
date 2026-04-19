@@ -727,6 +727,41 @@ This was visible in the per-variable plots and summary statistics, where some va
 This observation explains why standard scaling is required before VAR training and divergence comparison.
 Without scaling, the model and the distance function would be driven mainly by the largest-scale variables.
 
+\section{Dataset description}
+
+The dataset used in the analysis is a timestamped multivariate stream.
+Each row corresponds to one stream data point recorded at a specific time.
+The \texttt{TIMESTAMP} field provides the temporal ordering of the stream and is not used as a measured variable in the autoregressive model.
+After removing the timestamp, each stream data point is represented as a vector \(s_t \in \mathbb{R}^{m}\), where \(m=29\) is the number of variables.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{r p{0.34\textwidth} r p{0.34\textwidth}}
+\hline
+\textbf{No.} & \textbf{Variable} & \textbf{No.} & \textbf{Variable} \\
+\hline
+1 & \texttt{DISPANCESLR} & 16 & \texttt{COMMANDEDRUDDERANGLE} \\
+2 & \texttt{INCLINOMETERYMAX} & 17 & \texttt{VESSELHEAD} \\
+3 & \texttt{INCLINOMETERYZC} & 18 & \texttt{LATITUDE} \\
+4 & \texttt{GROUNDSPEED} & 19 & \texttt{MERPM} \\
+5 & \texttt{DEPTH} & 20 & \texttt{RUDDERANGLE} \\
+6 & \texttt{INCLINOMETERXZC} & 21 & \texttt{SPEEDKNOTS} \\
+7 & \texttt{MEPOWER} & 22 & \texttt{LONGTITUDE} \\
+8 & \texttt{METORQUE} & 23 & \texttt{INCLINOMETERXMIN} \\
+9 & \texttt{INCLINOMETERXMAX} & 24 & \texttt{GEFOTOTALVOLUME} \\
+10 & \texttt{TRANSVERSEGROUNDSPEED} & 25 & \texttt{GEFOFLOW} \\
+11 & \texttt{WINDANGLE} & 26 & \texttt{WATERSPEED} \\
+12 & \texttt{WINDSPEED} & 27 & \texttt{TRACKDEGREES} \\
+13 & \texttt{MEFOFLOW} & 28 & \texttt{MEFOTOTALVOLUME} \\
+14 & \texttt{DEPTHOFFSET} & 29 & \texttt{TOTALACCUMULATEDDISTANCE} \\
+15 & \texttt{INCLINOMETERYMIN} & & \\
+\hline
+\end{tabular}
+\caption{Variables included in the input stream.}
+\label{tab:dataset_variables}
+\end{table}
+
 \section{Per-variable statistics}
 
 The statistics include raw-value summaries for every variable, including count, mean, variance, quantiles, skewness, kurtosis, and missing-value ratio.
@@ -740,7 +775,7 @@ This is exactly the situation in which unscaled linear autoregression can behave
 \section{Stream plots}
 
 The selected plots below show two dataset variables with clearly different numerical scales.
-They illustrate the scale heterogeneity observed during EDA..
+They illustrate the scale heterogeneity observed during EDA.
 The purpose is to show why scaling is important before iterative autoregressive training and divergence comparison.
 
 \IfFileExists{figures/eda/full_stream/28_TOTALACCUMULATEDDISTANCE.png}{
