@@ -432,7 +432,9 @@ includehead,includefoot]{geometry} % add option showframe=true for debugging
     \end{center}
     \clearpage
 
-    \newpage\null\newpage
+    \if@twoside
+        \newpage\null\newpage
+    \fi
 }
 
 %
@@ -494,15 +496,23 @@ includehead,includefoot]{geometry} % add option showframe=true for debugging
 	{\bfseries EXAMINATION COMMITTEE:}
     \begin{minipage}[t]{\textwidth}
         {\bfseries \@advisorEn{}}, \@advisorRankEn{} \@advisorOrgEn{}\\
-        {\bfseries \@boardTwoEn{}}, \@boardTwoRankEn{} \@boardTwoOrgEn{}\\
-        {\bfseries \@boardThreeEn{}}, \@boardThreeRankEn{} \@boardThreeOrgEn{}
+        \ifx\@boardTwoEn\@empty\else
+            {\bfseries \@boardTwoEn{}}, \@boardTwoRankEn{} \@boardTwoOrgEn{}\\
+        \fi
+        \ifx\@boardThreeEn\@empty\else
+            {\bfseries \@boardThreeEn{}}, \@boardThreeRankEn{} \@boardThreeOrgEn{}
+        \fi
     \end{minipage}
 \else
 	{\bfseries ΕΞΕΤΑΣΤΙΚΗ ΕΠΙΤΡΟΠΗ:}
     \begin{minipage}[t]{\textwidth}
         {\bfseries \@advisorGr{}}, \@advisorRankGr{} \@advisorOrgGr{}\\
-        {\bfseries \@boardTwoGr{}}, \@boardTwoRankGr{} \@boardTwoOrgGr{}\\
-        {\bfseries \@boardThreeGr{}}, \@boardThreeRankGr{} \@boardThreeOrgGr{}
+        \ifx\@boardTwoGr\@empty\else
+            {\bfseries \@boardTwoGr{}}, \@boardTwoRankGr{} \@boardTwoOrgGr{}\\
+        \fi
+        \ifx\@boardThreeGr\@empty\else
+            {\bfseries \@boardThreeGr{}}, \@boardThreeRankGr{} \@boardThreeOrgGr{}
+        \fi
     \end{minipage}
 \fi
 }
@@ -518,7 +528,9 @@ includehead,includefoot]{geometry} % add option showframe=true for debugging
 }
 \end{center}
 \clearpage
-\newpage\null\newpage
+\if@twoside
+    \newpage\null\newpage
+\fi
 }
 
 %

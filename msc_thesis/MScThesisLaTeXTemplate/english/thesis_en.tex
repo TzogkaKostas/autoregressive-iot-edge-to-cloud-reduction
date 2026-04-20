@@ -34,7 +34,7 @@
 %		only one side of each page, the other side being left blank.
 %		Default is "twoside", which is used when this option is omitted.
 %
-\documentclass[en,inscr,ack,preface]{dimscthesis}
+\documentclass[en,inscr,ack,oneside]{dimscthesis}
 
 % Scans for figures relative to this file
 \graphicspath{ {./figures/} }
@@ -46,7 +46,7 @@
     unicode=true,                     % non-Latin characters in bookmarks
     pdffitwindow=true,                % page fit to window when opened
     pdfnewwindow=true,                % links in new window
-    pdfkeywords={edge computing, IoT streams, vector autoregression, VAR, iterative autoregression, clustering},  % list of keywords
+    pdfkeywords={edge computing, IoT streams, vector autoregression, iterative autoregression, clustering},  % list of keywords
     colorlinks=true,                  % false: boxed links; true: colored links
     linkcolor=black,                  % color of internal links
     citecolor=black,                  % color of links to bibliography
@@ -89,14 +89,14 @@
 % First name, last name
 %
 \authorFirstGr{Κωσταντίν}
-\authorFirstAbrGr{K.} % abbreviation of first name
+\authorFirstAbrGr{Κ.} % abbreviation of first name
 \authorMiddleGr{Σ.}   % abbreviation of father's first name
 \authorLastGr{Τζόγκα}
 \authorFirstEn{Kostantin}
 \authorFirstAbrEn{K.}
 \authorMiddleEn{S.}
 \authorLastEn{Tzogka}
-\authorSN{cs2200020}
+\authorSN{cs200020}
 
 %
 % Program (greek and english)
@@ -113,8 +113,8 @@
 %
 % Month followed by Year
 %
-\dateGr{Απρίλιος 2026}
-\dateEn{April 2026}
+\dateGr{ΑΠΡΙΛΙΟΣ 2026}
+\dateEn{APRIL 2026}
 
 %
 % Advisor info
@@ -130,25 +130,25 @@
 % Members of the advisory board
 % (the first one, will be automatically taken up by the advisor)
 %
-\boardTwoGr{Επιβλέπων Δεύτερος}
-\boardTwoRankGr{Καθηγητής}
-\boardTwoOrgGr{ΕΚΠΑ}
-\boardTwoEn{Board Second}
-\boardTwoRankEn{Professor}
-\boardTwoOrgEn{NKUA}
+\boardTwoGr{}
+\boardTwoRankGr{}
+\boardTwoOrgGr{}
+\boardTwoEn{}
+\boardTwoRankEn{}
+\boardTwoOrgEn{}
 
-\boardThreeGr{Επιβλέπων Τρίτος}
-\boardThreeRankGr{Καθηγητής}
-\boardThreeOrgGr{ΕΚΠΑ}
-\boardThreeEn{Board Third}
-\boardThreeRankEn{Professor}
-\boardThreeOrgEn{NKUA}
+\boardThreeGr{}
+\boardThreeRankGr{}
+\boardThreeOrgGr{}
+\boardThreeEn{}
+\boardThreeRankEn{}
+\boardThreeOrgEn{}
 
 %
 % The examination date of the thesis
 %
-\examinationDateGr{1 ΜΗΝΑΣ 2026}
-\examinationDateEn{1 MONTH, 2026}
+\examinationDateGr{ΑΠΡΙΛΙΟΣ 2026}
+\examinationDateEn{APRIL 2026}
 
 %
 % Supervisors[heading(optional, defaluts to ΕΠΙΒΛΕΠΩΝ/SUPERVISOR)]{people} (greek and english)
@@ -185,7 +185,7 @@
 % Subject area and keywords in Greek
 %
 \subjectAreaGr{Υπολογιστική Άκρου και Μείωση Πολυμεταβλητών Ροών IoT}
-\keywordsGr{υπολογιστική άκρου, ροές IoT, Διανυσματική Αυτοπαλινδρόμηση, VAR, επαναληπτική μάθηση, συσταδοποίηση}
+\keywordsGr{υπολογιστική άκρου, ροές IoT, Διανυσματική Αυτοπαλινδρόμηση, επαναληπτική μάθηση, συσταδοποίηση}
 
 \abstractEn{%
     The continuous growth of IoT deployments increases the volume of data that must be transferred from edge devices to cloud or CDN storage infrastructures.
@@ -210,26 +210,26 @@
 % Subject area and keywords in English
 %
 \subjectAreaEn{Edge Computing and Multivariate IoT Stream Reduction}
-\keywordsEn{edge computing, IoT streams, Vector Autoregression, VAR, iterative autoregression, clustering}
+\keywordsEn{edge computing, IoT streams, Vector Autoregression, iterative autoregression, clustering}
 
 %
 % Inscription page (insc)
 %
-\inscription{\emph{Optional inscription section.}}
+\inscription{\emph{
+    To those who had the ability, but not the means to pursue it.
+}}
 
 %
 % Acknowledgment page (ack)
 %
 \acks{%
-    Optional acknowledgments section.
+    I would like to thank Professor Stathes Hadjiefthymiades for his supervision, guidance, and support throughout this thesis.
 }
 
 %
 % Preface page (preface)
 %
-\preface{%
-    Optional preface section.
-}
+\preface{}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
