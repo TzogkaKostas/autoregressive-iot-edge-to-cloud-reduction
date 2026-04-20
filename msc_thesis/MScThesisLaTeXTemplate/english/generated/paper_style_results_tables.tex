@@ -3,7 +3,7 @@
 
 \subsection{Divergence Threshold and Buffer Size \texorpdfstring{\((d,k)\)}{(d,k)}}
 
-These tables show how the divergence threshold \(d\) and buffer size \(k\) affect ARI, compression rate, and the average number of divergences after averaging over the available values of \(p\) and repeated runs.
+The following tables report how the divergence threshold \(d\) and buffer size \(k\) affect ARI, compression rate, and the average number of divergences after averaging over the available values of \(p\) and repeated runs.
 
 \begin{center}
 \scriptsize
@@ -74,12 +74,12 @@ These tables show how the divergence threshold \(d\) and buffer size \(k\) affec
 \end{longtable}
 \end{center}
 
-The \((d,k)\) results show the expected sensitivity effect: smaller thresholds generally increase the number of divergences, while larger thresholds allow fewer flushes. Compression remains high across the explored values, so ARI is the main indicator for choosing among configurations with similar storage reduction.
+The \((d,k)\) results show the expected sensitivity pattern. Smaller thresholds generally increase the number of divergences, while larger thresholds allow fewer flushes. Compression remains high across the explored values. ARI is the main indicator for choosing among configurations with similar storage reduction.
 
 
 \subsection{Lag Order and Buffer Size \texorpdfstring{\((p,k)\)}{(p,k)}}
 
-These tables show how the temporal context length \(p\) and buffer size \(k\) interact through ARI, compression rate, and the average number of divergences after averaging over the available values of \(d\) and repeated runs.
+The following tables report how the temporal context length \(p\) and buffer size \(k\) interact through ARI, compression rate, and the average number of divergences after averaging over the available values of \(d\) and repeated runs.
 
 \begin{center}
 \scriptsize
@@ -156,12 +156,12 @@ These tables show how the temporal context length \(p\) and buffer size \(k\) in
 \end{longtable}
 \end{center}
 
-The \((p,k)\) results indicate that increasing the lag order does not monotonically improve similarity. Moderate buffer sizes provide strong ARI for several lag values, while very large temporal contexts can reduce clustering agreement.
+The \((p,k)\) results indicate that increasing the lag order does not monotonically improve similarity. Moderate buffer sizes provide strong ARI for several lag values. Very large temporal contexts can reduce clustering agreement.
 
 
 \subsection{Lag Order and Divergence Threshold \texorpdfstring{\((p,d)\)}{(p,d)}}
 
-These tables show how the temporal context length \(p\) and divergence threshold \(d\) interact through ARI, compression rate, and the average number of divergences after averaging over the available values of \(k\) and repeated runs.
+The following tables report how the temporal context length \(p\) and divergence threshold \(d\) interact through ARI, compression rate, and the average number of divergences after averaging over the available values of \(k\) and repeated runs.
 
 \begin{center}
 \scriptsize
@@ -238,5 +238,4 @@ These tables show how the temporal context length \(p\) and divergence threshold
 \end{longtable}
 \end{center}
 
-The \((p,d)\) results show that the threshold must be interpreted together with the lag order. Higher thresholds usually reduce divergence frequency, but this does not always improve ARI, especially when the temporal context becomes large.
-
+The \((p,d)\) results indicate that the threshold must be interpreted together with the lag order. Higher thresholds usually reduce divergence frequency. This does not always improve ARI, especially when the temporal context becomes large.

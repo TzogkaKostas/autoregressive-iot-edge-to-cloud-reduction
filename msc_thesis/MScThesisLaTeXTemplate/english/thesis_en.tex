@@ -196,14 +196,15 @@
     The mechanism uses an iterative Vector Autoregression (VAR) model to compare the next-step projection derived from recent stream data points with the next-step projection derived from the buffer.
     The VAR model is implemented with multiple stochastic-gradient regressors, allowing training to proceed incrementally as new data arrive.
     Standard scaling is applied before training and divergence comparison to account for the heterogeneous scales of the dataset variables.
-    When the projection divergence remains below a threshold, the current epoch continues; when the threshold is exceeded, the buffer is flushed to the cloud and a new epoch begins.
-    The final cloud dataset is therefore composed only of selected buffer contents, rather than the entire original stream.
+    When the projection divergence remains below a threshold, the current epoch continues.
+    When the threshold is exceeded, the buffer is flushed to the cloud and a new epoch begins.
+    The final cloud dataset consists of selected buffer contents instead of the entire original stream.
 
-    The methodology is complemented by exploratory data analysis, stationarity testing, a configuration-driven experimental workflow, and a clustering-based evaluation procedure.
+    The methodology includes exploratory data analysis, stationarity testing, a configuration-driven experimental workflow, and a clustering-based evaluation procedure.
     Adjusted Rand Index (ARI) is used as the primary similarity metric between the stream and the reduced cloud dataset, while cloud storage ratio, compression rate, number of flushes, and simulation execution time are used to interpret the cost and behavior of each configuration.
-    Experiments on a 29-variable vessel telemetry dataset show that the mechanism can achieve substantial data reduction while preserving clustering similarity in favorable configurations.
-    The results also show that performance depends on lag order, buffer size, divergence threshold, learning configuration, clustering configuration, and selected feature subset.
-    Overall, the results indicate that the proposed VAR-based reduction mechanism can provide high compression while maintaining high similarity between the stream and the reduced cloud dataset.
+    Experiments on a 29-variable vessel telemetry dataset indicate that selected configurations achieve strong data reduction while preserving clustering similarity.
+    Performance depends on lag order, buffer size, divergence threshold, learning configuration, clustering configuration, and selected feature subset.
+    Overall, the results indicate that the proposed iterative VAR reduction mechanism can provide high compression while maintaining high similarity between the stream and the reduced cloud dataset.
 }
 
 %
@@ -252,7 +253,7 @@ These devices exchange data with other devices and remote services over the Inte
 In many deployments, this produces large data streams that are ultimately intended for cloud platforms or CDN storage layers.
 As data volume increases, forwarding all raw observations becomes expensive because it consumes bandwidth, requires storage capacity, increases processing load on central services, and creates scalability pressure across the edge-to-cloud data path.
 
-The central goal is therefore to find a way to reduce big data into small data before cloud or CDN storage, while preserving its usability and interpretability.
+The central goal is to reduce large data streams into smaller datasets before cloud or CDN storage, while preserving their usability and interpretability.
 This reduction should take place close to the data source, such as on IoT edge devices or CDN edge servers, and must remain computationally feasible under the resource constraints of edge infrastructure.
 
 \section{Thesis objective}
@@ -269,7 +270,7 @@ When their divergence exceeds a threshold, the edge flushes the buffer to the cl
 
 Each flush closes the current epoch.
 After the flush, the cloud has received another synopsis batch, while the edge starts accumulating a new buffer for the next epoch.
-Over time, the cloud dataset is therefore the concatenation of all flushed buffers, not the full original stream.
+Over time, the cloud dataset becomes the concatenation of all flushed buffers, not the full original stream.
 The effectiveness of the mechanism is evaluated by comparing this reduced cloud dataset with the original stream.
 
 To implement this idea, the main design choice is to use an iterative Vector Autoregression (VAR) mechanism as the decision criterion for buffer flushing.
@@ -283,8 +284,8 @@ It examines how much data is finally stored in the cloud, whether the reduced cl
 \section{Main contributions}
 
 \begin{itemize}
-    \item Design and implementation of an iterative edge-to-cloud reduction mechanism for multivariate IoT time series, where the edge keeps a buffer synopsis, uses VAR projections to compare the incoming stream with the synopsis, and defines epochs based on their divergence.
-    \item Exploratory data analysis of the input data, including summary statistics, per-variable time-series plots with rolling statistics, autocorrelation-based seasonality checks, and ADF/KPSS stationarity testing to characterize the streams before evaluation.
+    \item Design and implementation of an iterative edge-to-cloud reduction mechanism for multivariate IoT time series. The edge keeps a buffer synopsis, uses VAR projections to compare the incoming stream with the synopsis, and defines epochs based on their divergence.
+    \item Exploratory data analysis of the input data. The analysis includes summary statistics, per-variable time-series plots with rolling statistics, autocorrelation-based seasonality checks, and ADF/KPSS stationarity testing.
     \item Development of a configuration-driven execution workflow, using Hydra-based sweeps, that supports both single runs of the mechanism and systematic multi-run experiments.
     \item Quantitative evaluation with Adjusted Rand Index (ARI) as the primary clustering-agreement metric, complemented by cloud storage ratio, divergence behavior, execution time, and visual diagnostics.
     \item Broad sensitivity analysis over lag order, buffer size, divergence threshold, learning-rate schedules, and feature subsets, with repeated runs used to account for stochastic buffer admission.
@@ -316,8 +317,8 @@ This creates pressure on communication links, storage systems, and cloud-side an
 
 Edge computing addresses part of this pressure by moving computation closer to where data are produced.
 Instead of forwarding every raw data point to a central platform, an edge node can filter, summarize, transform, or detect events locally before forwarding a smaller amount of information.
-This is useful when bandwidth, storage, latency, or energy budgets are limited.
-In an edge-to-cloud architecture, data reduction is therefore not only a storage optimization technique; it is also a way to reduce unnecessary movement of data across the infrastructure.
+Local processing helps when bandwidth, storage, latency, or energy budgets are limited.
+In an edge-to-cloud architecture, data reduction reduces storage demand and limits unnecessary data movement across the infrastructure.
 
 \section{Reservoir sampling and Algorithm R}
 
@@ -328,7 +329,8 @@ This is particularly useful in streaming scenarios where memory is bounded.
 Algorithm R by Vitter\cite{bib:vitter1985} is the classical reservoir-sampling method.
 It first places the initial \(k\) stream items into the reservoir.
 For every later item at position \(i\), it draws a random integer from a range associated with the number of items seen so far.
-If the draw selects a reservoir position, the new item replaces one existing reservoir item; otherwise, it is discarded.
+If the draw selects a reservoir position, the new item replaces one existing reservoir item.
+Otherwise, it is discarded.
 The result is a fixed-size sample where each processed item has the same probability of being included in the reservoir.
 
 The importance of Algorithm R is that it combines three properties that are valuable for streams: one-pass processing, bounded memory, and stochastic fairness over the processed prefix of the stream.
@@ -346,7 +348,6 @@ z_{t,j}=\frac{x_{t,j}-\mu_j}{\sigma_j},
 \]
 where \(x_{t,j}\) is the value of variable \(j\) at time \(t\), \(\mu_j\) is the mean of variable \(j\), and \(\sigma_j\) is its standard deviation.
 After standardization, each variable is expressed relative to its own variability.
-The transformation does not remove temporal structure; it changes the numerical scale on which models and distances operate.
 
 Scaling is especially important for gradient-based training and autoregressive models.
 Without scaling, the model may optimize mostly for high-magnitude variables and fail to learn useful relationships involving lower-magnitude variables.
@@ -368,7 +369,8 @@ For autoregressive modeling, strong non-stationarity can make the relation betwe
 Two common statistical tests for stationarity are the Augmented Dickey-Fuller (ADF) test\cite{bib:dickey1979} and the KPSS test\cite{bib:kpss1992}.
 The ADF test checks for evidence against a unit-root hypothesis, so a small \(p\)-value is commonly interpreted as evidence in favor of stationarity.
 The KPSS test uses the opposite orientation: its null hypothesis is stationarity around a level or trend, so a small \(p\)-value indicates evidence against stationarity.
-Using both tests is useful because agreement strengthens the conclusion, while disagreement indicates that the series may contain trend, drift, seasonality, or other structure that needs closer inspection.
+Using both tests strengthens the analysis.
+Agreement supports the stationarity conclusion, while disagreement indicates that the series may contain trend, drift, seasonality, or other structure that needs closer inspection.
 
 \section{Autoregression and Vector Autoregression}
 
@@ -387,8 +389,8 @@ A VAR model can be written as:
 \mathbf{x}_t = \mathbf{c} + A_1\mathbf{x}_{t-1} + A_2\mathbf{x}_{t-2} + \cdots + A_q\mathbf{x}_{t-q} + \mathbf{e}_t,
 \]
 where \(A_i\) are coefficient matrices and \(\mathbf{e}_t\) is a vector error term.
-The matrix coefficients allow each variable to depend not only on its own previous values but also on previous values of the other variables.
-This makes VAR suitable when relationships across variables are part of the temporal behavior.
+The matrix coefficients allow each variable to depend on its own previous values and on previous values of the other variables.
+VAR is appropriate when cross-variable relationships are part of the temporal behavior.
 
 \section{Lag order and temporal memory}
 
@@ -397,7 +399,7 @@ For example, \(x_{t-1}\) is one step before \(x_t\), and \(x_{t-2}\) is two step
 In multivariate time series, each time step is a vector, so a lag contains all variables at a previous time step.
 
 The lag order defines how many previous time steps are used as input to an autoregressive model.
-For a multivariate series with \(m\) variables and lag order \(p\), the autoregressive input contains \(p\) previous vectors and therefore has length \(m p\) after concatenation.
+For a multivariate series with \(m\) variables and lag order \(p\), the autoregressive input contains \(p\) previous vectors and has length \(m p\) after concatenation.
 A small value of \(p\) uses short temporal memory and lower dimensionality.
 A large value of \(p\) exposes more history to the model but increases the number of input features and may make training more sensitive to noise.
 Thus, lag order is both a statistical modeling choice and a computational cost factor.
@@ -422,13 +424,13 @@ For a single example \((\mathbf{x}_t,\mathbf{y}_t)\), the update is:
 \theta_{t+1}=\theta_t-\eta_t\nabla_{\theta}\ell\!\left(f_{\theta_t}(\mathbf{x}_t),\mathbf{y}_t\right).
 \]
 SGD updates are noisier than full-gradient updates, but each update is cheaper and can be performed as data arrive.
-This makes SGD suitable for long streams and resource-constrained environments, where models can be updated iteratively as new data arrive without storing or repeatedly revisiting the full dataset.
+SGD is suitable for long streams and resource-constrained environments because the model can be updated as new data arrive without storing or repeatedly revisiting the full dataset.
 
 \section{Clustering and K-means}
 
 Clustering is an unsupervised learning task that groups observations according to similarity without predefined labels.
 It is commonly used to discover structure in data or to compare whether two datasets lead to similar groupings.
-Because cluster identifiers are arbitrary, clustering comparison usually focuses on pairwise agreement or information overlap rather than on exact label names.
+Because cluster identifiers are arbitrary, clustering comparison usually focuses on pairwise agreement or information overlap instead of exact label names.
 
 K-means\cite{bib:macqueen1967} partitions observations into \(K\) clusters by minimizing the sum of squared distances from points to their assigned cluster centroids:
 \[
@@ -436,7 +438,7 @@ K-means\cite{bib:macqueen1967} partitions observations into \(K\) clusters by mi
 \]
 where \(C_i\) is the \(i\)-th cluster and \(\mathbf{c}_i\) is its centroid.
 The algorithm alternates between assigning points to the nearest centroid and updating each centroid as the mean of its assigned points.
-Fitting a K-means model therefore means learning the \(K\) centroids from a dataset.
+Fitting a K-means model means learning the \(K\) centroids from a dataset.
 After the centroids have been learned, any observation can be assigned a cluster label by finding the nearest centroid.
 
 \section{Rand Index and Adjusted Rand Index} \label{sec:ri_ari}
@@ -448,7 +450,7 @@ If \(n\) is the number of observations, then the total number of unordered pairs
 \[
 M={n \choose 2}.
 \]
-The Rand Index is therefore
+The Rand Index is
 \[
 \mathrm{RI}=\frac{a+b}{M}.
 \]
@@ -462,7 +464,7 @@ The Adjusted Rand Index (ARI)\cite{bib:hubert1985} corrects for this chance agre
 \[
 \mathrm{ARI}=\frac{(a+b)-\mathbb{E}[a+b]}{M-\mathbb{E}[a+b]}.
 \]
-In this way, ARI measures how much better the observed agreement is than what would be expected randomly.
+ARI measures how much better the observed agreement is than what would be expected randomly.
 ARI is commonly interpreted on the range from \(-1\) to \(1\).
 A value of \(1\) indicates perfect agreement between the two partitions, a value close to \(0\) indicates agreement close to random expectation, and negative values indicate agreement worse than random.
 For this reason, ARI is useful when the objective is to compare clustering structure while correcting for chance pairwise matches.
@@ -477,8 +479,10 @@ Their discussion positions edge computing as a natural extension of stream-proce
 
 Systematic work on IoT data reduction also shows that reducing data before cloud storage is a recurring design objective.
 Pioli et al.\cite{bib:pioli2022} review edge-based IoT data-reduction solutions and classify techniques such as filtering, compression, aggregation, and preprocessing.
-Azar et al.\cite{bib:azar2019} study energy-efficient IoT data compression for edge machine-learning workflows, while later work on IoT time-series compression examines how lossy compression can preserve useful downstream classification behavior for univariate and multivariate signals\cite{bib:azar2020}.
-These works differ from the present thesis because they focus mainly on compression or downstream classification accuracy, whereas the present work studies a divergence-triggered synopsis mechanism based on autoregressive projection divergence.
+Azar et al.\cite{bib:azar2019} study energy-efficient IoT data compression for edge machine-learning workflows.
+Later work on IoT time-series compression examines how lossy compression can preserve useful downstream classification behavior for univariate and multivariate signals\cite{bib:azar2020}.
+The reviewed works differ from the present thesis because they focus mainly on compression or downstream classification accuracy.
+The present work instead studies a divergence-triggered synopsis mechanism based on autoregressive projection divergence.
 
 \section{Reservoir synopses and CUSUM-style divergence decisions}
 
@@ -488,7 +492,8 @@ The method compares stream statistics with synopsis statistics and pushes the sy
 Its evaluation is based on real shipping-industry IoT data and histogram-distribution comparisons.
 
 CUSUM-style sequential change detection\cite{bib:page1954} is relevant because it provides a general framework for detecting persistent shifts in a monitored signal.
-In the related edge synopsis work, the decision to push buffered data is conceptually similar to a change-detection trigger: the system watches for evidence that the current synopsis no longer matches the stream.
+In the related edge synopsis work, the decision to push buffered data is conceptually similar to a change-detection trigger.
+The system monitors whether the current synopsis no longer matches the stream.
 The present thesis follows the same high-level edge-reduction goal, but changes the modeling assumption.
 Instead of using univariate statistics and CUSUM-style statistical divergence, it uses multivariate VAR projections trained with SGD and compares the projected next-step behavior of the stream and the buffer.
 
@@ -496,12 +501,13 @@ Instead of using univariate statistics and CUSUM-style statistical divergence, i
 
 The present thesis is positioned between three research directions: edge-side data reduction, reservoir-based stream synopses, and iterative multivariate time-series modeling.
 Its main difference from prior synopsis work is the use of multivariate Vector Autoregression (VAR) as the divergence signal.
-Each data point is a vector, and the decision to close an epoch is based on the distance between two projected vectors: one derived from the recent stream context and one derived from the current buffer context.
+Each data point is a vector.
+The decision to close an epoch is based on the distance between two projected vectors, one derived from the recent stream context and one derived from the current buffer context.
 
 This positioning leads to three practical differences.
-First, the method is designed for multivariate streams rather than scalar measurements.
-Second, the reduction decision is model-based: it compares projected temporal behavior rather than only raw values or simple descriptive statistics.
-Third, the evaluation emphasizes clustering agreement and sensitivity over mechanism parameters, because the retained cloud dataset is intended to remain useful for later analysis rather than to reconstruct every original point exactly.
+First, the method is designed for multivariate streams instead of scalar measurements.
+Second, the reduction decision is model-based and compares projected temporal behavior instead of only raw values or simple descriptive statistics.
+Third, the evaluation emphasizes clustering agreement and sensitivity over mechanism parameters because the retained cloud dataset is intended to remain useful for later analysis, not to reconstruct every original point exactly.
 
 \chapter{METHODOLOGY} \label{methodology}
 
@@ -518,7 +524,7 @@ The objective is to minimize cloud storage ratio:
 while preserving similarity between the stream and the reduced cloud dataset.
 The concrete clustering-based evaluation procedure and metrics are defined later in Chapter~\ref{evaluation_framework}.
 At the methodology level, this similarity requirement is represented abstractly by a score \(Q(\mathcal{S},\mathcal{C})\), where higher values indicate stronger agreement between the stream and the reduced cloud dataset.
-The methodological goal is therefore a trade-off:
+The methodological goal is expressed as the following trade-off:
 \[
 \min \rho(\mathcal{C})
 \quad \mathrm{and} \quad
@@ -532,10 +538,10 @@ The reduction mechanism takes as input the full multivariate stream \(\mathcal{S
 Its output is the reduced cloud dataset \(\mathcal{C}\), which consists of the data points flushed from the edge buffer during execution.
 Both \(\mathcal{S}\) and \(\mathcal{C}\) consist of vectors in \(\mathbb{R}^{m}\).
 
-The algorithm begins by initializing three components: the edge buffer, the standard scalers, and the VAR model.
+The algorithm begins with the initialization of the edge buffer, the standard scalers, and the VAR model.
 The edge buffer is filled with the first \(k\) data points.
 The scalers are fitted on the first lagged input-target pairs so that both the predictor vectors and the target vectors are placed on comparable scales.
-This standardization step is necessary because the variables may differ substantially in units and ranges.
+This standardization step is necessary because the variables may use different units and numerical ranges.
 Without scaling, variables with larger magnitudes can dominate both SGD training and the divergence measure, leading to poor autoregressive projections and unreliable epoch decisions.
 
 After initialization, the stream is processed sequentially.
@@ -554,7 +560,7 @@ If the distance between them exceeds \(d\), the buffer is flushed to \(\mathcal{
 Otherwise, the current epoch continues.
 
 The VAR model is then updated using the current scaled input-target pair.
-In this way, each new stream data point contributes to the iterative training of the model.
+Each new stream data point then contributes to the iterative training of the model.
 At the end of the stream, any remaining contents of the edge buffer are flushed to the reduced cloud dataset.
 
 The following pseudocode describes the reduction mechanism and introduces the notation used throughout the procedure.
@@ -608,8 +614,10 @@ OUTPUT:
 FUNCTION InitializeModelAndScalers($\mathcal{S}$, $p$, $k$)
     $\mathcal{X}_0\subseteq\mathbb{R}^{mp} \leftarrow \{[\mathbf{x}_{i-p}^{\top},\ldots,\mathbf{x}_{i-1}^{\top}]^{\top} : i=p,\ldots,k-1\}$
     $\mathcal{Y}_0\subseteq\mathbb{R}^{m} \leftarrow \{\mathcal{S}[i] : i=p,\ldots,k-1\}$
-    Fit $g_x$ on $\mathcal{X}_0$; $\tilde{\mathcal{X}}_0 \leftarrow g_x(\mathcal{X}_0)\subseteq\mathbb{R}^{mp}$
-    Fit $g_y$ on $\mathcal{Y}_0$; $\tilde{\mathcal{Y}}_0 \leftarrow g_y(\mathcal{Y}_0)\subseteq\mathbb{R}^{m}$
+    Fit $g_x$ on $\mathcal{X}_0$
+    $\tilde{\mathcal{X}}_0 \leftarrow g_x(\mathcal{X}_0)\subseteq\mathbb{R}^{mp}$
+    Fit $g_y$ on $\mathcal{Y}_0$
+    $\tilde{\mathcal{Y}}_0 \leftarrow g_y(\mathcal{Y}_0)\subseteq\mathbb{R}^{m}$
     Train initial model $f_\theta:\mathbb{R}^{mp}\to\mathbb{R}^{m}$ with $(\tilde{\mathcal{X}}_0,\tilde{\mathcal{Y}}_0)$
     RETURN $f_\theta$, $g_x$, $g_y$
 
@@ -639,7 +647,8 @@ FUNCTION Diverged($B$, $\tilde{\mathbf{z}}_t\in\mathbb{R}^{mp}$, $p$, $d$, $f_\t
 The mechanism was implemented in Python as a configurable execution pipeline for the methodology of Chapter~\ref{methodology}.
 The implementation uses pandas\cite{bib:mckinney2010} for dataset loading and tabular manipulation, scikit-learn\cite{bib:pedregosa2011} for scaling, prediction, clustering, and ARI computation, and Matplotlib\cite{bib:hunter2007} for visual plots.
 The implementation is organized around a run configuration, a data-loading stage, a simulation stage, an evaluation stage, and an output-writing stage.
-The configuration determines which data and parameters are used, the simulation stage executes the reduction mechanism, the evaluation stage computes similarity and storage metrics, and the output stage stores the run information in structured files.
+The configuration defines the data and parameters for a run.
+The simulation stage executes the reduction mechanism, the evaluation stage computes similarity and storage metrics, and the output stage stores the run information in structured files.
 
 \section{Iterative VAR model, scaling, and divergence}
 
@@ -647,7 +656,7 @@ The VAR projection model is implemented with scikit-learn as a \texttt{MultiOutp
 This implements a vector-valued model \(f_\theta:\mathbb{R}^{mp}\to\mathbb{R}^{m}\), where the input is the flattened lagged multivariate vector and the output is the next multivariate data point.
 Because \texttt{SGDRegressor} predicts one scalar target, the implementation uses one regressor per output variable.
 All regressors receive the same scaled lagged input vector, each regressor predicts one component of the next target vector, and the \(m\) scalar predictions are combined into one predicted vector.
-This design keeps the multivariate autoregressive input intact while still supporting incremental training through \texttt{partial\_fit}.
+The design keeps the multivariate autoregressive input intact while still supporting incremental training through \texttt{partial\_fit}.
 
 \begin{figure}[ht]
     \centering
@@ -691,16 +700,18 @@ If this distance is greater than the configured threshold, the buffer is flushed
 
 \section{Configuration and experiment execution}
 
-The implementation is driven by configuration files rather than hard-coded parameters.
-A single-run configuration is stored in a \texttt{config.json} file, which defines the dataset path, selected variables, lag order \(p\), buffer size \(k\), divergence threshold \(d\), random seed, scaling options, learning-rate configuration options, divergence metric, and evaluation configuration options.
+Configuration files define the execution parameters.
+A single-run configuration is stored in a \texttt{config.json} file.
+It defines the dataset path, selected variables, lag order \(p\), buffer size \(k\), divergence threshold \(d\), random seed, scaling options, learning-rate configuration options, divergence metric, and evaluation configuration options.
 Selected values can also be overridden from the command line, which makes it easy to repeat a run with small parameter changes without editing the base file.
 
 Multi-run experiments are declared separately in a Hydra sweep file such as \texttt{sweep.yaml}.
 This file specifies which parameters are varied and which values are explored, while Hydra\cite{bib:hydra} expands the sweep into many concrete run configurations.
 Each run is executed in isolation and written to its own output directory together with its resolved configuration and result files.
-In this way, the code for the reduction mechanism remains the same in both single-run and multi-run execution; only the configuration source changes.
+The reduction mechanism implementation remains the same in single-run and multi-run execution.
+Only the configuration source changes.
 
-The implementation therefore separates mechanism logic from experiment control.
+The implementation separates mechanism logic from experiment control.
 The Python code reads the resolved configuration, loads the dataset, runs the simulation, writes the reduced cloud dataset and run report, and stores the outputs in structured files.
 After a Hydra sweep finishes, the JSON outputs of the individual runs are aggregated into a summary CSV file for comparison across configurations.
 The plots used for visual inspection and result presentation are produced with \texttt{matplotlib.pyplot}.
@@ -712,7 +723,8 @@ It uses scikit-learn \texttt{KMeans} to cluster the full stream and the reduced 
 The same stage also computes storage and execution statistics such as stream size, cloud size, cloud storage ratio, cloud and stream proportions.
 
 Evaluation outputs are written together with the run metadata and resolved configuration in structured JSON files.
-This design keeps the simulation code and the evaluation code logically separate: the simulation produces the retained cloud dataset, while the evaluation module measures how well that retained dataset preserves clustering structure and how much storage it uses.
+The simulation code and the evaluation code remain logically separate.
+The simulation produces the retained cloud dataset, and the evaluation module measures clustering preservation and storage use.
 
 \section{Alternative libraries considered}
 
@@ -722,9 +734,9 @@ The implementation requirement was specific: multivariate autoregressive inputs,
 Statsmodels\cite{bib:statsmodels} provides statistical time-series models, including VAR and VARMAX, but its standard workflow is batch-oriented.
 It is well suited for fitting VAR models on a prepared dataset, but not for lightweight iterative training.
 Darts\cite{bib:darts} provides a forecasting-oriented time-series framework and supports multidimensional series, but it did not provide the required iterative training procedure for this mechanism.
-Its use would therefore still rely on fitting a model over a prepared dataset before prediction.
+Using it would still require fitting a model over a prepared dataset before prediction.
 River\cite{bib:river} is built for incremental learning on data streams, but it did not directly support the required multivariate output vector for the autoregressive prediction.
-Its use would therefore require manually coordinating separate scalar predictors for each output variable.
+Using it would require manually coordinating separate scalar predictors for each output variable.
 
 For these reasons, the final implementation follows the multiple-SGD-regressor design described above.
 
@@ -785,11 +797,12 @@ These outputs make it possible to inspect whether a variable is stable, drifting
 
 The EDA confirmed that the stream is not numerically homogeneous.
 Operational variables such as speed, heading, power, flow, depth, and accumulated-volume counters occupy different ranges and exhibit different variability profiles.
-This is exactly the situation in which unscaled linear autoregression can behave poorly: the loss function and projection-distance calculation become biased toward dimensions with the largest magnitudes.
+In this situation, unscaled linear autoregression can behave poorly.
+The loss function and projection-distance calculation become biased toward dimensions with the largest magnitudes.
 
 \section{Stream plots}
 
-The selected plots below show two dataset variables with clearly different numerical scales.
+The selected plots below show two dataset variables with different numerical scales.
 They illustrate the scale heterogeneity observed during EDA.
 The purpose is to show why scaling is important before iterative autoregressive training and divergence comparison.
 
@@ -815,7 +828,7 @@ The purpose is to show why scaling is important before iterative autoregressive 
 
 The stationarity test applies ADF and KPSS tests to each variable.
 The ADF test is used to check evidence against a unit-root hypothesis, while KPSS is used to check stationarity around a level or trend.
-Using both tests is useful because they have different null hypotheses, so disagreements can reveal trend, drift, or seasonal behavior rather than a simple stationary/non-stationary label.
+The two tests have different null hypotheses, so disagreements can reveal trend, drift, or seasonal behavior that is not captured by a simple stationary/non-stationary label.
 
 For the 29 variables in the dataset, the ADF test marked all variables as stationary at the configured significance level.
 The KPSS test marked 6 variables as stationary and 23 variables as non-stationary or inconclusive under the combined decision rule.
@@ -832,13 +845,14 @@ Among the inconclusive variables, 14 were tagged mainly with trend/drift behavio
         \midrule
         ADF & \(p\)-value \(\leq 0.05\) indicates evidence against a unit root. & 29 & 0 & 0 \\
         KPSS & \(p\)-value \(> 0.05\) does not reject stationarity. & 6 & 23 & 0 \\
-        Joint ADF/KPSS & Agreement is used as a stronger decision; disagreement is marked inconclusive. & 6 & 0 & 23 \\
+        Joint ADF/KPSS & Agreement is used as a stronger decision. Disagreement is marked inconclusive. & 6 & 0 & 23 \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
 The joint result shows that only 6 variables are consistently stationary under both tests.
-The remaining 23 variables are not simply discarded; instead, their KPSS-based diagnostic labels are used to form feature subsets for later experiments.
+The remaining 23 variables are not discarded.
+Their KPSS-based diagnostic labels are used to form feature subsets for later experiments.
 Among these 23 variables, 14 are mainly associated with trend or drift behavior and 9 with seasonality-related behavior.
 
 \section{Impact on experiment design}
@@ -846,7 +860,7 @@ Among these 23 variables, 14 are mainly associated with trend or drift behavior 
 The EDA stage affected the experiments in three ways.
 First, it justified standard scaling before VAR training and divergence computation.
 Second, it motivated feature-subset experiments, because some variables show clearer stationarity or lower apparent drift than others.
-Third, it provided visual context for interpreting results: when a configuration performs poorly, the cause may be related to scale, volatility, seasonality, or drift in the input variables.
+Third, it provided visual context for interpreting weak configurations, where scale, volatility, seasonality, or drift may affect the results.
 
 \chapter{EXPERIMENTAL SETUP} \label{experimental_setup}
 
@@ -873,11 +887,13 @@ A Hydra experiment performs multiple executions of the same mechanism under diff
 It expands a sweep configuration into many concrete run configurations and executes one independent run for each configuration.
 
 The main benefit of Hydra is that the reduction mechanism implementation does not need to change so that multiple runs can be executed under different parameter values.
-Also, instead of launching each simulation manually, the experiment is described once in configuration form and Hydra automates the repeated execution, parameter substitution and output organization.
+Instead of launching each simulation manually, the experiment is described once in configuration form.
+Hydra then automates repeated execution, parameter substitution, and output organization.
 
 \section{Configuration space}
 
-The reference configuration used as the default comparison point uses lag order \(\texttt{LAGS\_P}\) (\(p=5\)), buffer size \(\texttt{BUFFER\_SIZE\_K}\) (\(k=40\)), divergence threshold \(\texttt{THRESHOLD\_D}\) (\(d=2\)), \(\texttt{SEED}=42\), \(\texttt{LEARNING\_RATE}=\texttt{invscaling}\), \(\eta_0=0.001\), \(\texttt{CLUSTER\_K}=4\), and all dataset variables.
+The reference configuration used as the default comparison point uses lag order \(\texttt{LAGS\_P}\) (\(p=5\)), buffer size \(\texttt{BUFFER\_SIZE\_K}\) (\(k=40\)), and divergence threshold \(\texttt{THRESHOLD\_D}\) (\(d=2\)).
+It also uses \(\texttt{SEED}=42\), \(\texttt{LEARNING\_RATE}=\texttt{invscaling}\), \(\eta_0=0.001\), \(\texttt{CLUSTER\_K}=4\), and all dataset variables.
 When a result uses a value different from this reference configuration, the non-default value is stated explicitly in the corresponding table row, figure caption, or accompanying description.
 
 The main experiments explore the core parameters:
@@ -949,7 +965,7 @@ The evaluation procedure and the definition of each reported metric are describe
 \section{Purpose}
 
 The purpose of the evaluation is to determine whether the reduced cloud dataset remains similar to the stream while using much less storage.
-The evaluation therefore considers both similarity and cost.
+The evaluation considers both similarity and cost.
 A good run should preserve clustering structure, keep the cloud storage ratio low, avoid excessive flushes, and complete in acceptable simulation time.
 
 ARI is the primary similarity metric.
@@ -1032,7 +1048,7 @@ ARI is the primary similarity metric for comparing the clustering structure of t
 
 \section{Learning-Rate Configuration Results}
 
-This section examines the effect of \texttt{LEARNING\_RATE} and \(\eta_0\) while the remaining mechanism and evaluation parameters are fixed.
+The analysis in this section reports the effect of \texttt{LEARNING\_RATE} and \(\eta_0\) while the remaining mechanism and evaluation parameters are fixed.
 The reported metrics remain ARI, compression rate, and the number of divergences.
 
 \input{generated/results_default_context.tex}
@@ -1041,14 +1057,14 @@ The reported metrics remain ARI, compression rate, and the number of divergences
 
 \input{generated/learning_pair_results_tables.tex}
 
-The learning-rate results show that the training configuration mainly affects ARI under the selected fixed profile.
+The learning-rate results suggest that the training configuration mainly affects ARI under the selected fixed profile.
 Compression rate and divergence counts remain close across the explored learning-rate values, so the learning-rate choice is interpreted primarily through its effect on similarity.
 
 \section{Evaluation Sensitivity: Number of Clusters \texorpdfstring{\(K\)}{K}}
 
 The number of clusters \(K\) affects the evaluation procedure, not the reduction mechanism itself.
 Table~\ref{tbl:cluster_k_sweep} summarizes the runs where only the number of K-means clusters changes.
-This table is kept separately because \(K\) changes the clustering evaluation while the reduction-mechanism configuration remains fixed.
+The table is kept separately because \(K\) changes the clustering evaluation while the reduction-mechanism configuration remains fixed.
 
 \begin{table}[H]
     \centering
@@ -1079,7 +1095,7 @@ It is not used as a replacement for ARI, but it helps visually inspect whether t
 \section{Feature Subset Sensitivity}
 
 Table~\ref{tbl:columns_sweep} reports the feature-subset sweep under a fixed configuration.
-This table is kept because variable selection changes the multivariate signal used by both the VAR projection model and the clustering-based evaluation.
+The table is included because variable selection changes the multivariate signal used by both the VAR projection model and the clustering-based evaluation.
 
 \begin{table}[H]
     \centering
@@ -1096,11 +1112,17 @@ This table is kept because variable selection changes the multivariate signal us
 
 \input{generated/columns_sweep_context.tex}
 
-The feature-set labels are defined from the EDA and stationarity analysis: \texttt{All} uses all dataset variables, \texttt{F6} contains stationary variables, \texttt{F15} combines ADF-stationary variables with KPSS seasonality, \texttt{F20} combines ADF-stationary variables with KPSS trend/drift, \texttt{F9} focuses on seasonality, \texttt{F14} focuses on trend/drift, \texttt{F4} and \texttt{F12} use variables with the lowest ADF statistic, and \texttt{F5} uses variables with the highest KPSS \(p\)-value.
+The feature-set labels are defined from the EDA and stationarity analysis.
+\texttt{All} uses all dataset variables.
+\texttt{F6} contains stationary variables.
+\texttt{F15} combines ADF-stationary variables with KPSS seasonality, and \texttt{F20} combines ADF-stationary variables with KPSS trend/drift.
+\texttt{F9} focuses on seasonality, while \texttt{F14} focuses on trend/drift.
+\texttt{F4} and \texttt{F12} use variables with the lowest ADF statistic.
+\texttt{F5} uses variables with the highest KPSS \(p\)-value.
 
-\section{Overall Discussion and Implications}
+\section{Discussion and Implications}
 
-The averaged result tables show that the mechanism must be evaluated as a trade-off among divergence frequency, compression, and ARI.
+The averaged result tables indicate that the mechanism must be evaluated as a trade-off among divergence frequency, compression, and ARI.
 Lower divergence thresholds usually make the mechanism more sensitive, while larger thresholds allow longer epochs before a flush.
 The effect of the buffer size \(k\) and lag order \(p\) is not independent of \(d\), which is why the pairwise tables are more informative than isolated single-parameter summaries.
 
@@ -1108,42 +1130,43 @@ The learning-rate tables show whether the iterative VAR training configuration c
 The cluster-count table separates mechanism behavior from evaluation behavior, because changing \(K\) changes the ARI calculation but not the reduced cloud dataset.
 The feature-subset table shows that the choice of variables can materially affect both similarity and storage behavior.
 
-Several validity threats should be considered:
+The results should be read with the following validity threats in mind:
 \begin{itemize}
-    \item \textbf{metric threat:} ARI captures clustering agreement, not exact reconstruction;
-    \item \textbf{dataset threat:} the main evidence comes from one vessel telemetry dataset;
-    \item \textbf{model-class threat:} the VAR projection model is a linear SGD-trained approximation and may underfit nonlinear dynamics;
-    \item \textbf{stochasticity threat:} buffer admission depends on random draws, so repeated-seed averages are required for final conclusions;
+    \item \textbf{metric threat:} ARI captures clustering agreement, not exact reconstruction.
+    \item \textbf{dataset threat:} the main evidence comes from one vessel telemetry dataset.
+    \item \textbf{model-class threat:} the VAR projection model is a linear SGD-trained approximation and may underfit nonlinear dynamics.
+    \item \textbf{stochasticity threat:} buffer admission depends on random draws, so repeated-seed averages are required for final conclusions.
     \item \textbf{clustering threat:} K-means assumes compact clusters and depends on the selected number of clusters.
 \end{itemize}
 These threats do not invalidate the results, but they define the scope of the claims.
-The reported configurations should be interpreted as evidence that the mechanism is feasible under the current assumptions, not as universally optimal configurations.
+The reported configurations provide evidence that the mechanism is feasible under the current assumptions.
+They should not be interpreted as universally optimal configurations.
 
 \chapter{CONCLUSION AND FUTURE WORK} \label{conclusion}
 
 \section{Conclusion}
 
-This thesis implemented and evaluated an iterative edge-to-cloud reduction mechanism for multivariate IoT streams.
+The thesis presented an iterative edge-to-cloud reduction mechanism for multivariate IoT streams and evaluated its behavior experimentally.
 The mechanism keeps a bounded buffer synopsis at the edge, uses standard-scaled VAR projections to compare recent stream behavior with buffer behavior, and closes epochs when projection divergence exceeds a threshold.
-The final cloud dataset is the concatenation of flushed buffers rather than the full original stream.
+The final cloud dataset is the concatenation of flushed buffers instead of the full original stream.
 
-The experimental results show that the mechanism can preserve high ARI with a very low cloud storage ratio in favorable configurations.
-They also show that the behavior is sensitive to lag order, buffer size, threshold, feature selection, and learning configurations.
-Therefore, the mechanism should be evaluated as a trade-off between similarity, storage volume, divergence behavior, and reproducibility rather than by compression alone.
+The experimental results indicate that selected configurations can preserve high ARI with a very low cloud storage ratio.
+They also indicate that the behavior is sensitive to lag order, buffer size, threshold, feature selection, and learning configurations.
+The mechanism should be evaluated as a trade-off between similarity, storage volume, divergence behavior, and reproducibility, not by compression alone.
 
 \section{Future work}
 
 Several extensions can strengthen the mechanism and its evaluation:
 \begin{itemize}
-    \item introduce adaptive thresholding so that \(d\) can change according to stream volatility instead of remaining fixed;
-    \item integrate explicit drift or change-detection methods, including CUSUM-style detectors, as alternative epoch-closure signals;
-    \item evaluate nonlinear or richer iterative multivariate models beyond linear SGD-trained VAR approximations;
-    \item test the mechanism on additional IoT datasets from different domains to assess transferability;
-    \item add reconstruction-oriented and downstream-task metrics in addition to ARI-based clustering agreement, since ARI does not measure pointwise reconstruction error;
-    \item compare the evaluation results with clustering methods beyond K-means, because the current evaluation depends on K-means assumptions;
-    \item extend repeated-seed analysis to larger experiment sets, since stochastic buffer admission can affect the retained cloud dataset;
-    \item measure bandwidth, latency, memory, and energy costs on realistic edge hardware;
-    \item study adaptive feature selection so that unstable or low-value variables do not dominate the reduction decision;
+    \item introduce adaptive thresholding so that \(d\) can change according to stream volatility instead of remaining fixed.
+    \item integrate explicit drift or change-detection methods, including CUSUM-style detectors, as alternative epoch-closure signals.
+    \item evaluate nonlinear or richer iterative multivariate models beyond linear SGD-trained VAR approximations.
+    \item test the mechanism on additional IoT datasets from different domains to assess transferability.
+    \item add reconstruction-oriented and downstream-task metrics in addition to ARI-based clustering agreement, since ARI does not measure pointwise reconstruction error.
+    \item compare the evaluation results with clustering methods beyond K-means, because the current evaluation depends on K-means assumptions.
+    \item extend repeated-seed analysis to larger experiment sets, since stochastic buffer admission can affect the retained cloud dataset.
+    \item measure bandwidth, latency, memory, and energy costs on realistic edge hardware.
+    \item study adaptive feature selection so that unstable or low-value variables do not dominate the reduction decision.
     \item investigate mini-batch updates and alternative normalization schemes for improved training stability.
 \end{itemize}
 
