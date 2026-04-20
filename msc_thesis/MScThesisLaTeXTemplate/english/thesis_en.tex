@@ -471,43 +471,13 @@ For this reason, ARI is useful when the objective is to compare clustering struc
 
 \chapter{RELATED WORK} \label{related_work}
 
-\section{IoT stream processing and edge data reduction}
-
-The motivation for edge-side data reduction is supported by the broader literature on stream processing and edge computing.
-Assuncao et al.\cite{bib:assuncao2018} survey distributed data-stream processing and emphasize the difficulty of managing continuous streams across cloud and edge resources under latency and resource constraints.
-Their discussion positions edge computing as a natural extension of stream-processing systems when computation must move closer to the source of data.
-
-Systematic work on IoT data reduction also shows that reducing data before cloud storage is a recurring design objective.
-Pioli et al.\cite{bib:pioli2022} review edge-based IoT data-reduction solutions and classify techniques such as filtering, compression, aggregation, and preprocessing.
-Azar et al.\cite{bib:azar2019} study energy-efficient IoT data compression for edge machine-learning workflows.
-Later work on IoT time-series compression examines how lossy compression can preserve useful downstream classification behavior for univariate and multivariate signals\cite{bib:azar2020}.
-The reviewed works differ from the present thesis because they focus mainly on compression or downstream classification accuracy.
-The present work instead studies a divergence-triggered synopsis mechanism based on autoregressive projection divergence.
-
 \section{Reservoir synopses and CUSUM-style divergence decisions}
 
-The closest related work is the edge-to-cloud synopsis method of Safaridis et al.\cite{bib:safaridis2025}.
-That work addresses the problem of reducing big IoT data intended for CDN/cloud storage into smaller data at the edge, using reservoir sampling to maintain synopses.
-The method compares stream statistics with synopsis statistics and pushes the synopsis to backend/cloud storage when divergence is detected.
-Its evaluation is based on real shipping-industry IoT data and histogram-distribution comparisons.
-
-CUSUM-style sequential change detection\cite{bib:page1954} is relevant because it provides a general framework for detecting persistent shifts in a monitored signal.
-In the related edge synopsis work, the decision to push buffered data is conceptually similar to a change-detection trigger.
-The system monitors whether the current synopsis no longer matches the stream.
-The present thesis follows the same high-level edge-reduction goal, but changes the modeling assumption.
-Instead of using univariate statistics and CUSUM-style statistical divergence, it uses multivariate VAR projections trained with SGD and compares the projected next-step behavior of the stream and the buffer.
-
-\section{Positioning of this thesis}
-
-The present thesis is positioned between three research directions: edge-side data reduction, reservoir-based stream synopses, and iterative multivariate time-series modeling.
-Its main difference from prior synopsis work is the use of multivariate Vector Autoregression (VAR) as the divergence signal.
-Each data point is a vector.
-The decision to close an epoch is based on the distance between two projected vectors, one derived from the recent stream context and one derived from the current buffer context.
-
-This positioning leads to three practical differences.
-First, the method is designed for multivariate streams instead of scalar measurements.
-Second, the reduction decision is model-based and compares projected temporal behavior instead of only raw values or simple descriptive statistics.
-Third, the evaluation emphasizes clustering agreement and sensitivity over mechanism parameters because the retained cloud dataset is intended to remain useful for later analysis, not to reconstruct every original point exactly.
+Safaridis et al.\cite{bib:safaridis2025} propose a synopsis-based method for reducing large IoT data streams before storage in CDN or cloud infrastructure.
+Their approach maintains a bounded summary of the incoming data by using reservoir sampling.
+The summary is monitored against the stream through statistical comparisons.
+When the measured divergence becomes sufficiently large, the current summary is transmitted for storage and a new summary is formed.
+The evaluation is performed on shipping-industry IoT data and uses histogram-based distribution comparisons to assess how well the reduced data preserve the distributional structure of the original stream.
 
 \chapter{METHODOLOGY} \label{methodology}
 
@@ -1192,20 +1162,6 @@ Several extensions can strengthen the mechanism and its evaluation:
         \bottomrule
     \end{longtable}
 \end{center}
-
-% appendix
-\begin{appendix}
-    % mark the beginning of the appendix
-    \appendixstartedtrue
-
-    \chapter{DEFAULT CONFIGURATION SNAPSHOT}
-
-    \chapter{REPRODUCIBILITY COMMANDS}
-
-    % add appendix line to ToC
-    \phantomsection
-    \addcontentsline{toc}{chapter}{APPENDICES}
-\end{appendix}
 
 % manually include the bibliography
 \bibliographystyle{IEEEtran}

@@ -8,27 +8,25 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {6.1}{\ignorespaces Variables included in the input stream.}}{31}{table.caption.8}%
-\contentsline {table}{\numberline {6.2}{\ignorespaces Summary of ADF/KPSS stationarity test results.}}{34}{table.caption.10}%
+\contentsline {table}{\numberline {6.1}{\ignorespaces Variables included in the input stream.}}{30}{table.caption.8}%
+\contentsline {table}{\numberline {6.2}{\ignorespaces Summary of ADF/KPSS stationarity test results.}}{33}{table.caption.10}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {7.1}{\ignorespaces Feature-subset options used for \texttt {SIMULATION\_USED\_COLUMNS}.}}{37}{table.caption.11}%
-\contentsline {table}{\numberline {7.2}{\ignorespaces Important configuration parameters kept at default values.}}{37}{table.caption.12}%
-\addvspace {10\p@ }
-\addvspace {10\p@ }
-\contentsline {table}{\numberline {9.1}{\ignorespaces Average ARI by \(d\) and \(k\).}}{40}{table.9.1}%
-\contentsline {table}{\numberline {9.2}{\ignorespaces Average compression rate by \(d\) and \(k\).}}{41}{table.9.2}%
-\contentsline {table}{\numberline {9.3}{\ignorespaces Average number of divergences by \(d\) and \(k\).}}{41}{table.9.3}%
-\contentsline {table}{\numberline {9.4}{\ignorespaces Average ARI by \(p\) and \(k\).}}{41}{table.9.4}%
-\contentsline {table}{\numberline {9.5}{\ignorespaces Average compression rate by \(p\) and \(k\).}}{42}{table.9.5}%
-\contentsline {table}{\numberline {9.6}{\ignorespaces Average number of divergences by \(p\) and \(k\).}}{42}{table.9.6}%
-\contentsline {table}{\numberline {9.7}{\ignorespaces Average ARI by \(p\) and \(d\).}}{42}{table.9.7}%
-\contentsline {table}{\numberline {9.8}{\ignorespaces Average compression rate by \(p\) and \(d\).}}{43}{table.9.8}%
-\contentsline {table}{\numberline {9.9}{\ignorespaces Average number of divergences by \(p\) and \(d\).}}{43}{table.9.9}%
-\contentsline {table}{\numberline {9.10}{\ignorespaces Average number of divergences by \texttt {LEARNING\_RATE} and \(\eta _0\).}}{44}{table.9.10}%
-\contentsline {table}{\numberline {9.11}{\ignorespaces Average compression rate by \texttt {LEARNING\_RATE} and \(\eta _0\).}}{44}{table.9.11}%
-\contentsline {table}{\numberline {9.12}{\ignorespaces Average ARI by \texttt {LEARNING\_RATE} and \(\eta _0\).}}{44}{table.9.12}%
-\contentsline {table}{\numberline {9.13}{\ignorespaces Cluster-count sweep under a fixed non-\(K\) configuration.}}{44}{table.caption.13}%
-\contentsline {table}{\numberline {9.14}{\ignorespaces Feature-subset sweep under a fixed configuration.}}{46}{table.caption.15}%
+\contentsline {table}{\numberline {7.1}{\ignorespaces Feature-subset options used for \texttt {SIMULATION\_USED\_COLUMNS}.}}{36}{table.caption.11}%
+\contentsline {table}{\numberline {7.2}{\ignorespaces Important configuration parameters kept at default values.}}{36}{table.caption.12}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
+\contentsline {table}{\numberline {9.1}{\ignorespaces Average ARI by \(d\) and \(k\).}}{39}{table.9.1}%
+\contentsline {table}{\numberline {9.2}{\ignorespaces Average compression rate by \(d\) and \(k\).}}{40}{table.9.2}%
+\contentsline {table}{\numberline {9.3}{\ignorespaces Average number of divergences by \(d\) and \(k\).}}{40}{table.9.3}%
+\contentsline {table}{\numberline {9.4}{\ignorespaces Average ARI by \(p\) and \(k\).}}{40}{table.9.4}%
+\contentsline {table}{\numberline {9.5}{\ignorespaces Average compression rate by \(p\) and \(k\).}}{41}{table.9.5}%
+\contentsline {table}{\numberline {9.6}{\ignorespaces Average number of divergences by \(p\) and \(k\).}}{41}{table.9.6}%
+\contentsline {table}{\numberline {9.7}{\ignorespaces Average ARI by \(p\) and \(d\).}}{41}{table.9.7}%
+\contentsline {table}{\numberline {9.8}{\ignorespaces Average compression rate by \(p\) and \(d\).}}{42}{table.9.8}%
+\contentsline {table}{\numberline {9.9}{\ignorespaces Average number of divergences by \(p\) and \(d\).}}{42}{table.9.9}%
+\contentsline {table}{\numberline {9.10}{\ignorespaces Average number of divergences by \texttt {LEARNING\_RATE} and \(\eta _0\).}}{43}{table.9.10}%
+\contentsline {table}{\numberline {9.11}{\ignorespaces Average compression rate by \texttt {LEARNING\_RATE} and \(\eta _0\).}}{43}{table.9.11}%
+\contentsline {table}{\numberline {9.12}{\ignorespaces Average ARI by \texttt {LEARNING\_RATE} and \(\eta _0\).}}{43}{table.9.12}%
+\contentsline {table}{\numberline {9.13}{\ignorespaces Cluster-count sweep under a fixed non-\(K\) configuration.}}{43}{table.caption.13}%
+\contentsline {table}{\numberline {9.14}{\ignorespaces Feature-subset sweep under a fixed configuration.}}{45}{table.caption.15}%
 \addvspace {10\p@ }
