@@ -177,15 +177,22 @@
 \keywordsGr{λίστα, λέξεων-κλειδιών}
 
 \abstractEn{%
-    This thesis presents an iterative edge-to-cloud reduction mechanism for multivariate IoT streams.
-    A bounded buffer at the edge maintains a compact synopsis of the stream instead of forwarding every observed data point.
-    An iterative Vector Autoregression (VAR) mechanism predicts the next vector from both the recent stream context and the recent buffer context.
-    The VAR mechanism is implemented as a multi-output SGD model so that it can be updated incrementally during stream processing.
-    Standard scaling is applied to the autoregressive inputs and targets before iterative training, prediction, and divergence computation, because the variables have substantially different numerical ranges.
-    As long as the divergence between the two projected next-step vectors stays below a configurable threshold, the buffer is treated as a valid synopsis; when the threshold is exceeded, the buffer is flushed to the cloud and a new epoch begins.
-    The implementation includes reproducible experiment management, clustering-based evaluation with ARI as the primary metric, and visual diagnostics for interpreting the retained data.
-    Experiments on a 29-variable vessel dataset show that high similarity can be preserved with very small reduced cloud datasets, while revealing sensitivity to lag order, thresholding, learning configuration, and feature selection.
-    The results highlight both the potential and the limitations of clustering-only validation for communication-efficient stream reduction.
+    The continuous growth of IoT deployments increases the volume of data that must be transferred from edge devices to cloud or CDN storage infrastructures.
+    Forwarding every raw observation can create unnecessary communication, storage, and processing cost, especially when the stream is multivariate and arrives continuously.
+    This thesis addresses this problem by designing and evaluating an iterative edge-to-cloud reduction mechanism for multivariate IoT time series.
+
+    The proposed mechanism keeps a bounded buffer at the edge as the current synopsis of the stream.
+    The mechanism uses an iterative Vector Autoregression (VAR) model to compare the next-step projection derived from recent stream data points with the next-step projection derived from the buffer.
+    The VAR model is implemented with multiple stochastic-gradient regressors, allowing training to proceed incrementally as new data arrive.
+    Standard scaling is applied before training and divergence comparison to account for the heterogeneous scales of the dataset variables.
+    When the projection divergence remains below a threshold, the current epoch continues; when the threshold is exceeded, the buffer is flushed to the cloud and a new epoch begins.
+    The final cloud dataset is therefore composed only of selected buffer contents, rather than the entire original stream.
+
+    The methodology is complemented by exploratory data analysis, stationarity testing, a configuration-driven experimental workflow, and a clustering-based evaluation procedure.
+    Adjusted Rand Index (ARI) is used as the primary similarity metric between the stream and the reduced cloud dataset, while cloud storage ratio, compression rate, number of flushes, and simulation execution time are used to interpret the cost and behavior of each configuration.
+    Experiments on a 29-variable vessel telemetry dataset show that the mechanism can achieve substantial data reduction while preserving clustering similarity in favorable configurations.
+    The results also show that performance depends on lag order, buffer size, divergence threshold, learning configuration, clustering configuration, and selected feature subset.
+    Overall, the results indicate that the proposed VAR-based reduction mechanism can provide high compression while maintaining high similarity between the stream and the reduced cloud dataset.
 }
 
 %
