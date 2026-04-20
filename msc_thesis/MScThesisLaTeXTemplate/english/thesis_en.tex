@@ -297,7 +297,7 @@ It examines how much data is finally stored in the cloud, whether the reduced cl
 The thesis is organized as follows:
 \begin{itemize}
     \item Chapter 2 presents foundational background on IoT edge data reduction, reservoir sampling, time-series modeling, standard scaling, GD/SGD optimization, iterative training, clustering, K-means, and clustering agreement metrics.
-    \item Chapter 3 reviews related work and positions the thesis contribution.
+    \item Chapter 3 reviews synopsis-based stream reduction with CUSUM-style divergence decisions.
     \item Chapter 4 presents the methodology and algorithmic design.
     \item Chapter 5 describes the Python implementation, configuration workflow, and evaluation code.
     \item Chapter 6 reports exploratory data analysis and stationarity diagnostics.
@@ -327,7 +327,7 @@ Reservoir sampling is a family of algorithms for maintaining a fixed-size sample
 The key idea is to scan the stream once while preserving a sample of size \(k\), without storing all previously seen data.
 This is particularly useful in streaming scenarios where memory is bounded.
 
-Algorithm R by Vitter\cite{bib:vitter1985} is the classical reservoir-sampling method.
+Algorithm R is the classical reservoir-sampling method.
 It first places the initial \(k\) stream items into the reservoir.
 For every later item at position \(i\), it draws a random integer from a range associated with the number of items seen so far.
 If the draw selects a reservoir position, the new item replaces one existing reservoir item.
@@ -367,7 +367,7 @@ It may also contain abrupt changes or slowly changing variance.
 These effects do not necessarily make a series unusable, but they affect how easily past values can explain future values.
 For autoregressive modeling, strong non-stationarity can make the relation between lagged values and future values unstable.
 
-Two common statistical tests for stationarity are the Augmented Dickey-Fuller (ADF) test\cite{bib:dickey1979} and the KPSS test\cite{bib:kpss1992}.
+Two common statistical tests for stationarity are the Augmented Dickey-Fuller (ADF) test and the KPSS test.
 The ADF test checks for evidence against a unit-root hypothesis, so a small \(p\)-value is commonly interpreted as evidence in favor of stationarity.
 The KPSS test uses the opposite orientation: its null hypothesis is stationarity around a level or trend, so a small \(p\)-value indicates evidence against stationarity.
 Using both tests strengthens the analysis.
@@ -433,7 +433,7 @@ Clustering is an unsupervised learning task that groups observations according t
 It is commonly used to discover structure in data or to compare whether two datasets lead to similar groupings.
 Because cluster identifiers are arbitrary, clustering comparison usually focuses on pairwise agreement or information overlap instead of exact label names.
 
-K-means\cite{bib:macqueen1967} partitions observations into \(K\) clusters by minimizing the sum of squared distances from points to their assigned cluster centroids:
+K-means partitions observations into \(K\) clusters by minimizing the sum of squared distances from points to their assigned cluster centroids:
 \[
 \sum_{i=1}^{K}\sum_{\mathbf{x}\in C_i}\|\mathbf{x}-\mathbf{c}_i\|^2,
 \]
@@ -444,7 +444,7 @@ After the centroids have been learned, any observation can be assigned a cluster
 
 \section{Rand Index and Adjusted Rand Index} \label{sec:ri_ari}
 
-The Rand Index (RI)\cite{bib:rand1971} compares two partitions of the same set of observations by examining all unordered pairs.
+The Rand Index (RI) compares two partitions of the same set of observations by examining all unordered pairs.
 For each pair, the two partitions may agree that the points belong to the same cluster, or agree that they belong to different clusters.
 Let \(a\) be the number of pairs placed in the same cluster in both partitions, and let \(b\) be the number of pairs placed in different clusters in both partitions.
 If \(n\) is the number of observations, then the total number of unordered pairs is
@@ -461,7 +461,7 @@ However, some pairwise agreement can occur even by chance.
 For example, if two clusterings are formed independently, they may still classify certain pairs in the same way simply because of the number of possible pairs and the distribution of cluster sizes.
 This is especially important because many pairs are often separated in both partitions, which can make RI appear high even when the two clusterings are not meaningfully similar.
 
-The Adjusted Rand Index (ARI)\cite{bib:hubert1985} corrects for this chance agreement by comparing the observed agreement \(a+b\) with the agreement expected under random partitioning:
+The Adjusted Rand Index (ARI) corrects for this chance agreement by comparing the observed agreement \(a+b\) with the agreement expected under random partitioning:
 \[
 \mathrm{ARI}=\frac{(a+b)-\mathbb{E}[a+b]}{M-\mathbb{E}[a+b]}.
 \]
@@ -478,6 +478,7 @@ Safaridis et al.\cite{bib:safaridis2025} propose a synopsis-based method for red
 Their approach maintains a bounded summary of the incoming data by using reservoir sampling.
 The summary is monitored against the stream through statistical comparisons.
 When the measured divergence becomes sufficiently large, the current summary is transmitted for storage and a new summary is formed.
+The decision mechanism is based on CUSUM-style divergence monitoring.
 The evaluation is performed on shipping-industry IoT data and uses histogram-based distribution comparisons to assess how well the reduced data preserve the distributional structure of the original stream.
 
 \chapter{METHODOLOGY} \label{methodology}
