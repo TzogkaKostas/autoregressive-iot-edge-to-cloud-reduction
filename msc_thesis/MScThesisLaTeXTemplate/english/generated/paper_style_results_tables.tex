@@ -1,241 +1,830 @@
 % Derived pairwise parameter result tables
-% Each cell is an average over available runs for the shown pair of parameters.
+% Each cell is an average over repeated seeds for one exact p,k,d configuration.
 
 \subsection{Divergence Threshold and Buffer Size \texorpdfstring{\((d,k)\)}{(d,k)}}
 
-The following tables report how the divergence threshold \(d\) and buffer size \(k\) affect ARI, compression rate, and the average number of divergences after averaging over the available values of \(p\) and repeated runs.
+The following tables report how the divergence threshold \(d\) and buffer size \(k\) affect ARI, compression rate, and the average number of divergences. For each metric, the fixed lag-order tables are arranged horizontally, and each cell averages only over the repeated seed executions for the corresponding exact configuration.
 
-\begin{center}
-\scriptsize
-\begin{longtable}{@{}rrrrrrr@{}}
-\caption{Average ARI by \(d\) and \(k\).}\label{tbl:dk_ari}\\
+\begin{table}[H]
+\centering
+\tiny
+\caption{Average ARI by \(d\) and \(k\), grouped by \(p\).}
+\label{tbl:dk_by_lags_p_ari}
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(p=1\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
 \hline
-\(d\) / \(k\) & \(5\) & \(10\) & \(20\) & \(40\) & \(80\) & \(100\) \\
+\(d\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
 \hline
-\endfirsthead
+\(0.1\) & 0.339 & 0.428 & 0.419 & 0.400 \\
+\(0.5\) & 0.332 & 0.403 & 0.461 & 0.419 \\
+\(1\) & 0.345 & 0.427 & 0.492 & 0.417 \\
+\(2\) & 0.362 & 0.453 & 0.595 & 0.475 \\
+\(3\) & 0.364 & 0.444 & 0.595 & 0.513 \\
 \hline
-\(d\) / \(k\) & \(5\) & \(10\) & \(20\) & \(40\) & \(80\) & \(100\) \\
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(p=3\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
 \hline
-\endhead
-\(0.1\) & 0.411 & 0.446 & 0.544 & 0.545 & 0.491 & 0.476 \\
-\(0.5\) & 0.419 & 0.460 & 0.547 & 0.632 & 0.496 & 0.496 \\
-\(1\) & 0.574 & 0.473 & 0.491 & 0.677 & 0.474 & 0.493 \\
-\(1.5\) & 0.588 & 0.711 & 0.462 & 0.834 & 0.507 & 0.498 \\
-\(2\) & 0.588 & 0.727 & 0.487 & 0.605 & 0.429 & 0.495 \\
-\(2.5\) & 0.499 & 0.722 & 0.489 & 0.829 & 0.487 & 0.495 \\
-\(3\) & 0.492 & 0.717 & 0.489 & 0.829 & 0.442 & 0.495 \\
+\(d\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
 \hline
-\end{longtable}
-\end{center}
+\(0.1\) & 0.323 & 0.367 & 0.438 & 0.399 \\
+\(0.5\) & 0.345 & 0.403 & 0.453 & 0.422 \\
+\(1\) & 0.337 & 0.401 & 0.440 & 0.480 \\
+\(2\) & 0.349 & 0.392 & 0.532 & 0.424 \\
+\(3\) & 0.358 & 0.446 & 0.595 & 0.475 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(p=10\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\hline
+\(d\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
+\hline
+\(0.1\) & -- & 0.375 & 0.411 & 0.420 \\
+\(0.5\) & -- & 0.418 & 0.448 & 0.425 \\
+\(1\) & -- & 0.395 & 0.455 & 0.441 \\
+\(2\) & -- & 0.408 & 0.476 & 0.407 \\
+\(3\) & -- & 0.402 & 0.474 & 0.425 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(p=15\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\hline
+\(d\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
+\hline
+\(0.1\) & -- & 0.371 & 0.393 & 0.433 \\
+\(0.5\) & -- & 0.391 & 0.435 & 0.425 \\
+\(1\) & -- & 0.402 & 0.463 & 0.445 \\
+\(2\) & -- & 0.408 & 0.415 & 0.405 \\
+\(3\) & -- & 0.401 & 0.416 & 0.399 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\end{table}
 
-\begin{center}
-\scriptsize
-\begin{longtable}{@{}rrrrrrr@{}}
-\caption{Average compression rate by \(d\) and \(k\).}\label{tbl:dk_compression}\\
+\begin{table}[H]
+\centering
+\tiny
+\caption{Average compression rate by \(d\) and \(k\), grouped by \(p\).}
+\label{tbl:dk_by_lags_p_compression}
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(p=1\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
 \hline
-\(d\) / \(k\) & \(5\) & \(10\) & \(20\) & \(40\) & \(80\) & \(100\) \\
+\(d\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
 \hline
-\endfirsthead
+\(0.1\) & 0.997 & 0.994 & 0.989 & 0.981 \\
+\(0.5\) & 0.997 & 0.995 & 0.991 & 0.984 \\
+\(1\) & 0.998 & 0.996 & 0.994 & 0.988 \\
+\(2\) & 0.998 & 0.997 & 0.995 & 0.990 \\
+\(3\) & 0.998 & 0.997 & 0.995 & 0.990 \\
 \hline
-\(d\) / \(k\) & \(5\) & \(10\) & \(20\) & \(40\) & \(80\) & \(100\) \\
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(p=3\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
 \hline
-\endhead
-\(0.1\) & 0.997 & 0.996 & 0.994 & 0.988 & 0.978 & 0.974 \\
-\(0.5\) & 0.998 & 0.997 & 0.995 & 0.990 & 0.982 & 0.978 \\
-\(1\) & 0.999 & 0.998 & 0.995 & 0.990 & 0.985 & 0.979 \\
-\(1.5\) & 0.999 & 0.998 & 0.996 & 0.992 & 0.986 & 0.980 \\
-\(2\) & 0.999 & 0.998 & 0.996 & 0.993 & 0.987 & 0.980 \\
-\(2.5\) & 0.999 & 0.998 & 0.996 & 0.993 & 0.988 & 0.980 \\
-\(3\) & 0.999 & 0.998 & 0.996 & 0.993 & 0.989 & 0.980 \\
+\(d\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
 \hline
-\end{longtable}
-\end{center}
+\(0.1\) & 0.996 & 0.993 & 0.988 & 0.978 \\
+\(0.5\) & 0.997 & 0.995 & 0.990 & 0.983 \\
+\(1\) & 0.997 & 0.995 & 0.992 & 0.985 \\
+\(2\) & 0.998 & 0.996 & 0.994 & 0.988 \\
+\(3\) & 0.998 & 0.997 & 0.995 & 0.990 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(p=10\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\hline
+\(d\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
+\hline
+\(0.1\) & -- & 0.993 & 0.987 & 0.975 \\
+\(0.5\) & -- & 0.994 & 0.990 & 0.978 \\
+\(1\) & -- & 0.995 & 0.992 & 0.984 \\
+\(2\) & -- & 0.995 & 0.992 & 0.986 \\
+\(3\) & -- & 0.996 & 0.994 & 0.988 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(p=15\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\hline
+\(d\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
+\hline
+\(0.1\) & -- & 0.993 & 0.986 & 0.975 \\
+\(0.5\) & -- & 0.994 & 0.989 & 0.978 \\
+\(1\) & -- & 0.995 & 0.990 & 0.982 \\
+\(2\) & -- & 0.995 & 0.990 & 0.984 \\
+\(3\) & -- & 0.996 & 0.992 & 0.986 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\end{table}
 
-\begin{center}
-\scriptsize
-\begin{longtable}{@{}rrrrrrr@{}}
-\caption{Average number of divergences by \(d\) and \(k\).}\label{tbl:dk_divergences}\\
+\begin{table}[H]
+\centering
+\tiny
+\caption{Average number of divergences by \(d\) and \(k\), grouped by \(p\).}
+\label{tbl:dk_by_lags_p_divergences}
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(p=1\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
 \hline
-\(d\) / \(k\) & \(5\) & \(10\) & \(20\) & \(40\) & \(80\) & \(100\) \\
+\(d\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
 \hline
-\endfirsthead
+\(0.1\) & 6.7 & 6.5 & 5.4 & 4.5 \\
+\(0.5\) & 5.0 & 5.2 & 4.6 & 4.0 \\
+\(1\) & 3.6 & 3.4 & 2.6 & 2.8 \\
+\(2\) & 3.1 & 3.2 & 2.1 & 2.1 \\
+\(3\) & 2.9 & 3.1 & 2.1 & 2.1 \\
 \hline
-\(d\) / \(k\) & \(5\) & \(10\) & \(20\) & \(40\) & \(80\) & \(100\) \\
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(p=3\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
 \hline
-\endhead
-\(0.1\) & 10.5 & 7.1 & 6.3 & 6.1 & 5.4 & 5.0 \\
-\(0.5\) & 7.2 & 5.3 & 5.1 & 5.2 & 4.4 & 4.3 \\
-\(1\) & 4.0 & 4.3 & 4.7 & 4.8 & 3.7 & 4.2 \\
-\(1.5\) & 3.5 & 4.8 & 3.7 & 3.2 & 2.8 & 3.3 \\
-\(2\) & 3.5 & 4.8 & 3.4 & 3.2 & 2.4 & 3.3 \\
-\(2.5\) & 3.2 & 4.4 & 3.3 & 2.9 & 2.4 & 3.3 \\
-\(3\) & 3.2 & 4.0 & 3.1 & 2.6 & 2.0 & 3.3 \\
+\(d\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
 \hline
-\end{longtable}
-\end{center}
+\(0.1\) & 7.9 & 7.1 & 6.0 & 5.4 \\
+\(0.5\) & 5.7 & 5.2 & 4.7 & 4.0 \\
+\(1\) & 5.3 & 5.1 & 4.1 & 3.7 \\
+\(2\) & 4.0 & 3.3 & 2.5 & 2.6 \\
+\(3\) & 3.6 & 3.2 & 2.1 & 2.1 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(p=10\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\hline
+\(d\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
+\hline
+\(0.1\) & -- & 7.4 & 6.2 & 6.0 \\
+\(0.5\) & -- & 5.6 & 4.7 & 5.0 \\
+\(1\) & -- & 4.9 & 4.0 & 3.9 \\
+\(2\) & -- & 4.2 & 3.5 & 3.3 \\
+\(3\) & -- & 3.7 & 2.9 & 2.5 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(p=15\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\hline
+\(d\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
+\hline
+\(0.1\) & -- & 7.4 & 6.9 & 6.0 \\
+\(0.5\) & -- & 5.9 & 5.2 & 5.2 \\
+\(1\) & -- & 5.2 & 5.1 & 4.3 \\
+\(2\) & -- & 4.4 & 4.6 & 3.6 \\
+\(3\) & -- & 3.6 & 3.7 & 3.1 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\end{table}
 
-The \((d,k)\) results show the expected sensitivity pattern. Smaller thresholds generally increase the number of divergences, while larger thresholds allow fewer flushes. Compression remains high across the explored values. ARI is the main indicator for choosing among configurations with similar storage reduction.
+The \((d,k)\) results show the expected sensitivity pattern. Smaller thresholds generally increase the number of divergences, while larger thresholds allow fewer flushes and slightly higher compression. The strongest all-variable ARI values occur for moderate buffer size, especially \(k=40\), and for the lower lag orders. Even these best values remain moderate, so the threshold and buffer size should be chosen by balancing similarity against the retained storage ratio.
 
 
 \subsection{Lag Order and Buffer Size \texorpdfstring{\((p,k)\)}{(p,k)}}
 
-The following tables report how the temporal context length \(p\) and buffer size \(k\) interact through ARI, compression rate, and the average number of divergences after averaging over the available values of \(d\) and repeated runs.
+The following tables report how the temporal context length \(p\) and buffer size \(k\) interact through ARI, compression rate, and the average number of divergences. For each metric, the fixed-threshold tables are arranged horizontally, and each cell averages only over repeated seed executions. Cells marked with ``--'' correspond to omitted configurations because the buffer size must be greater than the lag order, i.e., \(k>p\).
 
-\begin{center}
-\scriptsize
-\begin{longtable}{@{}rrrrrrr@{}}
-\caption{Average ARI by \(p\) and \(k\).}\label{tbl:pk_ari}\\
+\begin{table}[H]
+\centering
+\tiny
+\caption{Average ARI by \(p\) and \(k\), grouped by \(d\).}
+\label{tbl:pk_by_threshold_d_ari}
+\begin{subtable}[t]{0.194\linewidth}
+\centering
+\caption{\(d=0.1\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
 \hline
-\(p\) / \(k\) & \(5\) & \(10\) & \(20\) & \(40\) & \(80\) & \(100\) \\
+\(p\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
 \hline
-\endfirsthead
+\(1\) & 0.339 & 0.428 & 0.419 & 0.400 \\
+\(3\) & 0.323 & 0.367 & 0.438 & 0.399 \\
+\(10\) & -- & 0.375 & 0.411 & 0.420 \\
+\(15\) & -- & 0.371 & 0.393 & 0.433 \\
 \hline
-\(p\) / \(k\) & \(5\) & \(10\) & \(20\) & \(40\) & \(80\) & \(100\) \\
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.194\linewidth}
+\centering
+\caption{\(d=0.5\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
 \hline
-\endhead
-\(1\) & 0.542 & 0.416 & 0.491 & 0.854 & 0.633 & 0.505 \\
-\(2\) & 0.646 & 0.721 & 0.483 & 0.856 & 0.516 & 0.500 \\
-\(3\) & 0.418 & 0.723 & 0.487 & 0.858 & 0.474 & 0.500 \\
-\(4\) & 0.434 & 0.689 & 0.511 & 0.816 & 0.399 & 0.500 \\
-\(5\) & -- & 0.722 & 0.532 & 0.586 & 0.399 & 0.500 \\
-\(10\) & -- & -- & 0.520 & 0.822 & 0.464 & 0.499 \\
-\(15\) & -- & -- & 0.484 & 0.542 & 0.464 & 0.474 \\
-\(20\) & -- & -- & -- & 0.600 & 0.464 & 0.474 \\
-\(40\) & -- & -- & -- & -- & 0.464 & 0.482 \\
+\(p\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
 \hline
-\end{longtable}
-\end{center}
+\(1\) & 0.332 & 0.403 & 0.461 & 0.419 \\
+\(3\) & 0.345 & 0.403 & 0.453 & 0.422 \\
+\(10\) & -- & 0.418 & 0.448 & 0.425 \\
+\(15\) & -- & 0.391 & 0.435 & 0.425 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.194\linewidth}
+\centering
+\caption{\(d=1\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\hline
+\(p\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
+\hline
+\(1\) & 0.345 & 0.427 & 0.492 & 0.417 \\
+\(3\) & 0.337 & 0.401 & 0.440 & 0.480 \\
+\(10\) & -- & 0.395 & 0.455 & 0.441 \\
+\(15\) & -- & 0.402 & 0.463 & 0.445 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.194\linewidth}
+\centering
+\caption{\(d=2\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\hline
+\(p\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
+\hline
+\(1\) & 0.362 & 0.453 & 0.595 & 0.475 \\
+\(3\) & 0.349 & 0.392 & 0.532 & 0.424 \\
+\(10\) & -- & 0.408 & 0.476 & 0.407 \\
+\(15\) & -- & 0.408 & 0.415 & 0.405 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.194\linewidth}
+\centering
+\caption{\(d=3\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\hline
+\(p\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
+\hline
+\(1\) & 0.364 & 0.444 & 0.595 & 0.513 \\
+\(3\) & 0.358 & 0.446 & 0.595 & 0.475 \\
+\(10\) & -- & 0.402 & 0.474 & 0.425 \\
+\(15\) & -- & 0.401 & 0.416 & 0.399 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\end{table}
 
-\begin{center}
-\scriptsize
-\begin{longtable}{@{}rrrrrrr@{}}
-\caption{Average compression rate by \(p\) and \(k\).}\label{tbl:pk_compression}\\
+\begin{table}[H]
+\centering
+\tiny
+\caption{Average compression rate by \(p\) and \(k\), grouped by \(d\).}
+\label{tbl:pk_by_threshold_d_compression}
+\begin{subtable}[t]{0.194\linewidth}
+\centering
+\caption{\(d=0.1\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
 \hline
-\(p\) / \(k\) & \(5\) & \(10\) & \(20\) & \(40\) & \(80\) & \(100\) \\
+\(p\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
 \hline
-\endfirsthead
+\(1\) & 0.997 & 0.994 & 0.989 & 0.981 \\
+\(3\) & 0.996 & 0.993 & 0.988 & 0.978 \\
+\(10\) & -- & 0.993 & 0.987 & 0.975 \\
+\(15\) & -- & 0.993 & 0.986 & 0.975 \\
 \hline
-\(p\) / \(k\) & \(5\) & \(10\) & \(20\) & \(40\) & \(80\) & \(100\) \\
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.194\linewidth}
+\centering
+\caption{\(d=0.5\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
 \hline
-\endhead
-\(1\) & 0.999 & 0.997 & 0.996 & 0.993 & 0.988 & 0.982 \\
-\(2\) & 0.999 & 0.997 & 0.996 & 0.993 & 0.987 & 0.981 \\
-\(3\) & 0.999 & 0.997 & 0.995 & 0.992 & 0.986 & 0.980 \\
-\(4\) & 0.999 & 0.997 & 0.995 & 0.992 & 0.986 & 0.980 \\
-\(5\) & -- & 0.997 & 0.995 & 0.992 & 0.986 & 0.980 \\
-\(10\) & -- & -- & 0.995 & 0.991 & 0.984 & 0.980 \\
-\(15\) & -- & -- & 0.995 & 0.989 & 0.984 & 0.975 \\
-\(20\) & -- & -- & -- & 0.989 & 0.984 & 0.975 \\
-\(40\) & -- & -- & -- & -- & 0.984 & 0.975 \\
+\(p\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
 \hline
-\end{longtable}
-\end{center}
+\(1\) & 0.997 & 0.995 & 0.991 & 0.984 \\
+\(3\) & 0.997 & 0.995 & 0.990 & 0.983 \\
+\(10\) & -- & 0.994 & 0.990 & 0.978 \\
+\(15\) & -- & 0.994 & 0.989 & 0.978 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.194\linewidth}
+\centering
+\caption{\(d=1\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\hline
+\(p\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
+\hline
+\(1\) & 0.998 & 0.996 & 0.994 & 0.988 \\
+\(3\) & 0.997 & 0.995 & 0.992 & 0.985 \\
+\(10\) & -- & 0.995 & 0.992 & 0.984 \\
+\(15\) & -- & 0.995 & 0.990 & 0.982 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.194\linewidth}
+\centering
+\caption{\(d=2\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\hline
+\(p\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
+\hline
+\(1\) & 0.998 & 0.997 & 0.995 & 0.990 \\
+\(3\) & 0.998 & 0.996 & 0.994 & 0.988 \\
+\(10\) & -- & 0.995 & 0.992 & 0.986 \\
+\(15\) & -- & 0.995 & 0.990 & 0.984 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.194\linewidth}
+\centering
+\caption{\(d=3\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\hline
+\(p\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
+\hline
+\(1\) & 0.998 & 0.997 & 0.995 & 0.990 \\
+\(3\) & 0.998 & 0.997 & 0.995 & 0.990 \\
+\(10\) & -- & 0.996 & 0.994 & 0.988 \\
+\(15\) & -- & 0.996 & 0.992 & 0.986 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\end{table}
 
-\begin{center}
-\scriptsize
-\begin{longtable}{@{}rrrrrrr@{}}
-\caption{Average number of divergences by \(p\) and \(k\).}\label{tbl:pk_divergences}\\
+\begin{table}[H]
+\centering
+\tiny
+\caption{Average number of divergences by \(p\) and \(k\), grouped by \(d\).}
+\label{tbl:pk_by_threshold_d_divergences}
+\begin{subtable}[t]{0.194\linewidth}
+\centering
+\caption{\(d=0.1\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
 \hline
-\(p\) / \(k\) & \(5\) & \(10\) & \(20\) & \(40\) & \(80\) & \(100\) \\
+\(p\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
 \hline
-\endfirsthead
+\(1\) & 6.7 & 6.5 & 5.4 & 4.5 \\
+\(3\) & 7.9 & 7.1 & 6.0 & 5.4 \\
+\(10\) & -- & 7.4 & 6.2 & 6.0 \\
+\(15\) & -- & 7.4 & 6.9 & 6.0 \\
 \hline
-\(p\) / \(k\) & \(5\) & \(10\) & \(20\) & \(40\) & \(80\) & \(100\) \\
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.194\linewidth}
+\centering
+\caption{\(d=0.5\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
 \hline
-\endhead
-\(1\) & 4.1 & 5.0 & 3.6 & 2.9 & 2.7 & 3.3 \\
-\(2\) & 4.7 & 5.1 & 4.0 & 3.3 & 2.9 & 3.6 \\
-\(3\) & 5.7 & 5.6 & 4.1 & 3.4 & 3.1 & 3.6 \\
-\(4\) & 5.6 & 5.7 & 4.1 & 3.4 & 3.1 & 3.6 \\
-\(5\) & -- & 5.9 & 4.4 & 3.4 & 3.1 & 3.6 \\
-\(10\) & -- & -- & 4.7 & 3.9 & 3.7 & 3.6 \\
-\(15\) & -- & -- & 4.7 & 5.2 & 3.7 & 4.4 \\
-\(20\) & -- & -- & -- & 5.4 & 3.7 & 4.4 \\
-\(40\) & -- & -- & -- & -- & 3.7 & 4.6 \\
+\(p\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
 \hline
-\end{longtable}
-\end{center}
+\(1\) & 5.0 & 5.2 & 4.6 & 4.0 \\
+\(3\) & 5.7 & 5.2 & 4.7 & 4.0 \\
+\(10\) & -- & 5.6 & 4.7 & 5.0 \\
+\(15\) & -- & 5.9 & 5.2 & 5.2 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.194\linewidth}
+\centering
+\caption{\(d=1\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\hline
+\(p\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
+\hline
+\(1\) & 3.6 & 3.4 & 2.6 & 2.8 \\
+\(3\) & 5.3 & 5.1 & 4.1 & 3.7 \\
+\(10\) & -- & 4.9 & 4.0 & 3.9 \\
+\(15\) & -- & 5.2 & 5.1 & 4.3 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.194\linewidth}
+\centering
+\caption{\(d=2\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\hline
+\(p\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
+\hline
+\(1\) & 3.1 & 3.2 & 2.1 & 2.1 \\
+\(3\) & 4.0 & 3.3 & 2.5 & 2.6 \\
+\(10\) & -- & 4.2 & 3.5 & 3.3 \\
+\(15\) & -- & 4.4 & 4.6 & 3.6 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.194\linewidth}
+\centering
+\caption{\(d=3\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\hline
+\(p\) / \(k\) & \(10\) & \(20\) & \(40\) & \(80\) \\
+\hline
+\(1\) & 2.9 & 3.1 & 2.1 & 2.1 \\
+\(3\) & 3.6 & 3.2 & 2.1 & 2.1 \\
+\(10\) & -- & 3.7 & 2.9 & 2.5 \\
+\(15\) & -- & 3.6 & 3.7 & 3.1 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\end{table}
 
-The \((p,k)\) results indicate that increasing the lag order does not monotonically improve similarity. Moderate buffer sizes provide strong ARI for several lag values. Very large temporal contexts can reduce clustering agreement.
+The \((p,k)\) results indicate that increasing the lag order does not monotonically improve similarity. Across thresholds, \(p=1\) and \(p=3\) are usually more competitive than larger temporal contexts, while \(k=40\) gives the most consistent ARI gains. Larger buffers reduce the retained-storage ratio less aggressively, and larger lag orders often increase divergence frequency without a corresponding ARI improvement.
 
 
 \subsection{Lag Order and Divergence Threshold \texorpdfstring{\((p,d)\)}{(p,d)}}
 
-The following tables report how the temporal context length \(p\) and divergence threshold \(d\) interact through ARI, compression rate, and the average number of divergences after averaging over the available values of \(k\) and repeated runs.
+The following tables report how the temporal context length \(p\) and divergence threshold \(d\) interact through ARI, compression rate, and the average number of divergences. For each metric, the fixed-buffer tables are arranged horizontally, and each cell averages only over repeated seed executions. Cells marked with ``--'' correspond to omitted configurations because the buffer size must be greater than the lag order, i.e., \(k>p\).
 
-\begin{center}
-\scriptsize
-\begin{longtable}{@{}rrrrrrrr@{}}
-\caption{Average ARI by \(p\) and \(d\).}\label{tbl:pd_ari}\\
+\begin{table}[H]
+\centering
+\tiny
+\caption{Average ARI by \(p\) and \(d\), grouped by \(k\).}
+\label{tbl:pd_by_buffer_k_ari}
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(k=10\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
 \hline
-\(p\) / \(d\) & \(0.1\) & \(0.5\) & \(1\) & \(1.5\) & \(2\) & \(2.5\) & \(3\) \\
+\(p\) / \(d\) & \(0.1\) & \(0.5\) & \(1\) & \(2\) & \(3\) \\
 \hline
-\endfirsthead
+\(1\) & 0.339 & 0.332 & 0.345 & 0.362 & 0.364 \\
+\(3\) & 0.323 & 0.345 & 0.337 & 0.349 & 0.358 \\
+\(10\) & -- & -- & -- & -- & -- \\
+\(15\) & -- & -- & -- & -- & -- \\
 \hline
-\(p\) / \(d\) & \(0.1\) & \(0.5\) & \(1\) & \(1.5\) & \(2\) & \(2.5\) & \(3\) \\
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(k=20\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
 \hline
-\endhead
-\(1\) & 0.414 & 0.423 & 0.443 & 0.680 & 0.686 & 0.634 & 0.634 \\
-\(2\) & 0.512 & 0.575 & 0.661 & 0.606 & 0.615 & 0.686 & 0.687 \\
-\(3\) & 0.512 & 0.576 & 0.584 & 0.598 & 0.565 & 0.565 & 0.637 \\
-\(4\) & 0.471 & 0.546 & 0.599 & 0.597 & 0.564 & 0.564 & 0.565 \\
-\(5\) & 0.570 & 0.572 & 0.633 & 0.625 & 0.469 & 0.588 & 0.588 \\
-\(10\) & 0.535 & 0.534 & 0.611 & 0.602 & 0.604 & 0.604 & 0.545 \\
-\(15\) & 0.522 & 0.491 & 0.534 & 0.490 & 0.490 & 0.492 & 0.445 \\
-\(20\) & 0.526 & 0.495 & 0.646 & 0.500 & 0.500 & 0.500 & 0.423 \\
-\(40\) & 0.480 & 0.497 & 0.488 & 0.502 & 0.488 & 0.488 & 0.371 \\
+\(p\) / \(d\) & \(0.1\) & \(0.5\) & \(1\) & \(2\) & \(3\) \\
 \hline
-\end{longtable}
-\end{center}
+\(1\) & 0.428 & 0.403 & 0.427 & 0.453 & 0.444 \\
+\(3\) & 0.367 & 0.403 & 0.401 & 0.392 & 0.446 \\
+\(10\) & 0.375 & 0.418 & 0.395 & 0.408 & 0.402 \\
+\(15\) & 0.371 & 0.391 & 0.402 & 0.408 & 0.401 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(k=40\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\hline
+\(p\) / \(d\) & \(0.1\) & \(0.5\) & \(1\) & \(2\) & \(3\) \\
+\hline
+\(1\) & 0.419 & 0.461 & 0.492 & 0.595 & 0.595 \\
+\(3\) & 0.438 & 0.453 & 0.440 & 0.532 & 0.595 \\
+\(10\) & 0.411 & 0.448 & 0.455 & 0.476 & 0.474 \\
+\(15\) & 0.393 & 0.435 & 0.463 & 0.415 & 0.416 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(k=80\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\hline
+\(p\) / \(d\) & \(0.1\) & \(0.5\) & \(1\) & \(2\) & \(3\) \\
+\hline
+\(1\) & 0.400 & 0.419 & 0.417 & 0.475 & 0.513 \\
+\(3\) & 0.399 & 0.422 & 0.480 & 0.424 & 0.475 \\
+\(10\) & 0.420 & 0.425 & 0.441 & 0.407 & 0.425 \\
+\(15\) & 0.433 & 0.425 & 0.445 & 0.405 & 0.399 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\end{table}
 
-\begin{center}
-\scriptsize
-\begin{longtable}{@{}rrrrrrrr@{}}
-\caption{Average compression rate by \(p\) and \(d\).}\label{tbl:pd_compression}\\
+\begin{table}[H]
+\centering
+\tiny
+\caption{Average compression rate by \(p\) and \(d\), grouped by \(k\).}
+\label{tbl:pd_by_buffer_k_compression}
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(k=10\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
 \hline
-\(p\) / \(d\) & \(0.1\) & \(0.5\) & \(1\) & \(1.5\) & \(2\) & \(2.5\) & \(3\) \\
+\(p\) / \(d\) & \(0.1\) & \(0.5\) & \(1\) & \(2\) & \(3\) \\
 \hline
-\endfirsthead
+\(1\) & 0.997 & 0.997 & 0.998 & 0.998 & 0.998 \\
+\(3\) & 0.996 & 0.997 & 0.997 & 0.998 & 0.998 \\
+\(10\) & -- & -- & -- & -- & -- \\
+\(15\) & -- & -- & -- & -- & -- \\
 \hline
-\(p\) / \(d\) & \(0.1\) & \(0.5\) & \(1\) & \(1.5\) & \(2\) & \(2.5\) & \(3\) \\
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(k=20\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
 \hline
-\endhead
-\(1\) & 0.994 & 0.995 & 0.996 & 0.994 & 0.994 & 0.994 & 0.994 \\
-\(2\) & 0.988 & 0.991 & 0.992 & 0.993 & 0.993 & 0.994 & 0.994 \\
-\(3\) & 0.988 & 0.991 & 0.991 & 0.992 & 0.993 & 0.993 & 0.994 \\
-\(4\) & 0.988 & 0.990 & 0.991 & 0.992 & 0.993 & 0.993 & 0.993 \\
-\(5\) & 0.986 & 0.989 & 0.990 & 0.990 & 0.992 & 0.992 & 0.992 \\
-\(10\) & 0.983 & 0.986 & 0.988 & 0.988 & 0.989 & 0.989 & 0.990 \\
-\(15\) & 0.982 & 0.984 & 0.989 & 0.986 & 0.986 & 0.986 & 0.988 \\
-\(20\) & 0.978 & 0.981 & 0.983 & 0.983 & 0.983 & 0.983 & 0.985 \\
-\(40\) & 0.974 & 0.977 & 0.980 & 0.981 & 0.981 & 0.981 & 0.983 \\
+\(p\) / \(d\) & \(0.1\) & \(0.5\) & \(1\) & \(2\) & \(3\) \\
 \hline
-\end{longtable}
-\end{center}
+\(1\) & 0.994 & 0.995 & 0.996 & 0.997 & 0.997 \\
+\(3\) & 0.993 & 0.995 & 0.995 & 0.996 & 0.997 \\
+\(10\) & 0.993 & 0.994 & 0.995 & 0.995 & 0.996 \\
+\(15\) & 0.993 & 0.994 & 0.995 & 0.995 & 0.996 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(k=40\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\hline
+\(p\) / \(d\) & \(0.1\) & \(0.5\) & \(1\) & \(2\) & \(3\) \\
+\hline
+\(1\) & 0.989 & 0.991 & 0.994 & 0.995 & 0.995 \\
+\(3\) & 0.988 & 0.990 & 0.992 & 0.994 & 0.995 \\
+\(10\) & 0.987 & 0.990 & 0.992 & 0.992 & 0.994 \\
+\(15\) & 0.986 & 0.989 & 0.990 & 0.990 & 0.992 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(k=80\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\hline
+\(p\) / \(d\) & \(0.1\) & \(0.5\) & \(1\) & \(2\) & \(3\) \\
+\hline
+\(1\) & 0.981 & 0.984 & 0.988 & 0.990 & 0.990 \\
+\(3\) & 0.978 & 0.983 & 0.985 & 0.988 & 0.990 \\
+\(10\) & 0.975 & 0.978 & 0.984 & 0.986 & 0.988 \\
+\(15\) & 0.975 & 0.978 & 0.982 & 0.984 & 0.986 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\end{table}
 
-\begin{center}
-\scriptsize
-\begin{longtable}{@{}rrrrrrrr@{}}
-\caption{Average number of divergences by \(p\) and \(d\).}\label{tbl:pd_divergences}\\
+\begin{table}[H]
+\centering
+\tiny
+\caption{Average number of divergences by \(p\) and \(d\), grouped by \(k\).}
+\label{tbl:pd_by_buffer_k_divergences}
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(k=10\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
 \hline
-\(p\) / \(d\) & \(0.1\) & \(0.5\) & \(1\) & \(1.5\) & \(2\) & \(2.5\) & \(3\) \\
+\(p\) / \(d\) & \(0.1\) & \(0.5\) & \(1\) & \(2\) & \(3\) \\
 \hline
-\endfirsthead
+\(1\) & 6.7 & 5.0 & 3.6 & 3.1 & 2.9 \\
+\(3\) & 7.9 & 5.7 & 5.3 & 4.0 & 3.6 \\
+\(10\) & -- & -- & -- & -- & -- \\
+\(15\) & -- & -- & -- & -- & -- \\
 \hline
-\(p\) / \(d\) & \(0.1\) & \(0.5\) & \(1\) & \(1.5\) & \(2\) & \(2.5\) & \(3\) \\
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(k=20\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
 \hline
-\endhead
-\(1\) & 6.4 & 5.1 & 3.4 & 3.0 & 2.8 & 2.5 & 2.5 \\
-\(2\) & 6.8 & 5.2 & 4.0 & 3.0 & 3.0 & 2.8 & 2.7 \\
-\(3\) & 6.8 & 5.3 & 4.7 & 3.7 & 3.2 & 3.2 & 3.0 \\
-\(4\) & 6.8 & 5.2 & 4.7 & 3.7 & 3.2 & 3.2 & 3.2 \\
-\(5\) & 6.2 & 4.8 & 4.6 & 3.8 & 3.4 & 3.0 & 3.0 \\
-\(10\) & 6.0 & 4.8 & 4.2 & 3.2 & 3.2 & 3.2 & 3.0 \\
-\(15\) & 6.2 & 5.5 & 5.1 & 4.0 & 4.0 & 4.0 & 3.2 \\
-\(20\) & 6.0 & 5.3 & 5.0 & 4.0 & 4.0 & 4.0 & 3.3 \\
-\(40\) & 6.0 & 5.0 & 4.5 & 3.5 & 3.5 & 3.5 & 3.0 \\
+\(p\) / \(d\) & \(0.1\) & \(0.5\) & \(1\) & \(2\) & \(3\) \\
 \hline
-\end{longtable}
-\end{center}
+\(1\) & 6.5 & 5.2 & 3.4 & 3.2 & 3.1 \\
+\(3\) & 7.1 & 5.2 & 5.1 & 3.3 & 3.2 \\
+\(10\) & 7.4 & 5.6 & 4.9 & 4.2 & 3.7 \\
+\(15\) & 7.4 & 5.9 & 5.2 & 4.4 & 3.6 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(k=40\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\hline
+\(p\) / \(d\) & \(0.1\) & \(0.5\) & \(1\) & \(2\) & \(3\) \\
+\hline
+\(1\) & 5.4 & 4.6 & 2.6 & 2.1 & 2.1 \\
+\(3\) & 6.0 & 4.7 & 4.1 & 2.5 & 2.1 \\
+\(10\) & 6.2 & 4.7 & 4.0 & 3.5 & 2.9 \\
+\(15\) & 6.9 & 5.2 & 5.1 & 4.6 & 3.7 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.242\linewidth}
+\centering
+\caption{\(k=80\)}
+\begingroup
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\hline
+\(p\) / \(d\) & \(0.1\) & \(0.5\) & \(1\) & \(2\) & \(3\) \\
+\hline
+\(1\) & 4.5 & 4.0 & 2.8 & 2.1 & 2.1 \\
+\(3\) & 5.4 & 4.0 & 3.7 & 2.6 & 2.1 \\
+\(10\) & 6.0 & 5.0 & 3.9 & 3.3 & 2.5 \\
+\(15\) & 6.0 & 5.2 & 4.3 & 3.6 & 3.1 \\
+\hline
+\end{tabular*}
+\endgroup
+\end{subtable}
+\end{table}
 
-The \((p,d)\) results indicate that the threshold must be interpreted together with the lag order. Higher thresholds usually reduce divergence frequency. This does not always improve ARI, especially when the temporal context becomes large.
+The \((p,d)\) results indicate that the threshold must be interpreted together with the lag order and buffer size. Higher thresholds usually reduce divergence frequency and improve compression, but they do not guarantee higher ARI for every lag order. The clearest ARI gains appear for \(p \in \{1,3\}\) with \(k=40\) and \(d \in \{2,3\}\); for larger lag orders, increasing \(d\) has a weaker and less stable effect on similarity.
+
