@@ -681,7 +681,7 @@ def render_core_tables(source: pd.DataFrame) -> tuple[str, int]:
         r"\(d\) and \(k\)",
         r"\subsection{Divergence Threshold and Buffer Size \texorpdfstring{\((d,k)\)}{(d,k)}}",
         r"The following tables report how the divergence threshold \(d\) and buffer size \(k\) affect ARI, compression rate, and the average number of divergences. For each metric, the fixed lag-order tables are arranged horizontally, and each cell averages only over the repeated seed executions for the corresponding exact configuration.",
-        r"The \((d,k)\) results show the expected sensitivity pattern. Smaller thresholds generally increase the number of divergences, while larger thresholds allow fewer flushes and slightly higher compression. The strongest all-variable ARI values occur for moderate buffer size, especially \(k=40\), and for the lower lag orders. Even these best values remain moderate, so the threshold and buffer size should be chosen by balancing similarity against the retained storage ratio.",
+        r"The \((d,k)\) results show the expected sensitivity pattern. Smaller thresholds generally increase the number of divergences, while larger thresholds yield fewer divergences and slightly higher compression. The strongest all-variable ARI values occur for moderate buffer size, especially \(k=40\), and for the lower lag orders. Even these best values remain moderate, so the threshold and buffer size should be chosen by balancing similarity against the retained storage ratio.",
         metric_specs,
     )
     total += append_horizontal_metric_tables(

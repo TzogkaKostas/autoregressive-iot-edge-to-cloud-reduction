@@ -202,10 +202,10 @@
     The final cloud dataset consists of selected buffer contents instead of the entire original stream.
 
     The methodology includes exploratory data analysis, stationarity testing, a configuration-driven experimental workflow, and a clustering-based evaluation procedure.
-    Adjusted Rand Index (ARI) is used as the primary similarity metric between the stream and the reduced cloud dataset, while cloud storage ratio, compression rate, number of flushes, and simulation execution time are used to interpret the cost and behavior of each configuration.
+    Adjusted Rand Index (ARI) is used as the primary similarity metric between the stream and the reduced cloud dataset, while cloud storage ratio, compression rate, number of divergences, and simulation execution time are used to interpret the cost and behavior of each configuration.
     Experiments on a 29-variable vessel telemetry dataset indicate that selected configurations achieve strong data reduction while preserving clustering similarity.
     Performance depends on lag order, buffer size, divergence threshold, learning configuration, clustering configuration, and selected feature subset.
-    Overall, the results indicate that the proposed iterative VAR reduction mechanism can provide high compression while maintaining high similarity between the stream and the reduced cloud dataset.
+    Overall, the results indicate that the proposed iterative VAR reduction mechanism can provide high compression while preserving meaningful clustering similarity between the stream and the reduced cloud dataset.
 }
 
 %
@@ -824,7 +824,7 @@ Among the inconclusive variables, 14 were tagged mainly with trend/drift behavio
 
 The joint result shows that only 6 variables are consistently stationary under both tests.
 The remaining 23 variables are not discarded.
-Their KPSS-based diagnostic labels are used to form feature subsets for later experiments.
+These stationarity diagnostics, together with the ADF- and KPSS-based rankings, are used to form feature subsets for later experiments.
 Among these 23 variables, 14 are mainly associated with trend or drift behavior and 9 with seasonality-related behavior.
 
 \section{Impact on experiment design}
@@ -937,11 +937,11 @@ The evaluation procedure and the definition of each reported metric are describe
 
 The purpose of the evaluation is to determine whether the reduced cloud dataset remains similar to the stream while using much less storage.
 The evaluation considers both similarity and cost.
-A good run should preserve clustering structure, keep the cloud storage ratio low, avoid excessive flushes, and complete in acceptable simulation time.
+A good run should preserve clustering structure, keep the cloud storage ratio low, avoid an excessive number of divergences, and complete in acceptable simulation time.
 
 ARI is the primary similarity metric.
 It is used to quantify clustering agreement between the stream and the reduced cloud dataset.
-Storage volume, number of flushes, epoch count, and execution time are used to interpret the cost and behavior of the same run.
+Storage volume, number of divergences, epoch count, and execution time are used to interpret the cost and behavior of the same run.
 
 \section{Procedure}
 
@@ -994,7 +994,7 @@ The reported metrics are:
     \item \textbf{storage ratio}: \(n_{\mathrm{cloud}}/n_{\mathrm{stream}}\),
     \item \textbf{compression rate}: \(C=1-n_{\mathrm{cloud}}/n_{\mathrm{stream}}\),
     \item \textbf{divergence checks}: number of times the mechanism compared stream and buffer projections,
-    \item \textbf{number of flushes}: number of times the buffer was sent to the cloud due to projection divergence,
+    \item \textbf{number of divergences}: number of times the buffer was sent to the cloud due to projection divergence,
     \item \textbf{execution time}: elapsed time required by the simulation run to process the stream with the reduction mechanism.
 \end{itemize}
 
@@ -1281,7 +1281,7 @@ The following tables report how the divergence threshold \(d\) and buffer size \
 \end{subtable}
 \end{table}
 
-The \((d,k)\) results show the expected sensitivity pattern. Smaller thresholds generally increase the number of divergences, while larger thresholds allow fewer flushes and slightly higher compression. The strongest all-variable ARI values occur for moderate buffer size, especially \(k=40\), and for the lower lag orders. Even these best values remain moderate, so the threshold and buffer size should be chosen by balancing similarity against the retained storage ratio.
+The \((d,k)\) results show the expected sensitivity pattern. Smaller thresholds generally increase the number of divergences, while larger thresholds yield fewer divergences and slightly higher compression. The strongest all-variable ARI values occur for moderate buffer size, especially \(k=40\), and for the lower lag orders. Even these best values remain moderate, so the threshold and buffer size should be chosen by balancing similarity against the retained storage ratio.
 
 
 \subsection{Lag Order and Buffer Size \texorpdfstring{\((p,k)\)}{(p,k)}}
@@ -1995,7 +1995,7 @@ The table varies only the \texttt{SIMULATION\_USED\_COLUMNS} option. The selecte
 The feature-subset names and definitions are described in Chapter~\ref{experimental_setup} and summarized in Table~\ref{tbl:simulation_used_columns_options}.
 The averaged feature-subset results indicate that using all variables is not the strongest choice for clustering agreement.
 \texttt{F4} and \texttt{F12} achieve the highest ARI values while preserving very high compression, which suggests that a smaller but more stable variable set preserves the clustering structure used by the evaluation more effectively.
-This pattern is broadly consistent with the stationarity analysis of Chapter~\ref{experimental_setup}: subsets dominated by more stationary variables appear to support a more stable VAR fit, whereas broader subsets that include less stationary variables tend to weaken clustering agreement under the same fixed profile.
+This pattern is broadly consistent with the stationarity analysis of Chapter~\ref{exploratory_data_analysis}: subsets dominated by more stationary variables appear to support a more stable VAR fit, whereas broader subsets that include less stationary variables tend to weaken clustering agreement under the same fixed profile.
 
 \chapter{CONCLUSION AND FUTURE WORK} \label{conclusion}
 
