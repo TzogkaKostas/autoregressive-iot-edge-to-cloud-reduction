@@ -1003,8 +1003,8 @@ The reported metrics are:
 
 \section{Core Parameter Results and Discussion}
 
-For each configuration within the parameter space defined in Chapter~\ref{experimental_setup}, we executed ten independent simulation runs using distinct random seeds to account for the stochastic nature of buffer admission during stream processing.
-The main results are reported as averages across these ten trials to provide representative behavior of the mechanism across the tested configurations.
+The experimental design and parameter ranges for this chapter are defined in Chapter~\ref{experimental_setup}.
+For each admissible core-parameter configuration, ten independent runs were executed under distinct random seeds, and the results reported here are the arithmetic means across those replications.
 
 The reported quantities are mean ARI, mean compression rate, and mean number of divergences.
 The number of divergences counts how often an epoch ends because the VAR projections diverge and the buffer is flushed.
@@ -1019,23 +1019,22 @@ ARI is the primary similarity metric for comparing the clustering structure of t
 
 \section{Learning-Rate Configuration Results}
 
-The following tables report the effect of \texttt{LEARNING\_RATE} and \(\eta_0\) while the remaining mechanism and evaluation parameters are fixed.
-The reported metrics remain ARI, compression rate, and the number of divergences.
-
-\input{generated/results_default_context.tex}
-
-\input{generated/learning_pair_results_context.tex}
+The following tables report the effect of \texttt{LEARNING\_RATE} and \(\eta_0\) while the remaining mechanism and evaluation parameters are held fixed.
+The reported metrics are ARI, compression rate, and the number of divergences.
 
 \input{generated/learning_pair_results_tables.tex}
+\input{generated/learning_pair_results_context.tex}
+\input{generated/results_default_context.tex}
 
-The learning-rate results show that \texttt{invscaling} is preferable under the selected fixed profile, especially for the smallest tested \(\eta_0\).
-Among the tested schedules, \texttt{invscaling} with \(\eta_0=0.0005\) gives the highest averaged ARI and the lowest average number of divergences.
+Within the tested learning-rate rules, \texttt{invscaling} is the strongest choice under the fixed reference profile, especially for the smallest tested \(\eta_0\).
+At \(\eta_0=0.0005\), \texttt{invscaling} yields the highest averaged ARI and the lowest average number of divergences.
 Compression remains high for all learning-rate settings, so the learning-rate choice is interpreted mainly through its effect on similarity and divergence frequency.
 
 \section{Evaluation Sensitivity: Number of Clusters \texorpdfstring{\(K\)}{K}}
 
 The number of clusters \(K\) is an evaluation parameter and does not alter the reduction mechanism itself.
-Table~\ref{tbl:cluster_k_sweep} summarizes runs in which only \(K\) changes while the reduction-mechanism configuration remains fixed.
+Table~\ref{tbl:cluster_k_sweep} summarizes runs in which only \(K\) changes.
+The reduction-mechanism configuration remains fixed.
 This separation allows the sensitivity of the evaluation procedure to be assessed independently of the reduction algorithm.
 
 \begin{table}[H]
@@ -1066,7 +1065,7 @@ It is not used as a replacement for ARI, but it helps visually inspect whether t
 
 \section{Feature Subset Sensitivity}
 
-Table~\ref{tbl:columns_sweep} summarizes the feature-subset sweep under a fixed reduction configuration.
+Table~\ref{tbl:columns_sweep} summarizes the feature-subset sweep under a fixed reduction mechanism configuration.
 This analysis isolates the effect of variable selection on both the VAR projection model and the clustering-based evaluation.
 
 \begin{table}[H]
@@ -1074,9 +1073,9 @@ This analysis isolates the effect of variable selection on both the VAR projecti
     \caption{Feature-subset sweep under a fixed configuration.}
     \label{tbl:columns_sweep}
     \scriptsize
-    \begin{tabular}{@{}lrrrr@{}}
+    \begin{tabular}{@{}lp{0.35\textwidth}rrr@{}}
         \hline
-        \shortstack{Feature\\subset name} & \shortstack{Number of\\variables} & ARI & \shortstack{Compression\\rate} & Divergences \\
+        \shortstack{Feature\\subset name} & Description & ARI & \shortstack{Compression\\rate} & Divergences \\
         \hline
         \input{generated/columns_sweep_rows.tex}
     \end{tabular}
@@ -1086,7 +1085,8 @@ This analysis isolates the effect of variable selection on both the VAR projecti
 
 The feature-subset names and definitions are described in Chapter~\ref{experimental_setup} and summarized in Table~\ref{tbl:simulation_used_columns_options}.
 The averaged feature-subset results indicate that using all variables is not the strongest choice for clustering agreement.
-\texttt{F4} and \texttt{F12} achieve the highest ARI values while preserving very high compression, which suggests that a smaller but more stable variable set can better preserve the clustering structure used by the evaluation.
+\texttt{F4} and \texttt{F12} achieve the highest ARI values while preserving very high compression, which suggests that a smaller but more stable variable set preserves the clustering structure used by the evaluation more effectively.
+This pattern is broadly consistent with the stationarity analysis of Chapter~\ref{experimental_setup}: subsets dominated by more stationary variables appear to support a more stable VAR fit, whereas broader subsets that include less stationary variables tend to weaken clustering agreement under the same fixed profile.
 
 \chapter{CONCLUSION AND FUTURE WORK} \label{conclusion}
 
@@ -1096,19 +1096,21 @@ The thesis presented an iterative edge-to-cloud reduction mechanism for multivar
 The mechanism keeps a bounded buffer synopsis at the edge, uses standard-scaled VAR projections to compare recent stream behavior with buffer behavior, and closes epochs when projection divergence exceeds a threshold.
 The final cloud dataset is the concatenation of flushed buffers instead of the full original stream.
 
-The experimental results indicate that the mechanism can achieve very low cloud storage ratios across the tested configurations.
-Under the all-variable core-parameter grid this compression is accompanied by moderate ARI, with the best results appearing for moderate buffer sizes and lower lag orders.
-Selected feature subsets preserve substantially higher clustering agreement than the all-variable configuration.
+The experimental results indicate that the mechanism consistently achieves very low cloud storage ratios across the tested configurations.
+Even under the all-variable grid, this aggressive reduction still preserves a meaningful degree of clustering structure.
+Within that grid, the strongest results appear at moderate buffer sizes and lower lag orders.
+Selected feature subsets preserve substantially stronger clustering agreement than the all-variable configuration while maintaining comparably high compression.
+In particular, subsets composed mainly of variables with stronger stationarity properties tend to yield the most favorable results, which is consistent with the expectation that a more stable multivariate signal supports more reliable VAR-based projection and comparison.
 The results also indicate that the behavior is sensitive to lag order, buffer size, threshold, feature selection, and learning configurations.
 
 \section{Future work}
 
-Several extensions can strengthen the mechanism and its evaluation:
+The following directions may extend the mechanism and broaden its evaluation:
 \begin{itemize}
     \item introduce adaptive thresholding so that \(d\) can change according to stream volatility instead of remaining fixed.
     \item evaluate nonlinear or richer iterative multivariate models beyond linear SGD-trained VAR approximations.
     \item test the mechanism on additional IoT datasets from different domains to assess transferability.
-    \item add reconstruction-oriented and downstream-task metrics in addition to ARI-based clustering agreement, since ARI does not measure pointwise reconstruction error.
+    \item evaluate the retained cloud dataset with alternative metrics and evaluation procedures beyond ARI-based clustering agreement, including reconstruction-oriented and downstream-task criteria.
     \item investigate mini-batch updates and alternative normalization schemes for improved training stability.
 \end{itemize}
 

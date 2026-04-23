@@ -3,7 +3,7 @@
 
 \subsection{Divergence Threshold and Buffer Size \texorpdfstring{\((d,k)\)}{(d,k)}}
 
-The following tables report how the divergence threshold \(d\) and buffer size \(k\) affect ARI, compression rate, and the average number of divergences. For each metric, the fixed lag-order tables are presented side by side, and each cell reports results averaged over ten independent runs, each initialized with a different random seed, for the corresponding exact configuration.
+The following tables report how the divergence threshold \(d\) and buffer size \(k\) affect ARI, compression rate, and the average number of divergences. For each metric, the fixed lag-order tables are arranged horizontally, and each cell averages only over the repeated seed executions for the corresponding exact configuration.
 
 \begin{table}[H]
 \centering
@@ -268,7 +268,7 @@ The \((d,k)\) results show the expected sensitivity pattern. Smaller thresholds 
 
 \subsection{Lag Order and Buffer Size \texorpdfstring{\((p,k)\)}{(p,k)}}
 
-The following tables report how the temporal context length \(p\) and buffer size \(k\) interact through ARI, compression rate, and the average number of divergences. For each metric, the fixed-threshold tables are presented side by side, and each cell reports results averaged over ten independent runs, each initialized with a different random seed. Cells marked with ``--'' correspond to omitted configurations because the buffer size must be greater than the lag order, i.e., \(k>p\).
+The following tables report how the temporal context length \(p\) and buffer size \(k\) interact through ARI, compression rate, and the average number of divergences. For each metric, the fixed-threshold tables are arranged horizontally, and each cell averages only over repeated seed executions. Cells marked with ``--'' correspond to omitted configurations because the buffer size must be greater than the lag order, i.e., \(k>p\).
 
 \begin{table}[H]
 \centering
@@ -578,7 +578,7 @@ The \((p,k)\) results indicate that increasing the lag order does not monotonica
 
 \subsection{Lag Order and Divergence Threshold \texorpdfstring{\((p,d)\)}{(p,d)}}
 
-The following tables report how the temporal context length \(p\) and divergence threshold \(d\) interact through ARI, compression rate, and the average number of divergences. For each metric, the fixed-buffer tables are presented side by side, and each cell reports results averaged over ten independent runs, each initialized with a different random seed. Cells marked with ``--'' correspond to omitted configurations because the buffer size must be greater than the lag order, i.e., \(k>p\).
+The following tables report how the temporal context length \(p\) and divergence threshold \(d\) interact through ARI, compression rate, and the average number of divergences. For each metric, the fixed-buffer tables are arranged horizontally, and each cell averages only over repeated seed executions. Cells marked with ``--'' correspond to omitted configurations because the buffer size must be greater than the lag order, i.e., \(k>p\).
 
 \begin{table}[H]
 \centering
