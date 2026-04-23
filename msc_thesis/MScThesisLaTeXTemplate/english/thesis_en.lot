@@ -16,11 +16,11 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \contentsline {table}{\numberline {9.1}{\ignorespaces Average ARI by \(d\) and \(k\), grouped by \(p\).}}{39}{table.caption.13}%
-\contentsline {table}{\numberline {9.2}{\ignorespaces Average compression rate by \(d\) and \(k\), grouped by \(p\).}}{40}{table.caption.14}%
+\contentsline {table}{\numberline {9.2}{\ignorespaces Average compression rate by \(d\) and \(k\), grouped by \(p\).}}{39}{table.caption.14}%
 \contentsline {table}{\numberline {9.3}{\ignorespaces Average number of divergences by \(d\) and \(k\), grouped by \(p\).}}{40}{table.caption.15}%
 \contentsline {table}{\numberline {9.4}{\ignorespaces Average ARI by \(p\) and \(k\), grouped by \(d\).}}{40}{table.caption.16}%
 \contentsline {table}{\numberline {9.5}{\ignorespaces Average compression rate by \(p\) and \(k\), grouped by \(d\).}}{40}{table.caption.17}%
-\contentsline {table}{\numberline {9.6}{\ignorespaces Average number of divergences by \(p\) and \(k\), grouped by \(d\).}}{41}{table.caption.18}%
+\contentsline {table}{\numberline {9.6}{\ignorespaces Average number of divergences by \(p\) and \(k\), grouped by \(d\).}}{40}{table.caption.18}%
 \contentsline {table}{\numberline {9.7}{\ignorespaces Average ARI by \(p\) and \(d\), grouped by \(k\).}}{41}{table.caption.19}%
 \contentsline {table}{\numberline {9.8}{\ignorespaces Average compression rate by \(p\) and \(d\), grouped by \(k\).}}{41}{table.caption.20}%
 \contentsline {table}{\numberline {9.9}{\ignorespaces Average number of divergences by \(p\) and \(d\), grouped by \(k\).}}{41}{table.caption.21}%

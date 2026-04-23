@@ -887,18 +887,18 @@ Additional experiments explore the following configuration parameters:
     \caption{Feature-subset options used for \texttt{SIMULATION\_USED\_COLUMNS}.}
     \label{tbl:simulation_used_columns_options}
     \footnotesize
-    \begin{tabular}{lp{0.72\textwidth}}
+    \begin{tabular}{lll}
         \hline
-        Option & Description \\
+        Option & Option tag & Description \\
         \hline
-        1 & Only variables classified as stationary by the stationarity diagnostics. \\
-        2 & Variables classified as stationary or mainly seasonal. \\
-        3 & Variables classified as stationary or mainly trend/drift-related. \\
-        4 & Only variables classified as mainly seasonal. \\
-        5 & Only variables classified as mainly trend/drift-related. \\
-        6 & Top four variables with the lowest ADF statistic. \\
-        7 & Top twelve variables with the lowest ADF statistic. \\
-        8 & Top five variables with the highest KPSS \(p\)-value. \\
+        1 & \texttt{F6} & Only variables classified as stationary by the stationarity diagnostics. \\
+        2 & \texttt{F15} & Variables classified as stationary or mainly seasonal. \\
+        3 & \texttt{F20} & Variables classified as stationary or mainly trend/drift-related. \\
+        4 & \texttt{F9} & Only variables classified as mainly seasonal. \\
+        5 & \texttt{F14} & Only variables classified as mainly trend/drift-related. \\
+        6 & \texttt{F4} & Top four variables with the lowest ADF statistic. \\
+        7 & \texttt{F12} & Top twelve variables with the lowest ADF statistic. \\
+        8 & \texttt{F5} & Top five variables with the highest KPSS \(p\)-value. \\
         \hline
     \end{tabular}
 \end{table}
@@ -1003,9 +1003,10 @@ The reported metrics are:
 
 \section{Core Parameter Results and Discussion}
 
-The main results are reported through averaged tables over the three core mechanism parameters: lag order \(p\), buffer size \(k\), and divergence threshold \(d\).
+For each configuration within the parameter space defined in Chapter~\ref{experimental_setup}, we executed ten independent simulation runs using distinct random seeds to account for the stochastic nature of buffer admission during stream processing.
+The main results are reported as averages across these ten trials to provide representative behavior of the mechanism across the tested configurations.
 
-The reported quantities are average ARI, average compression rate, and the average number of divergences.
+The reported quantities are mean ARI, mean compression rate, and mean number of divergences.
 The number of divergences counts how often an epoch ends because the VAR projections diverge and the buffer is flushed.
 The compression rate is computed from the cloud storage ratio as
 \[
@@ -1013,13 +1014,12 @@ The compression rate is computed from the cloud storage ratio as
 \]
 ARI is the primary similarity metric for comparing the clustering structure of the stream and the reduced cloud dataset.
 
-\input{generated/paper_style_results_context.tex}
 
 \input{generated/paper_style_results_tables.tex}
 
 \section{Learning-Rate Configuration Results}
 
-The analysis in this section reports the effect of \texttt{LEARNING\_RATE} and \(\eta_0\) while the remaining mechanism and evaluation parameters are fixed.
+The following tables report the effect of \texttt{LEARNING\_RATE} and \(\eta_0\) while the remaining mechanism and evaluation parameters are fixed.
 The reported metrics remain ARI, compression rate, and the number of divergences.
 
 \input{generated/results_default_context.tex}
@@ -1034,9 +1034,9 @@ Compression remains high for all learning-rate settings, so the learning-rate ch
 
 \section{Evaluation Sensitivity: Number of Clusters \texorpdfstring{\(K\)}{K}}
 
-The number of clusters \(K\) affects the evaluation procedure, not the reduction mechanism itself.
-Table~\ref{tbl:cluster_k_sweep} summarizes the runs where only the number of K-means clusters changes.
-The table is kept separately because \(K\) changes the clustering evaluation while the reduction-mechanism configuration remains fixed.
+The number of clusters \(K\) is an evaluation parameter and does not alter the reduction mechanism itself.
+Table~\ref{tbl:cluster_k_sweep} summarizes runs in which only \(K\) changes while the reduction-mechanism configuration remains fixed.
+This separation allows the sensitivity of the evaluation procedure to be assessed independently of the reduction algorithm.
 
 \begin{table}[H]
     \centering
@@ -1066,8 +1066,8 @@ It is not used as a replacement for ARI, but it helps visually inspect whether t
 
 \section{Feature Subset Sensitivity}
 
-Table~\ref{tbl:columns_sweep} reports the feature-subset sweep under a fixed configuration.
-The table is included because variable selection changes the multivariate signal used by both the VAR projection model and the clustering-based evaluation.
+Table~\ref{tbl:columns_sweep} summarizes the feature-subset sweep under a fixed reduction configuration.
+This analysis isolates the effect of variable selection on both the VAR projection model and the clustering-based evaluation.
 
 \begin{table}[H]
     \centering
@@ -1076,7 +1076,7 @@ The table is included because variable selection changes the multivariate signal
     \scriptsize
     \begin{tabular}{@{}lrrrr@{}}
         \hline
-        Set & Variables & ARI & \shortstack{Compression\\rate} & Divergences \\
+        \shortstack{Feature\\subset name} & \shortstack{Number of\\variables} & ARI & \shortstack{Compression\\rate} & Divergences \\
         \hline
         \input{generated/columns_sweep_rows.tex}
     \end{tabular}
@@ -1084,40 +1084,9 @@ The table is included because variable selection changes the multivariate signal
 
 \input{generated/columns_sweep_context.tex}
 
-The feature-set labels are defined from the EDA and stationarity analysis.
-\texttt{All} uses all dataset variables.
-\texttt{F6} contains stationary variables.
-\texttt{F15} combines ADF-stationary variables with KPSS seasonality, and \texttt{F20} combines ADF-stationary variables with KPSS trend/drift.
-\texttt{F9} focuses on seasonality, while \texttt{F14} focuses on trend/drift.
-\texttt{F4} and \texttt{F12} use variables with the lowest ADF statistic.
-\texttt{F5} uses variables with the highest KPSS \(p\)-value.
-The averaged feature-subset results show that using all variables is not the strongest choice for clustering agreement under this profile.
-\texttt{F4} and \texttt{F12} achieve the highest ARI values while preserving very high compression, which indicates that a smaller but more stable variable set can better preserve the clustering structure used by the evaluation.
-
-\section{Discussion and Implications}
-
-The averaged result tables indicate that the mechanism must be evaluated as a trade-off among divergence frequency, compression, and ARI.
-Lower divergence thresholds usually make the mechanism more sensitive, while larger thresholds allow longer epochs before a flush.
-The exact seed-averaged core-parameter tables show consistently high compression, but the all-variable ARI values remain moderate even for the strongest configurations.
-The most competitive all-variable settings are concentrated around moderate buffer size, especially \(k=40\), lower lag orders, and larger thresholds such as \(d=2\) or \(d=3\).
-This pattern also shows why the effect of buffer size \(k\), lag order \(p\), and threshold \(d\) should be read jointly rather than as isolated one-parameter trends.
-
-The learning-rate tables show that the iterative VAR training configuration changes both ARI and divergence behavior under a fixed non-learning profile, even when compression remains high.
-The cluster-count table separates mechanism behavior from evaluation behavior, because changing \(K\) changes the ARI calculation but not the reduced cloud dataset.
-The feature-subset table shows the strongest similarity improvements in Chapter~\ref{results}: selected subsets such as \texttt{F4} and \texttt{F12} substantially outperform the all-variable profile in ARI.
-This suggests that variable selection is not only an efficiency choice, but also an important part of preserving the evaluation structure.
-
-The results should be read with the following validity threats in mind:
-\begin{itemize}
-    \item \textbf{metric threat:} ARI captures clustering agreement, not exact reconstruction.
-    \item \textbf{dataset threat:} the main evidence comes from one vessel telemetry dataset.
-    \item \textbf{model-class threat:} the VAR projection model is a linear SGD-trained approximation and may underfit nonlinear dynamics.
-    \item \textbf{stochasticity threat:} buffer admission depends on random draws, so repeated-seed averages are required for final conclusions.
-    \item \textbf{clustering threat:} K-means assumes compact clusters and depends on the selected number of clusters.
-\end{itemize}
-These threats do not invalidate the results, but they define the scope of the claims.
-The reported configurations provide evidence that the mechanism is feasible under the current assumptions.
-They should not be interpreted as universally optimal configurations.
+The feature-subset names and definitions are described in Chapter~\ref{experimental_setup} and summarized in Table~\ref{tbl:simulation_used_columns_options}.
+The averaged feature-subset results indicate that using all variables is not the strongest choice for clustering agreement.
+\texttt{F4} and \texttt{F12} achieve the highest ARI values while preserving very high compression, which suggests that a smaller but more stable variable set can better preserve the clustering structure used by the evaluation.
 
 \chapter{CONCLUSION AND FUTURE WORK} \label{conclusion}
 
@@ -1131,21 +1100,15 @@ The experimental results indicate that the mechanism can achieve very low cloud 
 Under the all-variable core-parameter grid this compression is accompanied by moderate ARI, with the best results appearing for moderate buffer sizes and lower lag orders.
 Selected feature subsets preserve substantially higher clustering agreement than the all-variable configuration.
 The results also indicate that the behavior is sensitive to lag order, buffer size, threshold, feature selection, and learning configurations.
-The mechanism should be evaluated as a trade-off between similarity, storage volume, divergence behavior, and reproducibility, not by compression alone.
 
 \section{Future work}
 
 Several extensions can strengthen the mechanism and its evaluation:
 \begin{itemize}
     \item introduce adaptive thresholding so that \(d\) can change according to stream volatility instead of remaining fixed.
-    \item integrate explicit drift or change-detection methods, including CUSUM-style detectors, as alternative epoch-closure signals.
     \item evaluate nonlinear or richer iterative multivariate models beyond linear SGD-trained VAR approximations.
     \item test the mechanism on additional IoT datasets from different domains to assess transferability.
     \item add reconstruction-oriented and downstream-task metrics in addition to ARI-based clustering agreement, since ARI does not measure pointwise reconstruction error.
-    \item compare the evaluation results with clustering methods beyond K-means, because the current evaluation depends on K-means assumptions.
-    \item extend repeated-seed analysis to additional datasets and evaluation settings, since stochastic buffer admission can affect the retained cloud dataset.
-    \item measure bandwidth, latency, memory, and energy costs on realistic edge hardware.
-    \item study adaptive feature selection so that unstable or low-value variables do not dominate the reduction decision.
     \item investigate mini-batch updates and alternative normalization schemes for improved training stability.
 \end{itemize}
 
