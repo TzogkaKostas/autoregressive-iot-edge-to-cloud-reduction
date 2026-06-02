@@ -1,0 +1,675 @@
+20-SLIDE MASTER THESIS DEFENCE PRESENTATION STRUCTURE
+
+============================================================
+BULLET POINT LIST
+============================================================
+
+1. Title slide
+2. IoT and edge-to-cloud context
+3. Motivation: why reduction is needed
+4. Problem statement and design requirements
+5. Thesis objective and high-level contributions
+6. Proposed mechanism: big picture
+7. Background concepts used in the thesis
+8. Methodology I: formal objective
+9. Methodology II: buffer, epochs, and cloud dataset
+10. Methodology III: VAR-based divergence decision
+11. Methodology IV: complete reduction algorithm
+12. Dataset and exploratory data analysis
+13. Experimental setup
+14. Evaluation methodology and metrics
+15. Python implementation
+16. Results I: core parameter results
+17. Results II: threshold and buffer-size behavior
+18. Results III: lag order, learning-rate, and cluster-count sensitivity
+19. Results IV: feature-subset sensitivity and visual diagnostics
+20. Conclusion and future work
+
+
+============================================================
+DETAILED SLIDE CONTENT
+============================================================
+
+
+1. TITLE SLIDE
+
+Title:
+Edge-to-Cloud Reduction of Multivariate IoT Streams via Iterative Autoregression
+
+Slide content:
+- Kostantin S. Tzogka
+- MSc Thesis
+- Supervisor: Stathes Hadjiefthymiades
+- National and Kapodistrian University of Athens
+- Department of Informatics and Telecommunications
+- Examination date
+
+Visual suggestion:
+- University logo
+- Clean title layout
+
+Speaker note:
+Good morning. My thesis is about reducing multivariate IoT streams before they are sent from the edge to cloud or CDN storage, using an iterative autoregressive mechanism.
+
+
+2. IOT AND EDGE-TO-CLOUD CONTEXT
+
+Title:
+IoT Data in Edge-to-Cloud Systems
+
+Slide content:
+- IoT systems consist of connected physical objects with sensing, processing, software, and communication capabilities.
+- These devices observe the physical environment and produce continuous data streams.
+- Data are often transferred from edge devices to cloud or CDN storage infrastructures.
+- In many applications, each stream point contains multiple variables.
+
+Visual suggestion:
+IoT Devices -> Edge Node -> Cloud / CDN Storage
+
+Speaker note:
+Modern IoT systems continuously collect measurements from the physical world. These measurements are often sent from the edge to cloud or CDN storage for later processing, analysis, or monitoring. In this thesis, the focus is on multivariate streams, where each data point contains several variables.
+
+
+3. MOTIVATION: WHY REDUCTION IS NEEDED
+
+Title:
+Why Sending Everything Is Expensive
+
+Slide content:
+- Forwarding every raw observation can create unnecessary cost.
+- It consumes:
+  - bandwidth;
+  - cloud storage capacity;
+  - processing load on central services.
+- It also creates scalability pressure across the edge-to-cloud data path.
+- This becomes more serious when the stream is continuous and multivariate.
+
+Visual suggestion:
+Edge Device ------------------------------> Cloud
+              large raw data volume
+
+Use icons for:
+- bandwidth;
+- storage;
+- processing;
+- scalability.
+
+Speaker note:
+The motivation is that sending all raw IoT data to the cloud is often wasteful. As the number of devices and variables increases, the amount of transmitted data increases too. This creates communication, storage, and processing costs, and makes the edge-to-cloud path harder to scale.
+
+
+4. PROBLEM STATEMENT AND DESIGN REQUIREMENTS
+
+Title:
+The Core Problem
+
+Slide content:
+- We want to reduce large IoT streams before cloud or CDN storage.
+- The reduced dataset must still preserve usability and interpretability.
+- Reduction should happen close to the data source.
+- The mechanism must remain computationally feasible under edge-resource constraints.
+
+Visual suggestion:
+Goal:
+Less cloud data
++
+Preserved usefulness
++
+Edge feasibility
+
+Or a trade-off diagram:
+Compression <----------------------------> Similarity / Usefulness
+
+Speaker note:
+The problem is not just to reduce data. If we reduce the stream too aggressively, we may lose useful structure. Therefore, the challenge is to reduce the amount of data sent to the cloud while keeping the reduced dataset representative and usable. Since this happens near the data source, the method also has to be lightweight enough for edge environments.
+
+
+5. THESIS OBJECTIVE AND HIGH-LEVEL CONTRIBUTIONS
+
+Title:
+Thesis Objective and Contributions
+
+Slide content:
+Objective:
+- Design, implement, and evaluate an iterative edge-to-cloud reduction mechanism.
+- Target multivariate IoT time series.
+- Keep a bounded buffer at the edge as a stream synopsis.
+- Flush the buffer to the cloud only when a divergence criterion is met.
+
+High-level contributions:
+- Iterative mechanism suitable for edge constraints.
+- VAR-based decision criterion for buffer flushing.
+- SGD-based incremental training.
+- Configuration-driven experiments.
+- Evaluation using ARI, cloud storage ratio, compression rate, divergences, and execution time.
+
+Visual suggestion:
+Use two sections:
+Left side: Objective
+Right side: Contributions
+
+Speaker note:
+The objective is to avoid sending every data point to the cloud. Instead, the edge keeps a compact synopsis of the stream. The thesis contributes the full mechanism, the VAR-based decision criterion, the incremental SGD implementation, and the experimental evaluation.
+
+
+6. PROPOSED MECHANISM: BIG PICTURE
+
+Title:
+Proposed Edge-to-Cloud Reduction Mechanism
+
+Slide content:
+- The edge receives multivariate stream points.
+- It keeps a bounded buffer.
+- The mechanism compares:
+  - recent stream behavior;
+  - buffer behavior.
+- A VAR model predicts the next step from both contexts.
+- If the projections diverge, the buffer is flushed to the cloud.
+- Otherwise, the current epoch continues.
+
+Visual suggestion:
+Incoming IoT Stream
+        |
+        v
+Edge Buffer
+        |
+        v
+VAR Projection Comparison
+        |
+        v
+Divergence > Threshold?
+        |-- No  -> Continue current epoch
+        |-- Yes -> Flush buffer to cloud
+
+Speaker note:
+This is the central idea. The buffer acts as the current synopsis of the stream. The mechanism checks whether the buffer still behaves similarly to the recent stream. If the predicted next-step behavior is sufficiently close, the buffer is kept. If the difference becomes too large, the buffer is sent to the cloud.
+
+
+7. BACKGROUND CONCEPTS USED IN THE THESIS
+
+Title:
+Key Background Concepts
+
+Slide content:
+Use a compact table:
+
+Concept                          | Role in the thesis
+---------------------------------|--------------------------------------------
+Reservoir sampling / Algorithm R | Maintains bounded memory at the edge
+Standard scaling                 | Makes variables with different ranges comparable
+AR / VAR                         | Predicts the next point using previous observations
+Lag order p                      | Controls how much temporal history is used
+SGD                              | Enables incremental model updates
+ARI                              | Measures clustering similarity after reduction
+
+Important short explanations:
+- Algorithm R supports one-pass processing, bounded memory, and fairness over the processed prefix of the stream.
+- Scaling is needed because large-range variables can dominate distance calculations and prediction models.
+- VAR is used because each stream point is multivariate.
+- ARI is used because it corrects Rand Index for chance pairwise matches.
+
+Visual suggestion:
+- Use the table above.
+- Optional small mini-diagram:
+  [x(t-p), ..., x(t-1)] -> VAR -> predicted x(t)
+
+Speaker note:
+I will not present the background as a theory lecture. I only need these concepts to explain the mechanism. Reservoir sampling explains the bounded buffer, scaling handles heterogeneous variables, VAR models multivariate temporal behavior, SGD supports incremental training, and ARI is used to evaluate whether the reduced dataset preserves clustering structure.
+
+
+8. METHODOLOGY I: FORMAL OBJECTIVE
+
+Title:
+Formal Objective
+
+Slide content:
+- Original stream:
+  S = {x_t}
+
+- Reduced cloud dataset:
+  C = {c_i}
+
+- Cloud storage ratio:
+  rho(C) = |C| / |S|
+
+- Goal:
+  minimize rho(C)
+  maximize Q(S, C)
+
+- Meaning:
+  - store less data in the cloud;
+  - preserve similarity between the stream and the reduced cloud dataset.
+
+Visual suggestion:
+Use two side-by-side boxes:
+
+Box 1:
+Minimize storage
+rho(C) = |C| / |S|
+
+Box 2:
+Maximize similarity
+Q(S, C)
+
+Speaker note:
+At the methodology level, the objective is a trade-off. We want the reduced cloud dataset to be much smaller than the original stream, but we also want it to remain similar according to an evaluation criterion.
+
+
+9. METHODOLOGY II: BUFFER, EPOCHS, AND CLOUD DATASET
+
+Title:
+Buffer, Epochs, and Cloud Dataset
+
+Slide content:
+- The edge maintains a bounded buffer B.
+- The buffer is the current synopsis of the stream.
+- An epoch is the time period during which the current buffer remains valid.
+- If the divergence criterion is not exceeded:
+  - the epoch continues;
+  - the buffer remains active.
+- If divergence is exceeded:
+  - the current buffer is flushed to the cloud;
+  - the buffer is cleared;
+  - a new epoch begins.
+- The cloud dataset C is the concatenation of all flushed buffers.
+
+Visual suggestion:
+Epoch 1: buffer flushed -> Cloud batch 1
+Epoch 2: buffer flushed -> Cloud batch 2
+Epoch 3: buffer flushed -> Cloud batch 3
+
+Final cloud dataset:
+C = batch 1 + batch 2 + batch 3 + ...
+
+Speaker note:
+This slide explains the lifecycle of the reduction mechanism. The cloud does not receive the full stream. It receives selected buffer contents at the end of epochs. The divergence decision controls when an epoch ends.
+
+
+10. METHODOLOGY III: VAR-BASED DIVERGENCE DECISION
+
+Title:
+VAR-Based Divergence Decision
+
+Slide content:
+- For each new stream point, build a lagged stream context:
+  z_stream = [x(t-p), ..., x(t-1)]
+
+- Build a lagged buffer context:
+  z_buffer = recent p points from buffer
+
+- Use the same VAR model to predict:
+  predicted next stream point
+  predicted next buffer point
+
+- Compute distance between the two predictions.
+- If distance > threshold d:
+  flush buffer to cloud.
+- Otherwise:
+  continue current epoch.
+
+Visual suggestion:
+Stream context -> VAR -> predicted stream next point
+Buffer context -> VAR -> predicted buffer next point
+                         |
+                         v
+                 Distance / divergence
+                         |
+                         v
+                 Compare with threshold d
+
+Speaker note:
+The key methodological idea is that the mechanism does not compare raw points directly. It compares the next-step projections derived from recent stream behavior and from buffer behavior. If these projections diverge too much, the buffer is considered no longer representative.
+
+
+11. METHODOLOGY IV: COMPLETE REDUCTION ALGORITHM
+
+Title:
+Complete Reduction Algorithm
+
+Slide content:
+1. Initialize model, scalers, and edge buffer.
+2. Fill the buffer with initial stream points.
+3. For each new stream point, build the lagged stream context.
+4. Update the buffer using the stochastic admission rule.
+5. Build the lagged buffer context.
+6. Scale the stream and buffer contexts.
+7. Predict next-step vectors using the VAR model.
+8. Compute divergence using MAE or RMSE.
+9. If divergence exceeds d, flush buffer to cloud and clear buffer.
+10. Train/update the model incrementally.
+11. At the end, flush any remaining buffer contents.
+
+Visual suggestion:
+New stream point
+      |
+      v
+Build stream context
+      |
+      v
+Update buffer
+      |
+      v
+Build buffer context
+      |
+      v
+Scale contexts
+      |
+      v
+VAR predictions
+      |
+      v
+Compute divergence
+      |
+      v
+Divergence > d?
+   |-- Yes: flush buffer
+   |-- No: continue
+      |
+      v
+Update model
+
+Speaker note:
+This slide combines the previous methodology pieces into the complete algorithm. The stream is processed sequentially, the buffer remains bounded, and the model is updated incrementally as new data arrive.
+
+
+12. DATASET AND EXPLORATORY DATA ANALYSIS
+
+Title:
+Dataset and EDA
+
+Slide content:
+- Vessel telemetry dataset.
+- 21,144 data points.
+- 29 variables.
+- Sampled every 5 minutes.
+- EDA included:
+  - per-variable statistics;
+  - stream plots;
+  - rolling statistics;
+  - ADF/KPSS stationarity tests.
+- Main finding: strong scale heterogeneity.
+- EDA justified standard scaling.
+- EDA motivated feature-subset experiments.
+- EDA provides visual context for interpreting results.
+
+Visual suggestion:
+Dataset summary table:
+
+Property          | Value
+------------------|------------------
+Domain            | Vessel telemetry
+Data points       | 21,144
+Variables         | 29
+Sampling interval | 5 minutes
+
+Also include:
+- figure showing variables with different scales;
+- optional stationarity summary table.
+
+Speaker note:
+EDA was important because it showed that the variables are not numerically homogeneous. Some variables have small bounded ranges, while others are high-magnitude or cumulative measurements. This directly supports the decision to use standard scaling and to test different feature subsets.
+
+
+13. EXPERIMENTAL SETUP
+
+Title:
+Experimental Setup
+
+Slide content:
+- A single simulation run executes the mechanism once under one configuration.
+- A seed is used for reproducibility.
+- Hydra is used to run sweeps over multiple configurations.
+- Each configuration is repeated 10 times.
+- Metrics are averaged per configuration.
+
+Configuration space:
+- lag order p;
+- buffer size k;
+- divergence threshold d;
+- learning-rate settings;
+- feature subsets;
+- cluster count K.
+
+Visual suggestion:
+Configuration
+      |
+      v
+10 simulation runs
+      |
+      v
+Mean metrics per configuration
+
+Speaker note:
+The experimental setup is based on repeated simulation runs. Because the buffer admission includes randomness, each configuration is repeated 10 times and the reported values are averages. Hydra makes it possible to run systematic parameter sweeps.
+
+
+14. EVALUATION METHODOLOGY AND METRICS
+
+Title:
+Evaluation Methodology
+
+Slide content:
+Evaluation purpose:
+- Check whether the reduced cloud dataset remains similar to the original stream.
+- Check how much storage is saved.
+- Interpret the behavior of the mechanism across configurations.
+
+Evaluation procedure:
+- Run the reduction mechanism.
+- Obtain the reduced cloud dataset.
+- Cluster the original stream.
+- Cluster the reduced cloud dataset.
+- Compare clustering agreement using ARI.
+- Compute storage and behavior metrics.
+
+Evaluation metrics:
+- ARI;
+- cloud storage ratio;
+- compression rate;
+- number of divergences;
+- execution time.
+
+Visual suggestion:
+Original stream -> K-means -> labels
+Reduced cloud dataset -> K-means -> labels
+                                  |
+                                  v
+                         Compare using ARI
+
+Speaker note:
+The evaluation checks the main trade-off: the reduced dataset should be smaller, but it should still preserve meaningful structure. ARI is the primary similarity metric, and the other metrics explain storage cost and mechanism behavior.
+
+
+15. PYTHON IMPLEMENTATION
+
+Title:
+Python Implementation
+
+Slide content:
+- Implemented as a configurable Python pipeline.
+- pandas:
+  - dataset loading;
+  - tabular manipulation.
+- scikit-learn:
+  - StandardScaler;
+  - MultiOutputRegressor;
+  - SGDRegressor;
+  - KMeans;
+  - adjusted_rand_score.
+- matplotlib:
+  - visual plots.
+- VAR projection implemented with multiple SGDRegressors.
+- partial_fit enables incremental training.
+- Divergence computed using MAE or RMSE.
+- config.json defines single-run parameters.
+- Hydra is used for sweeps.
+- Alternatives considered:
+  - statsmodels: VAR/VARMAX support but batch-oriented;
+  - Darts: forecasting framework but less suitable for this iterative mechanism;
+  - River: streaming-oriented but not directly aligned with the required multivariate output setup.
+
+Visual suggestion:
+Lagged input vector
+        |
+        v
+SGDRegressor 1 -> predicted variable 1
+SGDRegressor 2 -> predicted variable 2
+...
+SGDRegressor m -> predicted variable m
+        |
+        v
+Predicted multivariate vector
+
+Speaker note:
+This slide summarizes the implementation. The most important implementation choice is the multi-output SGD design. One regressor predicts each output variable, and the outputs are combined into a multivariate prediction. This supports incremental learning through partial_fit.
+
+
+16. RESULTS I: CORE PARAMETER RESULTS
+
+Title:
+Results I: Core Parameter Results
+
+Slide content:
+Focus on the main parameter grid:
+- lag order p;
+- buffer size k;
+- divergence threshold d.
+
+Show results for:
+- average ARI;
+- average compression rate;
+- average number of divergences.
+
+Main message:
+- The mechanism is configuration-sensitive.
+- Some configurations achieve strong compression while preserving clustering similarity.
+- The trade-off depends mainly on p, k, and d.
+
+Visual suggestions:
+Use 2 or 3 visuals:
+1. Heatmap: average ARI by d and k, grouped or filtered by p.
+2. Heatmap/table: average compression rate by d and k.
+3. Heatmap/table: average divergences by d and k.
+
+Speaker note:
+Start the results with the core parameters because these directly control the mechanism. The goal is to show how ARI, compression, and divergences change when the threshold, buffer size, and lag order are changed.
+
+
+17. RESULTS II: THRESHOLD AND BUFFER-SIZE BEHAVIOR
+
+Title:
+Results II: Threshold and Buffer Size
+
+Slide content:
+Explain the behavior of d and k:
+- The divergence threshold d controls sensitivity.
+- Lower d means the mechanism flushes more easily.
+- Higher d allows longer epochs and usually stronger compression.
+- Buffer size k controls how much data can be retained at the edge.
+- Smaller buffers are more compact but may be less representative.
+- Larger buffers may preserve more information but can increase stored data per flush.
+
+Main discussion:
+- d and k jointly control the compression-similarity trade-off.
+- Very aggressive reduction may weaken similarity.
+- Frequent flushing may preserve more structure but stores more data.
+
+Visual suggestions:
+1. Line plot: compression rate versus d for different k values.
+2. Bar chart: number of divergences for different d values.
+3. Small table with representative configurations:
+   p | k | d | mean ARI | mean compression | mean divergences
+
+Speaker note:
+This slide interprets the first part of the results. The threshold decides when the buffer is no longer representative, while the buffer size decides how much information is kept at the edge. Their interaction is important.
+
+
+18. RESULTS III: LAG ORDER, LEARNING-RATE, AND CLUSTER-COUNT SENSITIVITY
+
+Title:
+Results III: Sensitivity to Model and Evaluation Settings
+
+Slide content:
+Lag order p:
+- Controls temporal memory.
+- Larger p gives more history but increases input dimensionality.
+- Performance can change depending on how much history is useful.
+
+Learning-rate configuration:
+- Affects the behavior of SGD updates.
+- Influences projection quality and divergence behavior.
+
+Cluster count K:
+- Affects ARI because evaluation depends on the clustering structure.
+- Testing multiple K values checks whether the conclusion is stable.
+
+Visual suggestions:
+1. Table or line plot: average ARI by p.
+2. Table: learning-rate schedule and eta0 versus ARI/compression/divergences.
+3. Line plot: ARI across different cluster K values.
+
+Speaker note:
+This slide shows that the method is not only sensitive to buffer and threshold parameters. It is also affected by the temporal memory of the VAR model, the learning behavior of SGD, and the clustering configuration used during evaluation.
+
+
+19. RESULTS IV: FEATURE-SUBSET SENSITIVITY AND VISUAL DIAGNOSTICS
+
+Title:
+Results IV: Feature Subsets and Visual Diagnostics
+
+Slide content:
+Feature-subset sensitivity:
+- EDA and stationarity diagnostics motivated testing different feature subsets.
+- Some subsets may be easier to model or preserve than others.
+- Feature selection affects both prediction behavior and clustering similarity.
+
+Visual diagnostics:
+- Use PCA projection to compare original stream and reduced cloud dataset.
+- Visual checks help interpret whether the reduced data covers similar structure.
+
+Main message:
+- Results depend not only on mechanism parameters but also on the selected variables.
+- EDA helps explain why some feature subsets behave better than others.
+
+Visual suggestions:
+1. Bar chart: ARI by feature subset.
+2. Bar chart: compression rate by feature subset.
+3. PCA scatter plot:
+   - original stream;
+   - reduced cloud dataset.
+
+Speaker note:
+This slide connects EDA to the results. Because the variables have different scales, stationarity behavior, and temporal patterns, feature subsets can change the behavior of the mechanism. Visual diagnostics help support the quantitative metrics.
+
+
+20. CONCLUSION AND FUTURE WORK
+
+Title:
+Conclusion and Future Work
+
+Slide content:
+
+Conclusion:
+- The thesis proposed an iterative VAR-based edge-to-cloud reduction mechanism.
+- The mechanism reduces cloud storage by sending selected buffer contents.
+- VAR-based divergence is used to decide when the buffer should be flushed.
+- SGD enables incremental training as stream data arrive.
+- Suitable configurations can preserve meaningful clustering similarity.
+- Performance depends on parameters such as p, k, d, learning configuration, clustering configuration, and selected feature subset.
+
+Future work:
+- Adaptive threshold selection.
+- Evaluate non-linear models.
+- Test datasets from different domains.
+- Use metrics beyond ARI.
+- Compare against more baseline methods.
+- Study deployment constraints on real edge devices.
+
+Visual suggestion:
+Final takeaway box:
+
+Iterative VAR-based edge reduction can reduce multivariate IoT stream data
+while preserving useful structure under suitable configurations.
+
+Speaker note:
+To conclude, this thesis shows that it is possible to reduce the amount of multivariate IoT stream data sent to cloud storage while preserving useful structure. The method is configuration-sensitive, but under suitable settings it provides a meaningful compression-similarity trade-off.
