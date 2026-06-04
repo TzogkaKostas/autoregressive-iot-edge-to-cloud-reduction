@@ -6,6 +6,7 @@ check if there any bad terms any used
     like bounded buffer. fized size buffer might be better
 check if better terminology could be used.
 use more moderate language in results
+review all results paragraphs/analysis/comments.
 
 check if we should check when buffer is full
 check if randomdraw fails if there is a point to check divergence
