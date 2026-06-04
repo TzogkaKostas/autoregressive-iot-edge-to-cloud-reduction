@@ -696,7 +696,7 @@ The same stage also computes storage and execution statistics such as stream siz
 
 Evaluation outputs are written together with the run metadata and resolved configuration in structured JSON files.
 The simulation code and the evaluation code remain logically separate.
-The simulation produces the retained cloud dataset, and the evaluation module measures clustering preservation and storage use.
+The simulation produces the stored cloud dataset, and the evaluation module measures clustering preservation and storage use.
 
 \section{Alternative libraries considered}
 
@@ -950,7 +950,7 @@ First, the configured value of \(K\) is used for K-means clustering.
 On the stream dataset, K-means learns a model \(M_S\) with \(K\) centroids by repeatedly assigning stream points to their nearest centroid and updating each centroid as the mean of its assigned points.
 After \(M_S\) has learned the stream centroids, each stream point is assigned the index of its nearest centroid.
 The sequence of these cluster indices is the reference label vector \(\mathbf{y}_{true}\).
-On the reduced cloud dataset, K-means learns a second model \(M_C\) with \(K\) centroids using only the retained cloud points.
+On the reduced cloud dataset, K-means learns a second model \(M_C\) with \(K\) centroids using only the stored cloud points.
 The model \(M_C\) is then used to assign a label to each stream point, producing the predicted label vector \(\mathbf{y}_{pred}\).
 The final ARI score, explained in Section~\ref{sec:ri_ari}, is computed between \(\mathbf{y}_{true}\) and \(\mathbf{y}_{pred}\).
 
@@ -969,10 +969,10 @@ OUTPUT:
     $n_{\mathrm{cloud}} \leftarrow$ size($\mathcal{C}$)
 
     $M_S \leftarrow$ KMeans($\mathcal{S}$, $K$)
-    $\mathbf{y}_{true} \leftarrow$ labels from $M_S$
+    $\mathbf{y}_{true} \leftarrow$ labels assigned by $M_S$ to all points in $\mathcal{S}$
 
     $M_C \leftarrow$ KMeans($\mathcal{C}$, $K$)
-    $\mathbf{y}_{pred} \leftarrow$ labels from $M_C$
+    $\mathbf{y}_{pred} \leftarrow$ labels assigned by $M_C$ to the same points in $\mathcal{S}$
 
     ARI $\leftarrow$ ARI($\mathbf{y}_{true}$, $\mathbf{y}_{pred}$)
 
@@ -1281,7 +1281,7 @@ The following tables report how the divergence threshold \(d\) and buffer size \
 \end{subtable}
 \end{table}
 
-The \((d,k)\) results show the expected sensitivity pattern. Smaller thresholds generally increase the number of divergences, while larger thresholds yield fewer divergences and slightly higher compression. The strongest all-variable ARI values occur for moderate buffer size, especially \(k=40\), and for the lower lag orders. Even these best values remain moderate, so the threshold and buffer size should be chosen by balancing similarity against the retained storage ratio.
+The \((d,k)\) results show the expected sensitivity pattern. Smaller thresholds generally increase the number of divergences, while larger thresholds yield fewer divergences and slightly higher compression. Buffer size also shows a clear tradeoff. Small buffers, especially \(k=10\), produce the highest compression rates because fewer points are stored in the cloud after each divergence, but they usually lead to more frequent divergences and weaker ARI values. As \(k\) increases, divergence frequency usually falls and ARI often improves, but the storage advantage becomes slightly weaker. This improvement is not monotonic beyond moderate buffer sizes: \(k=40\) gives the most consistent ARI gains across lag orders, whereas \(k=80\) often uses more storage without delivering a comparable similarity gain. Even these best values remain moderate, so the threshold and buffer size should be chosen by balancing similarity against the cloud storage ratio.
 
 
 \subsection{Lag Order and Buffer Size \texorpdfstring{\((p,k)\)}{(p,k)}}
@@ -1591,7 +1591,7 @@ The following tables report how the temporal context length \(p\) and buffer siz
 \end{subtable}
 \end{table}
 
-The \((p,k)\) results indicate that increasing the lag order does not monotonically improve similarity. Across thresholds, \(p=1\) and \(p=3\) are usually more competitive than larger temporal contexts, while \(k=40\) gives the most consistent ARI gains. Larger buffers reduce the retained-storage ratio less aggressively, and larger lag orders often increase divergence frequency without a corresponding ARI improvement.
+The \((p,k)\) results indicate that increasing the lag order does not monotonically improve similarity. Across thresholds, \(p=1\) and \(p=3\) are usually more competitive than larger temporal contexts, while \(k=40\) gives the most consistent ARI gains. Larger buffers reduce the cloud storage ratio less aggressively, and larger lag orders often increase divergence frequency without a corresponding ARI improvement.
 
 
 \subsection{Lag Order and Divergence Threshold \texorpdfstring{\((p,d)\)}{(p,d)}}
@@ -1951,7 +1951,7 @@ The table varies only the \texttt{CLUSTER\_K} value. The underlying reduction re
 
 Figure~\ref{fig:cluster_k_4_stream_cloud_comparison} gives a qualitative view of the same evaluation case for \(K=4\), which is the cluster count with the highest ARI in Table~\ref{tbl:cluster_k_sweep}.
 The plot projects the stream dataset and the reduced cloud dataset onto two principal components.
-It is not used as a replacement for ARI, but it helps visually inspect whether the retained cloud points occupy the same regions as the original stream in the projected space.
+It is not used as a replacement for ARI, but it helps visually inspect whether the stored cloud points occupy the same regions as the original stream in the projected space.
 
 \begin{figure}[H]
     \centering
@@ -2019,7 +2019,7 @@ The following directions may extend the mechanism and broaden its evaluation:
     \item introduce adaptive thresholding so that \(d\) can change according to stream volatility instead of remaining fixed.
     \item evaluate nonlinear or richer iterative multivariate models beyond linear SGD-trained VAR approximations.
     \item test the mechanism on additional IoT datasets from different domains to assess transferability.
-    \item evaluate the retained cloud dataset with alternative metrics and evaluation procedures beyond ARI-based clustering agreement, including reconstruction-oriented and downstream-task criteria.
+    \item evaluate the stored cloud dataset with alternative metrics and evaluation procedures beyond ARI-based clustering agreement, including reconstruction-oriented and downstream-task criteria.
     \item investigate mini-batch updates and alternative normalization schemes for improved training stability.
 \end{itemize}
 

@@ -681,7 +681,7 @@ def render_core_tables(source: pd.DataFrame) -> tuple[str, int]:
         r"\(d\) and \(k\)",
         r"\subsection{Divergence Threshold and Buffer Size \texorpdfstring{\((d,k)\)}{(d,k)}}",
         r"The following tables report how the divergence threshold \(d\) and buffer size \(k\) affect ARI, compression rate, and the average number of divergences. For each metric, the fixed lag-order tables are arranged horizontally, and each cell averages only over the repeated seed executions for the corresponding exact configuration.",
-        r"The \((d,k)\) results show the expected sensitivity pattern. Smaller thresholds generally increase the number of divergences, while larger thresholds yield fewer divergences and slightly higher compression. The strongest all-variable ARI values occur for moderate buffer size, especially \(k=40\), and for the lower lag orders. Even these best values remain moderate, so the threshold and buffer size should be chosen by balancing similarity against the retained storage ratio.",
+        r"The \((d,k)\) results show the expected sensitivity pattern. Smaller thresholds generally increase the number of divergences, while larger thresholds yield fewer divergences and slightly higher compression. The strongest all-variable ARI values occur for moderate buffer size, especially \(k=40\), and for the lower lag orders. Even these best values remain moderate, so the threshold and buffer size should be chosen by balancing similarity against the cloud storage ratio.",
         metric_specs,
     )
     total += append_horizontal_metric_tables(
@@ -696,7 +696,7 @@ def render_core_tables(source: pd.DataFrame) -> tuple[str, int]:
         r"\(p\) and \(k\)",
         r"\subsection{Lag Order and Buffer Size \texorpdfstring{\((p,k)\)}{(p,k)}}",
         r"The following tables report how the temporal context length \(p\) and buffer size \(k\) interact through ARI, compression rate, and the average number of divergences. For each metric, the fixed-threshold tables are arranged horizontally, and each cell averages only over repeated seed executions. Cells marked with ``--'' correspond to omitted configurations because the buffer size must be greater than the lag order, i.e., \(k>p\).",
-        r"The \((p,k)\) results indicate that increasing the lag order does not monotonically improve similarity. Across thresholds, \(p=1\) and \(p=3\) are usually more competitive than larger temporal contexts, while \(k=40\) gives the most consistent ARI gains. Larger buffers reduce the retained-storage ratio less aggressively, and larger lag orders often increase divergence frequency without a corresponding ARI improvement.",
+        r"The \((p,k)\) results indicate that increasing the lag order does not monotonically improve similarity. Across thresholds, \(p=1\) and \(p=3\) are usually more competitive than larger temporal contexts, while \(k=40\) gives the most consistent ARI gains. Larger buffers reduce the cloud storage ratio less aggressively, and larger lag orders often increase divergence frequency without a corresponding ARI improvement.",
         metric_specs,
     )
     total += append_horizontal_metric_tables(
