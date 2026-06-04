@@ -1933,14 +1933,14 @@ This separation allows the sensitivity of the evaluation procedure to be assesse
     \scriptsize
     \begin{tabular}{@{}crrr@{}}
         \hline
-        \(K\) & ARI & \shortstack{Compression\\rate} & Divergences \\
+        \(K\) & ARI \\
         \hline
         % BEGIN GENERATED: RESULTS_CLUSTER_ROWS
-        2 & 0.459 & 0.988 & 6 \\
-        3 & 0.369 & 0.988 & 6 \\
-        4 & 0.964 & 0.988 & 6 \\
-        5 & 0.563 & 0.988 & 6 \\
-        6 & 0.493 & 0.988 & 6 \\
+        2 & 0.459 \\
+        3 & 0.369 \\
+        4 & 0.964 \\
+        5 & 0.563 \\
+        6 & 0.493 \\
         % END GENERATED: RESULTS_CLUSTER_ROWS
     \end{tabular}
 \end{table}
@@ -1970,20 +1970,20 @@ This analysis isolates the effect of variable selection on both the VAR projecti
     \caption{Feature-subset sweep under a fixed configuration.}
     \label{tbl:columns_sweep}
     \scriptsize
-    \begin{tabular}{@{}lp{0.35\textwidth}rrr@{}}
+    \begin{tabular}{@{}lp{0.35\textwidth}r@{}}
         \hline
-        \shortstack{Feature\\subset name} & Description & ARI & \shortstack{Compression\\rate} & Divergences \\
+        \shortstack{Feature\\subset name} & Description & ARI \\
         \hline
         % BEGIN GENERATED: RESULTS_COLUMNS_ROWS
-        F12 & Top 12 by ADF statistic & 0.973 & 0.995 & 2.0 \\
-        F14 & Trend/drift variables & 0.832 & 0.995 & 2.1 \\
-        F15 & Stationary + seasonal variables & 0.514 & 0.994 & 2.6 \\
-        F20 & Stationary + trend/drift variables & 0.818 & 0.994 & 2.6 \\
-        F4 & Top 4 by ADF statistic & 0.990 & 0.998 & 0.0 \\
-        F5 & Top 5 by KPSS \(p\)-value & 0.527 & 0.995 & 2.0 \\
-        F6 & Stationary variables & 0.641 & 0.995 & 2.1 \\
-        F9 & Seasonal variables & 0.502 & 0.994 & 2.5 \\
-        All & All variables & 0.463 & 0.993 & 3.3 \\
+        F4 & Top 4 by ADF statistic & 0.990 \\
+        F12 & Top 12 by ADF statistic & 0.973 \\
+        F14 & Trend/drift variables & 0.832 \\
+        F20 & Stationary + trend/drift variables & 0.818 \\
+        F6 & Stationary variables & 0.641 \\
+        F5 & Top 5 by KPSS \(p\)-value & 0.527 \\
+        F15 & Stationary + seasonal variables & 0.514 \\
+        F9 & Seasonal variables & 0.502 \\
+        All & All variables & 0.463 \\
         % END GENERATED: RESULTS_COLUMNS_ROWS
     \end{tabular}
 \end{table}

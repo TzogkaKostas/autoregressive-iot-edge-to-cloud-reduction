@@ -762,15 +762,14 @@ def render_learning_context(default_cfg: dict) -> str:
 
 def render_cluster_rows(selected: pd.DataFrame) -> str:
     if selected.empty:
-        return "-- & -- & -- & -- \\\\"
+        return "-- & -- \\\\"
 
     lines = []
     for _, row in selected.sort_values("cluster_k").iterrows():
         lines.append(
             f"{fmt_compact(row.get('cluster_k'), 0)}"
             f" & {fmt_fixed(row.get('ARI'), 3)}"
-            f" & {fmt_compression_rate(row.get('stored_fraction'))}"
-            f" & {fmt_compact(row.get('divergences'), 0)} \\\\"
+            r" \\"
         )
     return "\n".join(lines)
 
@@ -794,20 +793,16 @@ def render_cluster_context(selected: pd.DataFrame) -> str:
 
 def render_columns_rows(source: pd.DataFrame) -> str:
     if source.empty:
-        return "-- & -- & -- & -- & -- \\\\"
+        return "-- & -- & -- \\\\"
 
     grouped = (
         source.groupby("columns_tag", dropna=False)
         .agg(
             ARI=("ARI", "mean"),
-            compression_rate=("compression_rate", "mean"),
-            divergences=("divergences", "mean"),
         )
         .reset_index()
     )
-    order = {tag: index for index, tag in enumerate(FEATURE_SET_TAGS)}
-    grouped["sort_order"] = grouped["columns_tag"].map(lambda tag: order.get(tag, len(order)))
-    grouped = grouped.sort_values(["sort_order", "columns_tag"])
+    grouped = grouped.sort_values(["ARI", "columns_tag"], ascending=[False, True])
 
     lines = []
     for _, row in grouped.iterrows():
@@ -815,8 +810,7 @@ def render_columns_rows(source: pd.DataFrame) -> str:
             f"{feature_set_label(row.get('columns_tag'))}"
             f" & {feature_set_description(row.get('columns_tag'))}"
             f" & {fmt_fixed(row.get('ARI'), 3)}"
-            f" & {fmt_fixed(row.get('compression_rate'), 3)}"
-            f" & {fmt_fixed(row.get('divergences'), 1)} \\\\"
+            r" \\"
         )
     return "\n".join(lines)
 
