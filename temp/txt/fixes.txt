@@ -7,6 +7,9 @@ check if there any bad terms any used
 check if better terminology could be used.
 use more moderate language in results
 review all results paragraphs/analysis/comments.
+add complexity
+do we need a baseline?
+remove any ai-gen from latex
 
 check if we should check when buffer is full
 check if randomdraw fails if there is a point to check divergence
