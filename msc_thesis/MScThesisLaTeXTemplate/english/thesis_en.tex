@@ -296,15 +296,15 @@ It examines how much data is finally stored in the cloud, whether the reduced cl
 
 The thesis is organized as follows:
 \begin{itemize}
-    \item Chapter 2 presents foundational background on IoT edge data reduction, reservoir sampling, time-series modeling, standard scaling, GD/SGD optimization, iterative training, clustering, K-means, and clustering agreement metrics.
-    \item Chapter 3 reviews synopsis-based stream reduction with CUSUM-style divergence decisions.
-    \item Chapter 4 presents the methodology and algorithmic design.
-    \item Chapter 5 describes the Python implementation, configuration workflow, and evaluation code.
-    \item Chapter 6 reports exploratory data analysis and stationarity diagnostics.
-    \item Chapter 7 defines the experimental setup, dataset usage, and metrics.
-    \item Chapter 8 defines the evaluation procedure and reporting outputs.
-    \item Chapter 9 presents selected quantitative results, sensitivity outcomes, interpretation of the main findings.
-    \item Chapter 10 concludes and outlines future work.
+    \item Chapter 2 presents the theoretical background on IoT edge reduction, reservoir sampling, scaling and stationarity, autoregression, iterative optimization, clustering, and clustering-agreement metrics.
+    \item Chapter 3 reviews the most relevant prior work, focusing on synopsis-based stream reduction with CUSUM-style divergence decisions.
+    \item Chapter 4 defines the formal problem setup and presents the iterative VAR-based reduction mechanism together with the core algorithm.
+    \item Chapter 5 describes the Python implementation, including the simulation pipeline, configuration workflow, and evaluation modules.
+    \item Chapter 6 reports exploratory data analysis and stationarity diagnostics that informed preprocessing and experimental design choices.
+    \item Chapter 7 specifies the experimental setup: dataset usage, single-run protocol, multi-run Hydra sweeps, configuration space, and generated outputs.
+    \item Chapter 8 defines the evaluation framework, procedure, and metrics used to assess similarity, reduction behavior, and computational cost.
+    \item Chapter 9 presents and discusses the empirical findings across core parameters, learning-rate configurations, clustering sensitivity, and feature subsets.
+    \item Chapter 10 summarizes the conclusions and outlines directions for future work.
 \end{itemize}
 
 \chapter{BACKGROUND} \label{background}
