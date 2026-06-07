@@ -786,6 +786,16 @@ FUNCTION Diverged($B$, $\tilde{\mathbf{z}}_t\in\mathbb{R}^{mp}$, $p$, $d$, $f_\t
     RETURN $e_t > d$
 \end{lstlisting}
 
+\section{Time and Space Complexity}
+
+For each incoming multivariate observation, the lagged input has size \(pm\), where \(p\) is the lag order and \(m\) is the number of variables.
+The VAR model predicts \(m\) output variables, with each output regressor processing \(pm\) input features.
+Therefore, the dominant per-observation time complexity is \(\mathcal{O}(p m^2)\), coming from prediction, divergence comparison, and the SGD update.
+
+The edge buffer stores at most \(k\) observations, requiring \(\mathcal{O}(km)\) memory.
+The lagged input vector requires \(\mathcal{O}(pm)\) memory, and the VAR model stores \(m\) coefficient vectors of length \(pm\), requiring \(\mathcal{O}(p m^2)\) memory.
+Thus, the total edge space complexity is \(\mathcal{O}(km + pm + p m^2)\).
+
 \chapter{PYTHON IMPLEMENTATION} \label{implementation}
 
 \section{Implementation overview}
