@@ -2139,7 +2139,7 @@ This separation allows the sensitivity of the evaluation procedure to be assesse
 \end{table}
 
 % BEGIN GENERATED: RESULTS_CLUSTER_CONTEXT
-The table varies only the \texttt{CLUSTER\_K} value. The underlying reduction result is fixed at \(p=15\), \(k=40\), \(d=1\), \(seed=42\), \texttt{LEARNING\_RATE}=\texttt{invscaling}, \(\eta_0=0.001\), and all dataset variables. Each row therefore corresponds to a separate evaluation of the same reduced dataset under a different \(K\) value. The compression rate and number of divergences remain unchanged because \(K\) is used only during evaluation, while the ARI differences reflect the selected clustering granularity.
+The table varies only the \texttt{CLUSTER\_K} value. The underlying reduction result is fixed at \(p=15\), \(k=40\), \(d=1\), \(seed=42\), \texttt{LEARNING\_RATE}=\texttt{invscaling}, \(\eta_0=0.001\), and all dataset variables. Each row therefore corresponds to a separate evaluation of the same reduced dataset under a different \(K\) value. 
 % END GENERATED: RESULTS_CLUSTER_CONTEXT
 
 Figure~\ref{fig:cluster_k_4_stream_cloud_comparison} gives a qualitative view of the same evaluation case for \(K=4\), which is the cluster count with the highest ARI in Table~\ref{tbl:cluster_k_sweep}.
@@ -2182,12 +2182,12 @@ This analysis isolates the effect of variable selection on both the VAR projecti
 \end{table}
 
 % BEGIN GENERATED: RESULTS_COLUMNS_CONTEXT
-The table varies only the \texttt{SIMULATION\_USED\_COLUMNS} option. The selected runs use \(p=5\), \(k=40\), \(d=2\), the ten repeated seed values, \texttt{LEARNING\_RATE}=\texttt{invscaling}, \(\eta_0=0.001\), and number of clusters \(K=4\). Each row reports the arithmetic mean over ten independent executions that differ only in the random seed. Feature selection has a clear effect on ARI, while storage and divergence behavior remain close to the fixed configuration.
+The table varies only the \texttt{SIMULATION\_USED\_COLUMNS} option. The selected runs use \(p=5\), \(k=40\), \(d=2\), the ten repeated seed values, \texttt{LEARNING\_RATE}=\texttt{invscaling}, \(\eta_0=0.001\), and number of clusters \(K=4\). Each row reports the arithmetic mean over ten independent executions that differ only in the random seed. Feature selection has a clear effect on ARI.
 % END GENERATED: RESULTS_COLUMNS_CONTEXT
 
 The feature-subset names and definitions are described in Chapter~\ref{experimental_setup} and summarized in Table~\ref{tbl:simulation_used_columns_options}.
 The averaged feature-subset results indicate that using all variables is not the strongest choice for clustering agreement.
-\texttt{F4} and \texttt{F12} achieve the highest ARI values while preserving very high compression, which suggests that a smaller but more stable variable set preserves the clustering structure used by the evaluation more effectively.
+\texttt{F4} and \texttt{F12} achieve the highest ARI values, which suggests that a smaller but more stable variable set preserves the clustering structure used by the evaluation more effectively.
 This pattern is broadly consistent with the stationarity analysis of Chapter~\ref{exploratory_data_analysis}: subsets dominated by more stationary variables appear to support a more stable VAR fit, whereas broader subsets that include less stationary variables tend to weaken clustering agreement under the same fixed profile.
 
 \chapter{CONCLUSION AND FUTURE WORK} \label{conclusion}
