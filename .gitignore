@@ -4,3 +4,27 @@ multirun.yaml
 run_experiments.log
 .venv/
 autoregressive_iot_edge_to_cloud_reduction.egg-info
+
+# LaTeX compilation artifacts
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.xdv
+*.vrb
+_minted*/
+
