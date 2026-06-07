@@ -297,7 +297,7 @@ It examines how much data is finally stored in the cloud, whether the reduced cl
 The thesis is organized as follows:
 \begin{itemize}
     \item Chapter 2 presents the theoretical background on IoT edge reduction, reservoir sampling, scaling and stationarity, autoregression, iterative optimization, clustering, and clustering-agreement metrics.
-    \item Chapter 3 reviews the most relevant prior work, focusing on synopsis-based stream reduction with CUSUM-style divergence decisions.
+    \item Chapter 3 reviews the most relevant prior work on edge-oriented IoT data reduction, stream synopses, prediction-based reduction with autoregressive models, and clustering-preservation evaluation.
     \item Chapter 4 defines the formal problem setup and presents the iterative VAR-based reduction mechanism together with the core algorithm.
     \item Chapter 5 describes the Python implementation, including the simulation pipeline, configuration workflow, and evaluation modules.
     \item Chapter 6 reports exploratory data analysis and stationarity diagnostics that informed preprocessing and experimental design choices.
@@ -546,10 +546,11 @@ incoming data by using reservoir sampling. The summary is monitored
 against the stream through statistical comparisons. When the measured
 divergence becomes sufficiently large, the current summary is
 transmitted for storage and a new summary is formed. The decision
-mechanism is based on CUSUM-style divergence monitoring \cite{bib:page1954continuous}. The evaluation
-is performed on shipping-industry IoT data and uses histogram-based
-distribution comparisons to assess how well the reduced data preserve
-the distributional structure of the original stream.
+mechanism is based on a threshold over the relative
+coefficient-of-variation divergence between the stream and the buffer.
+The evaluation is performed on shipping-industry IoT data and uses
+histogram-based distribution comparisons to assess how well the reduced
+data preserve the distributional structure of the original stream.
 
 \section{Prediction-Based Reduction with Autoregressive Models}
 
