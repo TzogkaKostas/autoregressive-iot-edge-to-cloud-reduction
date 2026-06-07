@@ -665,6 +665,15 @@ The reduction mechanism takes as input the full multivariate stream \(\mathcal{S
 Its output is the reduced cloud dataset \(\mathcal{C}\), which consists of the data points flushed from the edge buffer during execution.
 Both \(\mathcal{S}\) and \(\mathcal{C}\) consist of vectors in \(\mathbb{R}^{m}\).
 
+\IfFileExists{figures/reduction_mechanism.png}{
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{reduction_mechanism.png}
+    \caption{Overview of the edge-to-cloud reduction mechanism.}
+    \label{fig:reduction_mechanism_overview}
+\end{figure}
+}{}
+
 The algorithm begins with the initialization of the edge buffer, the standard scalers, and the VAR model.
 The edge buffer is filled with the first \(k\) data points.
 The scalers are fitted on the first lagged input-target pairs so that both the predictor vectors and the target vectors are placed on comparable scales.
@@ -683,6 +692,16 @@ The most recent \(p\) buffered points are concatenated into a second VAR input v
 Both the stream-context vector and the buffer-context vector are scaled using the same input scaler.
 The prediction function of the same trained VAR model is then called twice: once with the scaled stream input and once with the scaled buffer input.
 These two calls return the predicted next-step vectors for the stream and the buffer.
+
+\IfFileExists{figures/VAR.png}{
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{VAR.png}
+    \caption{VAR projection comparison between the stream context and the edge-buffer context.}
+    \label{fig:var_projection_overview}
+\end{figure}
+}{}
+
 If the distance between them exceeds \(d\), the buffer is flushed to \(\mathcal{C}\), the buffer is cleared, and the current epoch ends.
 Otherwise, the current epoch continues.
 
@@ -933,17 +952,17 @@ The selected plots below show two dataset variables with different numerical sca
 They illustrate the scale heterogeneity observed during EDA.
 The purpose is to show why scaling is important before iterative autoregressive training and divergence comparison.
 
-\IfFileExists{figures/eda/full_stream/28_TOTALACCUMULATEDDISTANCE.png}{
+\IfFileExists{figures/28_TOTALACCUMULATEDDISTANCE.png}{
 \begin{figure}[H]
     \centering
     \begin{subfigure}{0.92\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{eda/full_stream/28_TOTALACCUMULATEDDISTANCE.png}
+        \includegraphics[width=\textwidth]{28_TOTALACCUMULATEDDISTANCE.png}
         \caption{TOTALACCUMULATEDDISTANCE}
     \end{subfigure}
     \begin{subfigure}{0.92\textwidth}
         \centering
-        \includegraphics[width=\textwidth]{eda/full_stream/8_INCLINOMETERXMAX.png}
+        \includegraphics[width=\textwidth]{8_INCLINOMETERXMAX.png}
         \caption{INCLINOMETERXMAX}
     \end{subfigure}
     \caption{Selected stream EDA plots illustrating different numerical scales.}
@@ -1108,6 +1127,15 @@ The sequence of these cluster indices is the reference label vector \(\mathbf{y}
 On the reduced cloud dataset, K-means learns a second model \(M_C\) with \(K\) centroids using only the stored cloud points.
 The model \(M_C\) is then used to assign a label to each stream point, producing the predicted label vector \(\mathbf{y}_{pred}\).
 The final ARI score, explained in Section~\ref{sec:ri_ari}, is computed between \(\mathbf{y}_{true}\) and \(\mathbf{y}_{pred}\).
+
+\IfFileExists{figures/evaluation.png}{
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{evaluation.png}
+    \caption{Evaluation workflow for comparing stream clustering with reduced-cloud clustering.}
+    \label{fig:evaluation_workflow}
+\end{figure}
+}{}
 
 The complete evaluation procedure is shown in Listing~\ref{lst:evaluation_procedure}.
 
@@ -2110,7 +2138,7 @@ It is not used as a replacement for ARI, but it helps visually inspect whether t
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{generated/cluster_k_4_stream_cloud_comparison_pca2d.png}
+    \includegraphics[width=0.95\textwidth]{cluster_k_4_stream_cloud_comparison_pca2d.png}
     \caption{Stream-cloud comparison in a two-dimensional PCA projection for \(K=4\).}
     \label{fig:cluster_k_4_stream_cloud_comparison}
 \end{figure}
