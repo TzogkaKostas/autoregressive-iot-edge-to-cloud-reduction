@@ -46,13 +46,13 @@
     unicode=true,                     % non-Latin characters in bookmarks
     pdffitwindow=true,                % page fit to window when opened
     pdfnewwindow=true,                % links in new window
-    pdfkeywords={edge computing, IoT streams, vector autoregression, iterative autoregression, clustering},  % list of keywords
+    pdfkeywords={edge computing, IoT streams, vector autoregression, online autoregression, clustering},  % list of keywords
     colorlinks=true,                  % false: boxed links; true: colored links
     linkcolor=black,                  % color of internal links
     citecolor=black,                  % color of links to bibliography
     filecolor=black,                  % color of file links
     urlcolor=black,                   % color of external links
-    pdftitle={Edge-to-Cloud Reduction of Multivariate IoT Streams via Iterative Autoregression},          % title
+    pdftitle={Edge-to-Cloud Reduction of Multivariate IoT Streams via Online Autoregression},          % title
     pdfauthor={Kostantin Tzogka},    % author
     pdfsubject={Thesis}               % subject of the document
 }
@@ -107,8 +107,8 @@
 %
 % The title of the thesis
 %
-\titleGr{Μείωση Πολυμεταβλητών Ροών IoT από την Αιχμή προς το Νέφος μέσω Επαναληπτικής Αυτοπαλινδρόμησης}
-\titleEn{Edge-to-Cloud Reduction of Multivariate IoT Streams via Iterative Autoregression}
+\titleGr{Μείωση Πολυμεταβλητών Ροών IoT από την Αιχμή προς το Νέφος μέσω Online Αυτοπαλινδρόμησης}
+\titleEn{Edge-to-Cloud Reduction of Multivariate IoT Streams via Online Autoregression}
 
 %
 % Month followed by Year
@@ -166,10 +166,10 @@
 \abstractGr{%
     Η συνεχής ανάπτυξη των υποδομών IoT αυξάνει τον όγκο των δεδομένων που πρέπει να μεταφερθούν από συσκευές αιχμής (edge devices) προς υποδομές αποθήκευσης νέφους (cloud storage) ή CDN.
     Η αποστολή κάθε ακατέργαστης παρατήρησης μπορεί να δημιουργήσει περιττό κόστος επικοινωνίας, αποθήκευσης και επεξεργασίας, ιδιαίτερα όταν η ροή είναι πολυμεταβλητή και παράγεται συνεχώς.
-    Η παρούσα διπλωματική εργασία αντιμετωπίζει αυτό το πρόβλημα μέσω του σχεδιασμού και της αξιολόγησης ενός επαναληπτικού μηχανισμού μείωσης δεδομένων από την αιχμή προς το νέφος (cloud) για πολυμεταβλητές χρονοσειρές IoT.
+    Η παρούσα διπλωματική εργασία αντιμετωπίζει αυτό το πρόβλημα μέσω του σχεδιασμού και της αξιολόγησης ενός online μηχανισμού μείωσης δεδομένων από την αιχμή προς το νέφος (cloud) για πολυμεταβλητές χρονοσειρές IoT.
 
     Ο προτεινόμενος μηχανισμός διατηρεί στην αιχμή του δικτύου έναν ενδιάμεσο χώρο δεδομένων (data buffer) ως τρέχουσα σύνοψη της ροής.
-    Χρησιμοποιεί ένα επαναληπτικό μοντέλο Διανυσματικής Αυτοπαλινδρόμησης (Vector Autoregression, VAR) για να συγκρίνει την προβολή του επόμενου βήματος που προκύπτει από πρόσφατα σημεία της ροής με την αντίστοιχη προβολή που προκύπτει από τον ενδιάμεσο χώρο.
+    Χρησιμοποιεί ένα online μοντέλο Διανυσματικής Αυτοπαλινδρόμησης (Vector Autoregression, VAR) για να συγκρίνει την προβολή του επόμενου βήματος που προκύπτει από πρόσφατα σημεία της ροής με την αντίστοιχη προβολή που προκύπτει από τον ενδιάμεσο χώρο.
     Το μοντέλο VAR υλοποιείται με πολλαπλούς παλινδρομητές στοχαστικής καθόδου κλίσης (stochastic gradient descent, SGD), επιτρέποντας την προοδευτική εκπαίδευση καθώς φθάνουν νέα δεδομένα.
     Πριν από την εκπαίδευση και τον υπολογισμό της απόκλισης εφαρμόζεται κανονικοποίηση, ώστε να ληφθούν υπόψη οι ετερογενείς κλίμακες των μεταβλητών του συνόλου δεδομένων.
     Όταν η απόκλιση των προβολών παραμένει κάτω από ένα κατώφλι, η τρέχουσα εποχή συνεχίζεται.
@@ -191,10 +191,10 @@
 \abstractEn{%
     The continuous growth of IoT deployments increases the volume of data that must be transferred from edge devices to cloud or CDN storage infrastructures.
     Forwarding every raw observation can create unnecessary communication, storage, and processing cost, especially when the stream is multivariate and arrives continuously.
-    This thesis addresses this problem by designing and evaluating an iterative edge-to-cloud reduction mechanism for multivariate IoT time series.
+    This thesis addresses this problem by designing and evaluating an online edge-to-cloud reduction mechanism for multivariate IoT time series.
 
     The proposed mechanism keeps a bounded buffer at the edge as the current synopsis of the stream.
-    The mechanism uses an iterative Vector Autoregression (VAR) model to compare the next-step projection derived from recent stream data points with the next-step projection derived from the buffer.
+    The mechanism uses an online Vector Autoregression (VAR) model to compare the next-step projection derived from recent stream data points with the next-step projection derived from the buffer.
     The VAR model is implemented with multiple stochastic-gradient regressors, allowing training to proceed incrementally as new data arrive.
     Standard scaling is applied before training and divergence comparison to account for the heterogeneous scales of the dataset variables.
     When the projection divergence remains below a threshold, the current epoch continues.
@@ -205,7 +205,7 @@
     Adjusted Rand Index (ARI) is used as the primary similarity metric between the stream and the reduced cloud dataset, while cloud storage ratio, compression rate, number of divergences, and simulation execution time are used to interpret the cost and behavior of each configuration.
     Experiments on a 29-variable vessel telemetry dataset indicate that selected configurations achieve strong data reduction while preserving clustering similarity.
     Performance depends on lag order, buffer size, divergence threshold, learning configuration, clustering configuration, and selected feature subset.
-    Overall, the results indicate that the proposed iterative VAR reduction mechanism can provide high compression while preserving meaningful clustering similarity between the stream and the reduced cloud dataset.
+    Overall, the results indicate that the proposed online VAR reduction mechanism can provide high compression while preserving meaningful clustering similarity between the stream and the reduced cloud dataset.
 }
 
 %
@@ -259,7 +259,7 @@ This reduction should take place close to the data source, such as on IoT edge d
 
 \section{Thesis objective}
 
-The objective of the thesis is to design, implement, and evaluate an iterative edge-to-cloud reduction mechanism for multivariate IoT time series.
+The objective of the thesis is to design, implement, and evaluate an online edge-to-cloud reduction mechanism for multivariate IoT time series.
 The mechanism is designed to reduce the amount of data stored in the cloud while maintaining similarity between the original stream and the reduced cloud data.
 
 The thesis follows the idea that, instead of forwarding every data point, the edge can maintain a compact synopsis of the stream.
@@ -274,7 +274,7 @@ After the flush, the cloud has received another synopsis batch, while the edge s
 Over time, the cloud dataset becomes the concatenation of all flushed buffers, not the full original stream.
 The effectiveness of the mechanism is evaluated by comparing this reduced cloud dataset with the original stream.
 
-To implement this idea, the main design choice is to use an iterative Vector Autoregression (VAR) mechanism as the decision criterion for buffer flushing.
+To implement this idea, the main design choice is to use an online Vector Autoregression (VAR) mechanism as the decision criterion for buffer flushing.
 SGD is used as the training method because it can update the VAR model after each new observation, without having the complete dataset.
 This keeps model training lightweight enough for execution at the edge.
 The VAR formulation is also aligned with the multivariate nature of the data, where each stream data point contains several variables.
@@ -285,7 +285,7 @@ It examines how much data is finally stored in the cloud, whether the reduced cl
 \section{Main contributions}
 
 \begin{itemize}
-    \item Design and implementation of an iterative edge-to-cloud reduction mechanism for multivariate IoT time series. The edge keeps a buffer synopsis, uses VAR projections to compare the incoming stream with the synopsis, and defines epochs based on their divergence.
+    \item Design and implementation of an online edge-to-cloud reduction mechanism for multivariate IoT time series. The edge keeps a buffer synopsis, uses VAR projections to compare the incoming stream with the synopsis, and defines epochs based on their divergence.
     \item Exploratory data analysis of the input data. The analysis includes summary statistics, per-variable time-series plots with rolling statistics, autocorrelation-based seasonality checks, and ADF/KPSS stationarity testing.
     \item Development of a configuration-driven execution workflow, using Hydra-based sweeps, that supports both single runs of the mechanism and systematic multi-run experiments.
     \item Quantitative evaluation with Adjusted Rand Index (ARI) as the primary clustering-agreement metric, complemented by cloud storage ratio, divergence behavior, execution time, and visual diagnostics.
@@ -298,7 +298,7 @@ The thesis is organized as follows:
 \begin{itemize}
     \item Chapter 2 presents the theoretical background on IoT edge reduction, reservoir sampling, scaling and stationarity, autoregression, iterative optimization, clustering, and clustering-agreement metrics.
     \item Chapter 3 reviews the most relevant prior work on edge-oriented IoT data reduction, stream synopses, prediction-based reduction with autoregressive models, and clustering-preservation evaluation.
-    \item Chapter 4 defines the formal problem setup and presents the iterative VAR-based reduction mechanism together with the core algorithm.
+    \item Chapter 4 defines the formal problem setup and presents the online VAR-based reduction mechanism together with the core algorithm.
     \item Chapter 5 describes the Python implementation, including the simulation pipeline, configuration workflow, and evaluation modules.
     \item Chapter 6 reports exploratory data analysis and stationarity diagnostics that informed preprocessing and experimental design choices.
     \item Chapter 7 specifies the experimental setup: dataset usage, single-run protocol, multi-run Hydra sweeps, configuration space, and generated outputs.
@@ -706,7 +706,7 @@ If the distance between them exceeds \(d\), the buffer is flushed to \(\mathcal{
 Otherwise, the current epoch continues.
 
 The VAR model is then updated using the current scaled input-target pair.
-Each new stream data point then contributes to the iterative training of the model.
+Each new stream data point then contributes to the online training of the model.
 At the end of the stream, any remaining contents of the edge buffer are flushed to the reduced cloud dataset.
 
 The following pseudocode describes the reduction mechanism and introduces the notation used throughout the procedure.
@@ -806,7 +806,7 @@ The implementation is organized around a run configuration, a data-loading stage
 The configuration defines the data and parameters for a run.
 The simulation stage executes the reduction mechanism, the evaluation stage computes similarity and storage metrics, and the output stage stores the run information in structured files.
 
-\section{Iterative VAR model, scaling, and divergence}
+\section{Online VAR model, scaling, and divergence}
 
 The VAR projection model is implemented with scikit-learn as a \texttt{MultiOutputRegressor} wrapper around \texttt{SGDRegressor}.
 This implements a vector-valued model \(f_\theta:\mathbb{R}^{mp}\to\mathbb{R}^{m}\), where the input is the flattened lagged multivariate vector and the output is the next multivariate data point.
@@ -885,11 +885,11 @@ The simulation produces the stored cloud dataset, and the evaluation module meas
 \section{Alternative libraries considered}
 
 Several Python libraries were considered during prototyping.
-The implementation requirement was specific: multivariate autoregressive inputs, multivariate next-step outputs, standard scaling, and iterative training updates without repeatedly fitting a batch model over all previously processed data.
+The implementation requirement was specific: multivariate autoregressive inputs, multivariate next-step outputs, standard scaling, and online training updates without repeatedly fitting a batch model over all previously processed data.
 
 Statsmodels\cite{bib:statsmodels} provides statistical time-series models, including VAR and VARMAX, but its standard workflow is batch-oriented.
-It is well suited for fitting VAR models on a prepared dataset, but not for lightweight iterative training.
-Darts\cite{bib:darts} provides a forecasting-oriented time-series framework and supports multidimensional series, but it did not provide the required iterative training procedure for this mechanism.
+It is well suited for fitting VAR models on a prepared dataset, but not for lightweight online training.
+Darts\cite{bib:darts} provides a forecasting-oriented time-series framework and supports multidimensional series, but it did not provide the required online training procedure for this mechanism.
 Using it would still require fitting a model over a prepared dataset before prediction.
 River\cite{bib:river} is built for incremental learning on data streams, but it did not directly support the required multivariate output vector for the autoregressive prediction.
 Using it would require manually coordinating separate scalar predictors for each output variable.
@@ -900,7 +900,7 @@ For these reasons, the final implementation follows the multiple-SGD-regressor d
 
 \section{Purpose and scope}
 
-Exploratory data analysis (EDA) was performed before the experimental runs to understand the input stream and to identify conditions that could affect iterative autoregressive modeling.
+Exploratory data analysis (EDA) was performed before the experimental runs to understand the input stream and to identify conditions that could affect online autoregressive modeling.
 The analysis produced per-variable statistics, stream plots with rolling statistics, and ADF/KPSS stationarity test results.
 Beyond describing the data, the EDA helped identify preprocessing needs and guided the design of the experiments.
 
@@ -960,7 +960,7 @@ The loss function and projection-distance calculation become biased toward dimen
 
 The selected plots below show two dataset variables with different numerical scales.
 They illustrate the scale heterogeneity observed during EDA.
-The purpose is to show why scaling is important before iterative autoregressive training and divergence comparison.
+The purpose is to show why scaling is important before online autoregressive training and divergence comparison.
 
 \IfFileExists{figures/28_TOTALACCUMULATEDDISTANCE.png}{
 \begin{figure}[H]
@@ -1060,7 +1060,7 @@ The main experiments explore the core parameters over a constrained grid:
 \end{itemize}
 Additional experiments explore the following configuration parameters:
 \begin{itemize}
-    \item learning-rate schedule \(\texttt{LEARNING\_RATE} \in \{\texttt{invscaling},\texttt{adaptive}\}\), which controls how the SGD learning rate changes during iterative training,
+    \item learning-rate schedule \(\texttt{LEARNING\_RATE} \in \{\texttt{invscaling},\texttt{adaptive}\}\), which controls how the SGD learning rate changes during online training,
     \item initial learning rate \(\texttt{ETA0} \in \{0.0005,0.001,0.01\}\), which sets the initial learning-rate value for the SGD update rule,
     \item number of clusters \(\texttt{CLUSTER\_K} \in \{2,3,4,5,6\}\), which defines how many clusters are used by K-means during evaluation,
     \item selected feature subset \(\texttt{SIMULATION\_USED\_COLUMNS}\), which defines the variables used by the simulation.
@@ -2194,7 +2194,7 @@ This pattern is broadly consistent with the stationarity analysis of Chapter~\re
 
 \section{Conclusion}
 
-The thesis presented an iterative edge-to-cloud reduction mechanism for multivariate IoT streams and evaluated its behavior experimentally.
+The thesis presented an online edge-to-cloud reduction mechanism for multivariate IoT streams and evaluated its behavior experimentally.
 The mechanism keeps a bounded buffer synopsis at the edge, uses standard-scaled VAR projections to compare recent stream behavior with buffer behavior, and closes epochs when projection divergence exceeds a threshold.
 The final cloud dataset is the concatenation of flushed buffers instead of the full original stream.
 
@@ -2209,7 +2209,7 @@ The results also indicate that the behavior is sensitive to lag order, buffer si
 
 The following directions may extend the mechanism and broaden its evaluation:
 \begin{itemize}
-    \item evaluate nonlinear or richer iterative multivariate models beyond linear SGD-trained VAR approximations.
+    \item evaluate nonlinear or richer online multivariate models beyond linear SGD-trained VAR approximations.
     \item test the mechanism on additional IoT datasets from different domains.
     \item test the mechanism on real edge hardware to evaluate deployment constraints, resource use, and runtime behavior outside the simulation environment.
     \item evaluate the stored cloud dataset with alternative metrics and evaluation procedures beyond ARI-based clustering agreement.
