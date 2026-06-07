@@ -323,7 +323,7 @@ In an edge-to-cloud architecture, data reduction reduces storage demand and limi
 
 \section{Reservoir sampling and Algorithm R}
 
-Reservoir sampling is a family of algorithms for maintaining a fixed-size sample from a stream whose final length may be unknown.
+Reservoir sampling is a family of algorithms for maintaining a fixed-size sample from a stream whose final length may be unknown \cite{bib:vitter1985reservoir}.
 The key idea is to scan the stream once while preserving a sample of size \(k\), without storing all previously seen data.
 This is particularly useful in streaming scenarios where memory is bounded.
 
@@ -367,7 +367,7 @@ It may also contain abrupt changes or slowly changing variance.
 These effects do not necessarily make a series unusable, but they affect how easily past values can explain future values.
 For autoregressive modeling, strong non-stationarity can make the relation between lagged values and future values unstable.
 
-Two common statistical tests for stationarity are the Augmented Dickey-Fuller (ADF) test and the KPSS test.
+Two common statistical tests for stationarity are the Augmented Dickey-Fuller (ADF) test and the KPSS test \cite{bib:dickey1979distribution,bib:said1984testing,bib:kwiatkowski1992testing}.
 The ADF test checks for evidence against a unit-root hypothesis, so a small \(p\)-value is commonly interpreted as evidence in favor of stationarity.
 The KPSS test uses the opposite orientation: its null hypothesis is stationarity around a level or trend, so a small \(p\)-value indicates evidence against stationarity.
 Using both tests strengthens the analysis.
@@ -383,7 +383,7 @@ x_t = c + \phi_1 x_{t-1} + \phi_2 x_{t-2} + \cdots + \phi_q x_{t-q} + \varepsilo
 where \(c\) is an intercept, \(\phi_i\) are model coefficients, and \(\varepsilon_t\) is an error term.
 The model captures the idea that recent past values contain information about the current value.
 
-Vector Autoregression (VAR) extends autoregression to multivariate time series.
+Vector Autoregression (VAR) extends autoregression to multivariate time series \cite{bib:lutkepohl2005multiple}.
 Instead of predicting a scalar, the model predicts a vector \(\mathbf{x}_t \in \mathbb{R}^{m}\), where \(m\) is the number of variables.
 A VAR model can be written as:
 \[
@@ -419,7 +419,7 @@ A full gradient-descent update is:
 where \(r\) is the optimization iteration and \(\eta\) is the learning rate.
 Because the gradient is computed over the full dataset, GD is naturally aligned with batch training.
 
-Stochastic Gradient Descent (SGD) updates the parameters using one example or a small mini-batch at a time.
+Stochastic Gradient Descent (SGD) updates the parameters using one example or a small mini-batch at a time \cite{bib:robbins1951stochastic,bib:bottou2010sgd}.
 For a single example \((\mathbf{x}_t,\mathbf{y}_t)\), the update is:
 \[
 \theta_{t+1}=\theta_t-\eta_t\nabla_{\theta}\ell\!\left(f_{\theta_t}(\mathbf{x}_t),\mathbf{y}_t\right).
@@ -433,7 +433,7 @@ Clustering is an unsupervised learning task that groups observations according t
 It is commonly used to discover structure in data or to compare whether two datasets lead to similar groupings.
 Because cluster identifiers are arbitrary, clustering comparison usually focuses on pairwise agreement or information overlap instead of exact label names.
 
-K-means partitions observations into \(K\) clusters by minimizing the sum of squared distances from points to their assigned cluster centroids:
+K-means partitions observations into \(K\) clusters by minimizing the sum of squared distances from points to their assigned cluster centroids \cite{bib:lloyd1982least}:
 \[
 \sum_{i=1}^{K}\sum_{\mathbf{x}\in C_i}\|\mathbf{x}-\mathbf{c}_i\|^2,
 \]
@@ -444,7 +444,7 @@ After the centroids have been learned, any observation can be assigned a cluster
 
 \section{Rand Index and Adjusted Rand Index} \label{sec:ri_ari}
 
-The Rand Index (RI) compares two partitions of the same set of observations by examining all unordered pairs.
+The Rand Index (RI) compares two partitions of the same set of observations by examining all unordered pairs \cite{bib:rand1971objective}.
 For each pair, the two partitions may agree that the points belong to the same cluster, or agree that they belong to different clusters.
 Let \(a\) be the number of pairs placed in the same cluster in both partitions, and let \(b\) be the number of pairs placed in different clusters in both partitions.
 If \(n\) is the number of observations, then the total number of unordered pairs is
@@ -472,14 +472,168 @@ For this reason, ARI is useful when the objective is to compare clustering struc
 
 \chapter{RELATED WORK} \label{related_work}
 
-\section{Synopsis-based stream reduction with CUSUM}
+This thesis is positioned at the intersection of edge-side IoT data
+reduction, stream synopsis, prediction-based 
+reduction, and evaluation methods for structure preservation. These
+areas are closely connected by a practical concern: IoT deployments
+often generate continuous, multivariate data streams whose full
+transmission, storage, and processing can quickly become impractical.
+For this reason, many approaches attempt to reduce the data as early as
+possible, ideally near the point where the data are produced.
 
-Safaridis et al.\cite{bib:safaridis2025} propose a synopsis-based method for reducing large IoT data streams before storage in CDN or cloud infrastructure.
-Their approach maintains a bounded summary of the incoming data by using reservoir sampling.
-The summary is monitored against the stream through statistical comparisons.
-When the measured divergence becomes sufficiently large, the current summary is transmitted for storage and a new summary is formed.
-The decision mechanism is based on CUSUM-style divergence monitoring.
-The evaluation is performed on shipping-industry IoT data and uses histogram-based distribution comparisons to assess how well the reduced data preserve the distributional structure of the original stream.
+\section{Edge-Oriented IoT Data Reduction}
+
+Edge computing provides one of the main architectural motivations for
+this work. Instead of forwarding all raw data to centralized cloud
+infrastructure, computation can be moved closer to sensors and end
+devices. Shi et al. describe edge computing as a paradigm in which
+processing, storage, and services are placed near data sources, thereby
+reducing communication overhead and latency \cite{bib:shi2016edge}. This is
+particularly relevant for IoT systems, where the continuous generation
+of sensor readings can place significant pressure on network and storage
+resources.
+
+A broad overview of data reduction at the edge of IoT systems is
+provided by Pioli et al. \cite{bib:pioli2022overview}. In their systematic
+mapping, they classify existing work
+according to reduction technique, hardware technology, data type,
+contribution type, reduction level, and edge component.
+
+The techniques identified in their mapping include filtering, selective
+forwarding, sampling, aggregation, compression, prediction,
+correlation-based reduction, clustering, dimensionality reduction,
+signal processing, imputation, and piecewise approximation. These
+methods reduce data in different ways. Filtering and selective
+forwarding discard or transmit only selected observations. Sampling
+keeps a subset of the stream, while aggregation replaces multiple
+readings with summary values. Compression reduces the encoded size of
+the data, whereas prediction-based approaches avoid transmission when
+the receiver can infer the value with sufficient accuracy. Other methods
+exploit correlations, clusters, or low-dimensional structure in order to
+remove redundancy while preserving useful information.
+
+A broader perspective is given by ur Rehman et al., who survey big-data
+reduction techniques such as compression, data deduplication,
+preprocessing, dimensionality reduction, and machine-learning-based
+reduction \cite{bib:urrehman2016big}.
+
+Papageorgiou et al. study
+real-time data reduction at the network edge of IoT systems
+\cite{bib:papageorgiou2015realtime}. Their work addresses 
+time-series reduction near the data source, before forwarding
+to higher layers of the system. In related work, they also discuss
+reconstructability-aware filtering and forwarding of IoT time-series
+data \cite{bib:papageorgiou2015reconstructability}. The main objective in
+that line of work is to preserve the ability to reconstruct the original
+signal after reduction.
+
+\section{Stream Synopses}
+
+Another relevant line of work concerns synopsis construction for data
+streams. Stream synopsis methods are designed for settings in which data
+arrive continuously and cannot be stored in full. Instead, the system
+maintains a compact representation that can be updated online and used
+later for analysis. Aggarwal and Yu survey synopsis construction under
+bounded-memory and one-pass processing constraints
+\cite{bib:aggarwal2007survey}. Cormode et al. also discuss synopses for
+massive data, including samples, histograms, wavelets, and sketches
+\cite{bib:cormode2012synopses}.
+
+Safaridis et al. \cite{bib:safaridis2025} propose a synopsis-based
+method for reducing large IoT data streams before storage in CDN or
+cloud infrastructure. Their approach maintains a bounded summary of the
+incoming data by using reservoir sampling. The summary is monitored
+against the stream through statistical comparisons. When the measured
+divergence becomes sufficiently large, the current summary is
+transmitted for storage and a new summary is formed. The decision
+mechanism is based on CUSUM-style divergence monitoring \cite{bib:page1954continuous}. The evaluation
+is performed on shipping-industry IoT data and uses histogram-based
+distribution comparisons to assess how well the reduced data preserve
+the distributional structure of the original stream.
+
+\section{Prediction-Based Reduction with Autoregressive Models}
+
+Prediction-based data reduction has been studied in wireless
+sensor networks and IoT systems. The central idea is that a reading does
+not always need to be transmitted if it can be predicted accurately at
+the receiver. Dias et al. survey prediction-based data reduction in
+wireless sensor networks and classify approaches according to the
+location of the prediction process and the type of prediction model used
+\cite{bib:dias2016survey}.
+
+An example is PAQ, proposed by Tulone and Madden
+\cite{bib:tulone2006paq}. PAQ is a predictive approximate query-answering
+framework for wireless sensor networks. It builds autoregressive models
+locally at sensor nodes and sends these models to a sink, which then
+uses them to approximate future readings. Communication is needed only
+when the observed values deviate sufficiently from the model or when the
+model itself must be updated. This reduces communication while allowing
+the sink to maintain an approximate view of the sensor stream.
+
+Le Borgne et al. propose an Adaptive Model Selection framework for
+time-series prediction in wireless sensor networks
+\cite{bib:leborgne2007adaptive}. Their work builds on the Dual Prediction
+Scheme, where both the sensor node and the sink maintain a prediction
+model. A value is transmitted only when the prediction error exceeds a
+user-defined threshold. An important observation from their study is
+that model complexity directly affects communication savings. Very
+simple models may fail to predict the data accurately, while more
+complex models can reduce prediction error but may require larger or
+more frequent updates.
+
+Li and Wang also exploit temporal correlation through an automatic
+ARIMA-modeling-based data aggregation scheme for wireless sensor
+networks \cite{bib:li2013automatic}. In their method, transmission can be
+suppressed as long as the prediction error remains within an
+application-defined threshold. When the threshold is exceeded, the sensed
+value and updated model parameters are transmitted. This type of method
+illustrates the trade-off at the center of prediction-driven reduction:
+communication can be reduced substantially, but only if the model remains
+accurate enough for the application.
+
+\section{Clustering-Preservation Evaluation and Adjusted Rand Index}
+
+The evaluation of a reduced dataset depends strongly on the intended use
+of that dataset. If the goal is exact or near-exact recovery of the
+original signal, then reconstruction error is an appropriate measure.
+However, in many applications the reduced data are not used for
+reconstruction, but for later analysis. In such cases, it is more
+meaningful to evaluate whether the reduction preserves the outcome of
+the downstream task.
+
+Several clustering methods are relevant in this context because they
+already rely on compact representations of data. BIRCH is a 
+method for clustering large datasets using a clustering-feature tree
+\cite{bib:zhang1997birch}. Each clustering feature summarizes a group of
+points using the number of points, their linear sum, and their squared
+sum. StreamKM++ follows a related motivation for data streams: it
+constructs a small weighted representation of the stream and then
+applies K-means++ to that representation \cite{bib:ackermann2012streamkm}.
+Both methods show that clustering can often be performed without
+retaining every original point, provided that the summary preserves the
+structure needed by the clustering algorithm.
+
+Trittenbach et al. study the trade-off between time-series aggregation
+and clustering quality in industrial energy data
+\cite{bib:trittenbach2018tradeoff}. Their work is particularly relevant
+because it examines how aggregation affects clustering results rather
+than only measuring data compression or reconstruction accuracy. They
+discuss several evaluation perspectives. One is clustering structure,
+which considers properties such as the distribution and balance of
+cluster sizes. Another is internal validity, where the clustering is
+evaluated without external labels, for example using cohesion and
+separation measures such as the Silhouette coefficient. A third option
+is external validity, where the clustering result is compared with a
+reference partition. When true labels are unavailable, the clustering
+obtained from the unreduced data can be used as this reference. They
+also discuss downstream evaluation, where clustering quality is judged
+through its effect on a later task such as forecasting.
+
+Hubert and Arabie introduced the Adjusted Rand Index as a measure for
+comparing two data partitions while correcting for chance agreement
+\cite{bib:hubert1985comparing}. This makes it useful for evaluating how
+similar two clustering results are, especially when the clusters do not
+have predefined labels.
 
 \chapter{METHODOLOGY} \label{methodology}
 
@@ -1950,7 +2104,7 @@ The table varies only the \texttt{CLUSTER\_K} value. The underlying reduction re
 % END GENERATED: RESULTS_CLUSTER_CONTEXT
 
 Figure~\ref{fig:cluster_k_4_stream_cloud_comparison} gives a qualitative view of the same evaluation case for \(K=4\), which is the cluster count with the highest ARI in Table~\ref{tbl:cluster_k_sweep}.
-The plot projects the stream dataset and the reduced cloud dataset onto two principal components.
+The plot projects the stream dataset and the reduced cloud dataset onto two principal components \cite{bib:jolliffe2002pca}.
 It is not used as a replacement for ARI, but it helps visually inspect whether the stored cloud points occupy the same regions as the original stream in the projected space.
 
 \begin{figure}[H]
